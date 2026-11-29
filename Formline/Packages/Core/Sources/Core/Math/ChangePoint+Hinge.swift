@@ -68,11 +68,13 @@ extension ChangePoint {
     ///   - minSegment: minimum samples on the flat part (`breakIndex + 1`) AND on the ramp
     ///     (`count − 1 − breakIndex`). Values below 2 count as 2, because a one-point ramp fits anything.
     /// - Returns: `nil` when the counts differ, a value is non-finite, `x` is not ascending, there are fewer than
-    ///   `2·minSegment` samples, or no candidate has a ramp with distinct `x` values.
+    ///   `2·minSegment` samples, no candidate has a ramp that leaves the knot (`x` equal to the knot's on every
+    ///   later sample), or the values are so large that their squares overflow. Every number in a returned fit
+    ///   is finite.
     public static func hingeOnset(x: [Double], y: [Double], minSegment: Int) -> HingeFit? {
         let minimum = max(2, minSegment)
         let count = x.count
-        guard count == y.count, count >= 2 * minimum, let meanX = Stats.mean(x), let meanY = Stats.mean(y) else { return nil }
+        guard count == y.count, count / 2 >= minimum, let meanX = Stats.mean(x), let meanY = Stats.mean(y) else { return nil }
         for index in 1..<count where x[index] < x[index - 1] { return nil }
 
         // Suffix sums of the centred data: tail[k] covers samples k ..< count.
@@ -93,6 +95,7 @@ extension ChangePoint {
         let totalXX = tailXX[0]
         let totalXY = tailXY[0]
         let lineSSE = totalXX > 0 ? max(0, totalYY - totalXY * totalXY / totalXX) : totalYY
+        guard totalYY.isFinite, totalXX.isFinite, totalXY.isFinite, lineSSE.isFinite else { return nil }
 
         let n = Double(count)
         var best: HingeFit?
@@ -107,7 +110,9 @@ extension ChangePoint {
             guard sumHH > 0, determinant > 1e-12 * n * sumHH else { continue }
             let slope = n * sumHY / determinant              // Σ(y − ȳ) = 0 removes the other term
             let centredBaseline = -slope * sumH / n
-            let sse = max(0, totalYY - slope * sumHY)
+            let explained = slope * sumHY
+            guard slope.isFinite, centredBaseline.isFinite, explained.isFinite else { continue }
+            let sse = max(0, totalYY - explained)
             if sse < (best?.hingeSSE ?? .infinity) {
                 best = HingeFit(breakIndex: knot, breakpoint: x[knot], baseline: centredBaseline + meanY, slope: slope,
                                 hingeSSE: sse, lineSSE: lineSSE, constantSSE: totalYY, sampleCount: count)

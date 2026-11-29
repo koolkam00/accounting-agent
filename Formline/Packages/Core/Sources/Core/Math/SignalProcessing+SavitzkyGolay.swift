@@ -28,7 +28,8 @@ extension SignalProcessing {
     ///     (ignored when `derivative == 0`).
     /// - Returns: `x.count` values. **Fallback:** when the settings cannot be applied — `window` even or not
     ///   positive, `window ≤ polynomialOrder`, negative `polynomialOrder` or `derivative`, fewer samples than
-    ///   `window`, a non-finite sample, or (for derivatives) a `sampleSpacing` that is not a positive finite number —
+    ///   `window`, a non-finite sample, (for derivatives) a `sampleSpacing` that is not a positive finite number, or
+    ///   a result that overflows (samples near 1e308, or a spacing so small that the derivative does not fit) —
     ///   the input is returned unchanged for `derivative == 0` and zeros are returned for any other `derivative`.
     ///   Check `savitzkyGolayIsApplicable` first if the difference matters.
     public static func savitzkyGolay(_ x: [Double], window: Int, polynomialOrder: Int, derivative: Int = 0, sampleSpacing: Double = 1) -> [Double] {
@@ -79,7 +80,7 @@ extension SignalProcessing {
             output[position] = leadingValue
             output[x.count - half + position] = trailingValue
         }
-        return output
+        return output.allSatisfy(\.isFinite) ? output : fallback
     }
 
     /// The `(polynomialOrder + 1) × window` matrix (row-major) that maps a window of samples to the

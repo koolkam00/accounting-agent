@@ -11,6 +11,8 @@
 #
 # A phase never stops at the first failure. Every step writes its complete output to a log file,
 # records PASS / FAIL / TIMEOUT / SKIP in status.tsv, and the phase exits non-zero if any step failed.
+# The summary adds two more: NOT-RUN (planned, never started) and NO-RESULT (started, then the job was
+# stopped before the step could record how it ended; the tail of its log is shown).
 #
 # Output (git-ignored), under ${FORMLINE_CI_DIR:-<Formline>/DerivedData/ci}:
 #   logs/<step>.log   results/<step>.xcresult   status.tsv   plan.txt   toolchain.env   derived/
@@ -19,6 +21,7 @@
 #   FORMLINE_XCODE            path of the Xcode.app to use (default: newest stable in /Applications)
 #   FORMLINE_XCODE_SEARCH_DIR folder searched for Xcode*.app bundles (default: /Applications)
 #   FORMLINE_SIMULATOR_UDID   simulator to use (default: picked from `xcrun simctl list devices available -j`)
+#   FORMLINE_MIN_IOS          oldest simulator runtime to accept (default: the iOS deployment target in project.yml)
 #   FORMLINE_CI_DIR           where logs and results go
 #   FORMLINE_PACKAGE_TIMEOUT, FORMLINE_APP_BUILD_TIMEOUT, FORMLINE_APP_TEST_TIMEOUT,
 #   FORMLINE_WATCH_TIMEOUT    seconds before a step is stopped and marked TIMEOUT
@@ -202,8 +205,18 @@ select_xcode() {
   [ -n "$version" ]
 }
 
+# The iOS deployment target in project.yml (options.deploymentTarget.iOS). Nothing built for it can be
+# installed on an older simulator runtime, so the picker must not choose one. Prints nothing if not found.
+ios_deployment_target() {
+  awk '
+    /^[[:space:]]+deploymentTarget:/ { inside = 1; next }
+    inside && /^[[:space:]]+iOS:/ { sub(/#.*$/, ""); gsub(/[^0-9.]/, ""); print; exit }
+    inside && !/^[[:space:]]+[A-Za-z]+:/ { inside = 0 }
+  ' "$ROOT/project.yml" 2> /dev/null
+}
+
 select_simulator() {
-  local devices=$CI_DIR/simctl-devices.json sdk chosen
+  local devices=$CI_DIR/simctl-devices.json sdk chosen minimum
   if [ -n "$REQUESTED_SIMULATOR" ]; then
     say "Using FORMLINE_SIMULATOR_UDID=$REQUESTED_SIMULATOR"
     FORMLINE_SIMULATOR_UDID=$REQUESTED_SIMULATOR
@@ -216,9 +229,10 @@ select_simulator() {
     return 1
   fi
   sdk=$(xcrun --sdk iphonesimulator --show-sdk-version 2> /dev/null)
-  say "iOS Simulator SDK of the selected Xcode: ${sdk:-unknown}"
-  if ! chosen=$(tools pick-simulator --devices-json "$devices" --sdk-version "$sdk"); then
-    say "No available iPhone simulator. Create one in Xcode > Settings > Components, or set FORMLINE_SIMULATOR_UDID."
+  minimum=${FORMLINE_MIN_IOS:-$(ios_deployment_target)}
+  say "iOS Simulator SDK of the selected Xcode: ${sdk:-unknown}; oldest runtime accepted: iOS ${minimum:-any}"
+  if ! chosen=$(tools pick-simulator --devices-json "$devices" --sdk-version "$sdk" --min-version "$minimum"); then
+    say "No available iPhone simulator${minimum:+ on iOS $minimum or later}. Create one in Xcode > Settings > Components, or set FORMLINE_SIMULATOR_UDID."
     return 1
   fi
   FORMLINE_SIMULATOR_UDID=$(printf '%s\n' "$chosen" | cut -f1)
@@ -534,7 +548,7 @@ fi
 
 case "$PHASE" in
   -h | --help | help)
-    sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
+    awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     exit 0
     ;;
   all | setup | packages | app | watch | summary) ;;

@@ -14,7 +14,9 @@ extension Stats {
     ///
     /// The percentile interval is too narrow for small samples: for the mean of Gaussian data a nominal 95 %
     /// interval covers the truth about 93 % of the time at n = 30, 89 % at n = 10 and 84 % at n = 5 (simulation),
-    /// and with a single value it has zero width. Callers decide the minimum sample size they will report.
+    /// and with a single value it has zero width. For the MEDIAN (what the per-step metrics report) it covers
+    /// about 76 % at n = 3, 87 % at n = 4 and 92–95 % from n = 5 upwards. Callers decide the minimum sample size
+    /// they will report; calling an interval over 3 or 4 steps "95 %" would overstate it.
     public static func bootstrapCI(_ values: [Double], statistic: ([Double]) -> Double?, resamples: Int = 1000, level: Double = 0.95,
                                    using generator: inout some RandomNumberGenerator) -> ValueInterval? {
         guard !values.isEmpty, allFinite(values), resamples >= 1, level > 0, level < 1 else { return nil }

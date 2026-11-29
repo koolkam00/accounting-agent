@@ -17,6 +17,7 @@ import ci_ios_tools as tools  # noqa: E402
 def make_xcode(root, name, version, build, license_type=None):
     contents = os.path.join(root, name, "Contents")
     os.makedirs(os.path.join(contents, "Resources"))
+    os.makedirs(os.path.join(contents, "Developer"))
     with open(os.path.join(contents, "version.plist"), "wb") as handle:
         plistlib.dump({"CFBundleShortVersionString": version, "ProductBuildVersion": build}, handle)
     if license_type:
@@ -102,6 +103,19 @@ class XcodeSelectionTests(unittest.TestCase):
             self.assertIsNone(tools.pick_xcode(root))
             self.assertEqual(tools.main(["pick-xcode", "--search-dir", root]), 1)
 
+    def test_other_apps_matching_the_pattern_are_not_xcodes(self):
+        # The Xcodes version manager lives at /Applications/Xcodes.app: it matches Xcode*.app and has a
+        # version, but no Contents/Developer, so it can never be a developer directory.
+        with tempfile.TemporaryDirectory() as root:
+            contents = os.path.join(root, "Xcodes.app", "Contents")
+            os.makedirs(contents)
+            with open(os.path.join(contents, "Info.plist"), "wb") as handle:
+                plistlib.dump({"CFBundleShortVersionString": "99.0"}, handle)
+            self.assertEqual(tools.list_xcodes(root), [])
+            self.assertIsNone(tools.pick_xcode(root))
+            real = make_xcode(root, "Xcode_27.2.app", "27.2", "27B52")
+            self.assertEqual(tools.pick_xcode(root)["path"], os.path.realpath(real))
+
     def test_prerelease_names(self):
         for name in ["Xcode_16_beta_6.app", "Xcode-beta.app", "Xcode_16.1_Release_Candidate.app", "Xcode_26_RC.app", "Xcode_26.0-rc2.app"]:
             self.assertTrue(tools.PRERELEASE_NAME.search(name), name)
@@ -150,6 +164,44 @@ class SimulatorSelectionTests(unittest.TestCase):
             tools.pick_simulator({"devices": {"com.apple.CoreSimulator.SimRuntime.watchOS-27-2": [device("Apple Watch", "W")]}})
         )
 
+    def test_runtimes_older_than_the_deployment_target_are_never_used(self):
+        # A plain "iPhone 15" on iOS 17.5 must not beat a usable device: the app's deployment target is
+        # iOS 18.0, so nothing built for it installs there.
+        simctl = {
+            "devices": {
+                "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [device("iPhone 15", "TOO-OLD")],
+                "com.apple.CoreSimulator.SimRuntime.iOS-18-0": [device("iPhone 16 Pro", "EDGE")],
+                "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [device("iPhone 18 Pro", "NEW"), device("iPhone Duo", "DUO")],
+            }
+        }
+        self.assertEqual(tools.pick_simulator(simctl, "27.2")["udid"], "TOO-OLD", "without a minimum the old runtime wins")
+        self.assertEqual(tools.pick_simulator(simctl, "27.2", "18.0")["udid"], "NEW")
+        self.assertEqual(
+            [c["udid"] for c in tools.simulator_candidates(simctl, "27.2", "18.0")], ["NEW", "EDGE", "DUO"]
+        )
+        # The minimum is a hard limit, unlike the SDK ceiling: no fallback to an older runtime.
+        only_old = {"devices": {"com.apple.CoreSimulator.SimRuntime.iOS-17-5": [device("iPhone 15", "TOO-OLD")]}}
+        self.assertIsNone(tools.pick_simulator(only_old, "27.2", "18.0"))
+        # An empty or unreadable minimum means "no limit".
+        self.assertEqual(tools.pick_simulator(only_old, "27.2", "")["udid"], "TOO-OLD")
+        self.assertEqual(tools.pick_simulator(SIMCTL, "27.2", "18.0")["udid"], "A-272")
+
+    def test_command_reports_the_minimum_when_nothing_qualifies(self):
+        with tempfile.TemporaryDirectory() as root:
+            listing = os.path.join(root, "devices.json")
+            with open(listing, "w", encoding="utf-8") as handle:
+                handle.write('{"devices": {"com.apple.CoreSimulator.SimRuntime.iOS-17-5": [{"name": "iPhone 15", "udid": "U", "isAvailable": true}]}}')
+            argv = ["pick-simulator", "--devices-json", listing, "--sdk-version", "27.2", "--min-version", "18.0"]
+            buffer, errors = io.StringIO(), io.StringIO()
+            with redirect_stdout(buffer), redirect_stderr(errors):
+                self.assertEqual(tools.main(argv), 1)
+            self.assertEqual(buffer.getvalue(), "")
+            self.assertIn("on iOS 18.0 or later", errors.getvalue())
+            buffer = io.StringIO()
+            with redirect_stdout(buffer):
+                self.assertEqual(tools.main(argv[:-2]), 0)
+            self.assertEqual(buffer.getvalue().split("\t")[0], "U")
+
     def test_old_style_runtime_keys(self):
         simctl = {"devices": {"iOS 18.2": [device("iPhone 16", "OLD")]}}
         chosen = tools.pick_simulator(simctl, "18.2")
@@ -169,7 +221,33 @@ class SchemeSelectionTests(unittest.TestCase):
         listing = {"workspace": {"name": "TestSupport", "schemes": ["TestSupport", "TestSupport-Package", "Fixtures"]}}
         self.assertEqual(tools.pick_scheme(listing, "TestSupport", "TestSupport"), "TestSupport-Package")
 
+    def test_own_scheme_wins_over_schemes_of_dependencies(self):
+        # The list may include schemes of the package's local dependencies. MetricsKit has one product,
+        # so its scheme is "MetricsKit"; the umbrella scheme belongs to a dependency and would run the
+        # dependency's tests under MetricsKit's name.
+        listing = {"workspace": {"name": "MetricsKit", "schemes": ["Core", "FormlineResources", "TestSupport-Package", "MetricsKit", "TestSupport"]}}
+        self.assertEqual(tools.pick_scheme(listing, "MetricsKit", "MetricsKit", ["MetricsKit"]), "MetricsKit")
+        # Its own umbrella still wins when it exists.
+        listing["workspace"]["schemes"].append("MetricsKit-Package")
+        self.assertEqual(tools.pick_scheme(listing, "MetricsKit", "MetricsKit", ["MetricsKit", "MetricsFixtures"]), "MetricsKit-Package")
+
+    def test_single_product_named_differently_from_the_package(self):
+        listing = {"workspace": {"name": "Tools", "schemes": ["Core", "Other-Package", "ClipKit"]}}
+        self.assertEqual(tools.pick_scheme(listing, "clip-tools", "Tools", ["ClipKit"]), "ClipKit")
+        self.assertEqual(
+            tools.manifest_product_names(
+                'products: [.library(name: "ClipKit", targets: ["ClipKit"]), .executable(\n name: "clip", targets: ["clip"])]'
+            ),
+            ["ClipKit", "clip"],
+        )
+        self.assertEqual(tools.manifest_product_names("let x = 1"), [])
+
     def test_fallbacks(self):
+        # Nothing carries this package's name. A lone umbrella scheme is the best guess; with several,
+        # the choice is simply the first scheme that is not a test scheme.
+        listing = {"workspace": {"schemes": ["A-Package", "B-Package", "Plain"]}}
+        self.assertEqual(tools.pick_scheme(listing, "X", "Y"), "A-Package")
+        self.assertEqual(tools.pick_scheme({"workspace": {"schemes": ["ATests", "Lone-Package"]}}, "X", "Y"), "Lone-Package")
         self.assertEqual(tools.pick_scheme({"workspace": {"schemes": ["Other", "OtherTests"]}}, "X", "Y"), "Other")
         self.assertEqual(tools.pick_scheme({"project": {"schemes": ["OnlyTests"]}}, "X", "Y"), "OnlyTests")
         self.assertIsNone(tools.pick_scheme({"workspace": {"schemes": []}}, "X", "Y"))
@@ -334,6 +412,25 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("[xcodegen-generate log tail] something odd happened", lines)
         self.assertIn("[xcodegen-generate log tail] exit status 3", lines)
+
+    def test_interrupted_step_is_reported_with_its_log(self):
+        # The job was stopped while pkg-Store was running: its log exists but has no '# finished:' line
+        # and no status row. pkg-Sync never started. pkg-Core left a finished log from an earlier run.
+        running = "# step: pkg-Store\n# started: 2026-11-29T10:00:00Z\nCompiling Store SessionRow.swift\nTesting started\n"
+        finished = PASS_LOG + "# finished: PASS, exit 0, 80s\n"
+        code, lines = self.run_summary(
+            [["setup-inventory", "PASS", "1", "", ""]],
+            {"pkg-Store.log": running, "pkg-Core.log": finished},
+            plan=["setup-inventory", "pkg-Core", "pkg-Store", "pkg-Sync"],
+        )
+        self.assertEqual(code, 1)
+        store = [line for line in lines if line.startswith("pkg-Store")][0]
+        self.assertIn("NO-RESULT", store)
+        self.assertIn("interrupted", store)
+        self.assertIn("[pkg-Store log tail] Testing started", lines)
+        self.assertIn("NOT-RUN", [line for line in lines if line.startswith("pkg-Sync")][0])
+        self.assertIn("NOT-RUN", [line for line in lines if line.startswith("pkg-Core")][0])
+        self.assertEqual(lines[-1], "=== RESULT: FAIL - 3 of 4 steps not PASS: pkg-Core pkg-Store pkg-Sync ===")
 
     def test_later_status_row_replaces_earlier_one(self):
         code, lines = self.run_summary(

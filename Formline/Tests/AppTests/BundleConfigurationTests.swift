@@ -115,4 +115,29 @@ final class BundleConfigurationTests: XCTestCase {
     func testProductPromiseIsTheSpecWording() {
         XCTAssertEqual(ProductCopy.promise, "See how you run, know what's real, and watch it change.")
     }
+
+    /// Contract A.11: user-facing strings never contain the banned patterns. `CopySafety` (Core) is
+    /// reached through the app, which links it; this test target links no package of its own.
+    func testShellCopyPassesCopySafety() {
+        XCTAssertEqual(ProductCopy.all.count, 3)
+        for text in ProductCopy.all {
+            XCTAssertFalse(text.isEmpty)
+            XCTAssertEqual(ProductCopy.violations(in: text), [], "banned copy pattern in: \(text)")
+        }
+    }
+
+    func testPurposeStringsPassCopySafety() {
+        for key in ["NSCameraUsageDescription", "NSMotionUsageDescription", "NSHealthShareUsageDescription"] {
+            let text = info[key] as? String ?? ""
+            XCTAssertFalse(text.isEmpty, "\(key) is missing")
+            XCTAssertEqual(ProductCopy.violations(in: text), [], "banned copy pattern in \(key)")
+        }
+    }
+
+    func testCopySafetyIsActuallyApplied() {
+        // Guards against the lint above passing only because the check stopped working. The banned word
+        // is assembled at run time so that this file never contains one for a static scan to find.
+        let probe = ["A med", "ical claim"].joined()
+        XCTAssertFalse(ProductCopy.violations(in: probe).isEmpty)
+    }
 }

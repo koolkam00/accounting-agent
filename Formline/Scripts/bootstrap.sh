@@ -118,7 +118,7 @@ case "${1:-}" in
     check_inputs
     ;;
   -h | --help)
-    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     ;;
   *)
     fail "unknown option '$1' (try --help)"

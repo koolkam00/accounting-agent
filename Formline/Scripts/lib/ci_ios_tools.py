@@ -47,8 +47,14 @@ def _read_plist(path):
 
 
 def describe_xcode(app_path):
-    """Version facts for one Xcode.app, or None when the bundle has no readable version."""
+    """Version facts for one Xcode.app, or None when the bundle is not a usable Xcode.
+
+    A bundle without Contents/Developer cannot be a DEVELOPER_DIR: other apps match the Xcode*.app
+    pattern too (the Xcodes version manager, for one) and must never be chosen.
+    """
     real = os.path.realpath(app_path)
+    if not os.path.isdir(os.path.join(real, "Contents", "Developer")):
+        return None
     info = _read_plist(os.path.join(real, "Contents", "version.plist"))
     if not info.get("CFBundleShortVersionString"):
         info = _read_plist(os.path.join(real, "Contents", "Info.plist"))
@@ -93,21 +99,26 @@ PLAIN_IPHONE = re.compile(r"^iPhone \d+$")  # a mainstream numbered model, whate
 NUMBERED_IPHONE = re.compile(r"^iPhone \d+")
 
 
-def simulator_candidates(simctl, sdk_version=None):
+def simulator_candidates(simctl, sdk_version=None, min_version=None):
     """Available iPhone simulators, best first.
 
-    Preference order (no device name or OS version is hard-coded):
+    Runtimes older than min_version (the app's iOS deployment target) are never used: nothing built
+    for that target can be installed on them. Among the rest, in order (no device name or OS version
+    is hard-coded):
     1. runtimes the selected Xcode can drive (runtime major.minor <= its simulator SDK), when any exist;
     2. a plain numbered iPhone, then any numbered iPhone, then any other iPhone;
     3. the newest runtime; 4. name, for a stable result.
     """
     sdk = parse_version(sdk_version)
+    minimum = parse_version(min_version)
     candidates = []
     for runtime, devices in (simctl.get("devices") or {}).items():
         match = IOS_RUNTIME.search(runtime)
         if not match:
             continue
         runtime_version = tuple(int(g) if g else 0 for g in match.groups())
+        if minimum is not None and runtime_version[:2] < minimum[:2]:
+            continue
         for device in devices or []:
             if device.get("isAvailable") is False or device.get("availabilityError"):
                 continue
@@ -141,8 +152,8 @@ def simulator_candidates(simctl, sdk_version=None):
     return candidates
 
 
-def pick_simulator(simctl, sdk_version=None):
-    candidates = simulator_candidates(simctl, sdk_version)
+def pick_simulator(simctl, sdk_version=None, min_version=None):
+    candidates = simulator_candidates(simctl, sdk_version, min_version)
     return candidates[0] if candidates else None
 
 
@@ -166,11 +177,18 @@ def manifest_package_name(manifest_text):
     return match.group(1) if match else None
 
 
-def pick_scheme(listing, package_name=None, directory_name=None):
-    """The scheme whose test action runs the package's tests.
+def manifest_product_names(manifest_text):
+    """Names of the library and executable products declared in a Package.swift, in order."""
+    return re.findall(r"\.(?:library|executable)\s*\(\s*name\s*:\s*\"([^\"]+)\"", manifest_text or "")
+
+
+def pick_scheme(listing, package_name=None, directory_name=None, product_names=None):
+    """The scheme whose test action runs THIS package's tests.
 
     A package with several products gets an umbrella `<Name>-Package` scheme; a package with one product
-    gets a scheme named after it.
+    gets a scheme named after that product. The list can also hold schemes that belong to the package's
+    dependencies, so the package's own names are always tried before anything else: picking a
+    dependency's scheme would run the wrong test suite and report it under this package.
     """
     container = listing.get("workspace") or listing.get("project") or {}
     schemes = [s for s in container.get("schemes") or [] if isinstance(s, str)]
@@ -180,12 +198,17 @@ def pick_scheme(listing, package_name=None, directory_name=None):
     for name in names:
         if name + "-Package" in schemes:
             return name + "-Package"
-    umbrella = [s for s in schemes if s.endswith("-Package")]
-    if umbrella:
-        return umbrella[0]
     for name in names:
         if name in schemes:
             return name
+    products = [p for p in (product_names or []) if p in schemes]
+    if len(products) == 1:
+        return products[0]
+    # Nothing carries this package's name. Last resort: a lone umbrella scheme, else the first scheme
+    # that is not a test scheme; xcodebuild then reports in the step log what it actually ran.
+    umbrella = [s for s in schemes if s.endswith("-Package")]
+    if len(umbrella) == 1:
+        return umbrella[0]
     not_tests = [s for s in schemes if not s.endswith("Tests")]
     return (not_tests or schemes)[0]
 
@@ -232,8 +255,34 @@ MAX_LINE = 400
 NOT_OK_TAIL_LINES = 12
 
 
-def load_status(status_path, plan_path=None):
-    """Rows in first-seen order; a later row for the same step replaces the earlier one."""
+STEP_FINISHED = re.compile(r"^# finished: ")
+
+
+def interrupted_log(logs_dir, label):
+    """The log file name of a step that started but never recorded how it ended, or None.
+
+    Every step writes logs/<label>.log; a step run by ci-ios.sh ends its log with a '# finished:' line.
+    A log without that line and without a status row means the step was killed mid-way (job time-out,
+    cancelled run), so its log is the only evidence of what it was doing.
+    """
+    if not logs_dir:
+        return None
+    name = label + ".log"
+    try:
+        with open(os.path.join(logs_dir, name), encoding="utf-8", errors="replace") as handle:
+            if any(STEP_FINISHED.match(line) for line in handle):
+                return None
+    except OSError:
+        return None
+    return name
+
+
+def load_status(status_path, plan_path=None, logs_dir=None):
+    """Rows in first-seen order; a later row for the same step replaces the earlier one.
+
+    Steps listed in the plan without a status row are added as NOT-RUN, or as NO-RESULT when their log
+    shows they had started.
+    """
     order = []
     rows = {}
     if status_path and os.path.isfile(status_path):
@@ -259,7 +308,17 @@ def load_status(status_path, plan_path=None):
                 label = raw.strip()
                 if label and label not in rows:
                     order.append(label)
-                    rows[label] = {"label": label, "status": "NOT-RUN", "seconds": "", "log": "", "note": "never started"}
+                    log = interrupted_log(logs_dir, label)
+                    if log:
+                        rows[label] = {
+                            "label": label,
+                            "status": "NO-RESULT",
+                            "seconds": "",
+                            "log": log,
+                            "note": "started but was interrupted before it finished",
+                        }
+                    else:
+                        rows[label] = {"label": label, "status": "NOT-RUN", "seconds": "", "log": "", "note": "never started"}
     return [rows[label] for label in order]
 
 
@@ -400,10 +459,10 @@ def render_summary(rows, errors, tests, hidden_errors, hidden_tests, env, logs_d
         row["shown_note"] = "; ".join(notes)
 
     width = min(max([len(r["label"]) for r in rows] + [4]), 40)
-    out.append("%-*s  %-8s %6s  %s" % (width, "STEP", "STATUS", "SEC", "NOTE"))
+    out.append("%-*s  %-9s %6s  %s" % (width, "STEP", "STATUS", "SEC", "NOTE"))
     for row in rows:
         out.append(
-            ("%-*s  %-8s %6s  %s" % (width, row["label"], row["status"], row["seconds"], row["shown_note"])).rstrip()
+            ("%-*s  %-9s %6s  %s" % (width, row["label"], row["status"], row["seconds"], row["shown_note"])).rstrip()
         )
 
     bad = [r["label"] for r in rows if r["status"] != "PASS"]
@@ -451,9 +510,10 @@ def command_pick_xcode(args):
 def command_pick_simulator(args):
     with open(args.devices_json, encoding="utf-8", errors="replace") as handle:
         simctl = extract_json(handle.read())
-    chosen = pick_simulator(simctl, args.sdk_version)
+    chosen = pick_simulator(simctl, args.sdk_version, args.min_version)
     if chosen is None:
-        print("no available iPhone simulator in the simctl device list", file=sys.stderr)
+        wanted = " on iOS %s or later" % args.min_version if parse_version(args.min_version) else ""
+        print("no available iPhone simulator%s in the simctl device list" % wanted, file=sys.stderr)
         return 1
     print("%s\t%s\t%s\t%s" % (chosen["udid"], chosen["name"], chosen["runtime_text"], chosen["state"]))
     return 0
@@ -461,9 +521,12 @@ def command_pick_simulator(args):
 
 def command_pick_scheme(args):
     package_name = None
+    product_names = []
     if args.manifest and os.path.isfile(args.manifest):
         with open(args.manifest, encoding="utf-8", errors="replace") as handle:
-            package_name = manifest_package_name(handle.read())
+            manifest_text = handle.read()
+        package_name = manifest_package_name(manifest_text)
+        product_names = manifest_product_names(manifest_text)
     try:
         with open(args.list_json, encoding="utf-8", errors="replace") as handle:
             listing = extract_json(handle.read())
@@ -475,7 +538,7 @@ def command_pick_scheme(args):
             return 1
         print(guess)
         return 0
-    scheme = pick_scheme(listing, package_name, args.directory_name)
+    scheme = pick_scheme(listing, package_name, args.directory_name, product_names)
     if not scheme:
         print("xcodebuild -list reported no schemes", file=sys.stderr)
         return 1
@@ -484,7 +547,7 @@ def command_pick_scheme(args):
 
 
 def command_summary(args):
-    rows = load_status(args.status, args.plan)
+    rows = load_status(args.status, args.plan, args.logs)
     roots = [r for r in (args.root or [])]
     errors, tests = collect_findings(rows, args.logs, roots)
     errors, tests, hidden_errors, hidden_tests = cap(errors, tests, args.max_lines)
@@ -512,6 +575,7 @@ def main(argv=None):
     simulator = commands.add_parser("pick-simulator", help="print 'udid<TAB>name<TAB>os<TAB>state'")
     simulator.add_argument("--devices-json", required=True, help="output of `xcrun simctl list devices available -j`")
     simulator.add_argument("--sdk-version", default=None, help="`xcrun --sdk iphonesimulator --show-sdk-version`")
+    simulator.add_argument("--min-version", default=None, help="the app's iOS deployment target; older runtimes are skipped")
     simulator.set_defaults(run=command_pick_simulator)
 
     scheme = commands.add_parser("pick-scheme", help="print the scheme that tests a package")

@@ -39,7 +39,8 @@ extension OneEuroFilter {
         /// **Units.** `beta` assumes the coordinate is expressed in LEG LENGTHS (so speeds are leg lengths per
         /// second: a hip on a treadmill ≈ 0–1, a swinging foot overground ≈ 8). For pixels use
         /// `scaled(forSignalUnitsPerLegLength:)`; skipping that step makes the filter pass almost everything
-        /// through (it fails safe, towards no smoothing).
+        /// through (it fails safe, towards no smoothing). `OneEuroFilter.smooth(_:timestamps:fps:signalUnitsPerLegLength:mode:)`
+        /// picks the table for the mode and applies the scaling in one call; prefer it for whole tracks.
         ///
         /// **How the numbers were chosen.** By a grid search minimising the RMS error against noise-free, gait-like
         /// trajectories (hip bounce, knee and ankle swing on a treadmill and overground, a standing joint; runner

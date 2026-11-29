@@ -109,7 +109,7 @@ final class StatsTests: XCTestCase {
 
     func testVarianceIsStableForLargeOffsets() throws {
         // 1e9 + {1, 2, 3, 4}: a naive Σx² − n·x̄² formula loses every significant digit here.
-        let values = [1e9 + 1, 1e9 + 2, 1e9 + 3, 1e9 + 4]
+        let values: [Double] = [1e9 + 1, 1e9 + 2, 1e9 + 3, 1e9 + 4]
         XCTAssertEqual(try XCTUnwrap(Stats.variance(values)), 5.0 / 3.0, accuracy: 1e-9)
         XCTAssertEqual(Stats.variance([3, 3, 3]), 0)
     }

@@ -18,7 +18,7 @@ public enum ChangePoint {
     ///   the series is shorter than `2·minSegment`, or `x`/`penalty` contain a non-finite value.
     public static func binarySegmentationMeanShift(_ x: [Double], minSegment: Int, penalty: Double) -> [Int] {
         let minimum = max(1, minSegment)
-        guard x.count >= 2 * minimum, penalty.isFinite, let mean = Stats.mean(x) else { return [] }
+        guard x.count / 2 >= minimum, penalty.isFinite, let mean = Stats.mean(x) else { return [] }
         // Prefix sums of the centred series: segment sums in O(1) with little cancellation.
         var prefix = [Double](repeating: 0, count: x.count + 1)
         var totalSumOfSquares = 0.0

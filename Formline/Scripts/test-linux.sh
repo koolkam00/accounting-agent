@@ -26,7 +26,7 @@ PER_COMMAND_TIMEOUT=${FORMLINE_PACKAGE_TIMEOUT:-1800}
 
 case "${1:-}" in
   -h|--help)
-    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
+    awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"
     exit 0
     ;;
 esac

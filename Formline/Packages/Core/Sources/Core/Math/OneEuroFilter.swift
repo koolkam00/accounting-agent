@@ -114,4 +114,22 @@ public struct OneEuroFilter: Sendable, Equatable {
         }
         return output
     }
+
+    /// Smooths one coordinate of one joint with the tuning recommended for the clip. This is the one-call form:
+    /// it cannot pair a parameter table with the wrong mode, and it cannot forget the unit scaling.
+    ///
+    /// Same as `smooth(values, timestamps:, parameters: .recommended(fps:mode:).scaled(forSignalUnitsPerLegLength:), mode:)`.
+    /// - Parameters:
+    ///   - fps: the clip's nominal frame rate. It only selects the tier; the filter itself runs on `timestamps`.
+    ///   - signalUnitsPerLegLength: the runner's leg length in the units of `values` — the leg length in PIXELS
+    ///     for image coordinates, 1 for values already expressed in leg lengths.
+    ///   - mode: `.zeroPhase` (the default) for a recorded clip; `.causal` only when samples arrive live.
+    /// - Returns: `values` unchanged when the scale is not a positive finite number (without it no tuning can be
+    ///   trusted, and unfiltered is the honest fallback) or when the two arrays differ in length.
+    public static func smooth(_ values: [Double], timestamps: [TimeInterval], fps: Double, signalUnitsPerLegLength: Double,
+                              mode: Mode = .zeroPhase) -> [Double] {
+        guard signalUnitsPerLegLength.isFinite, signalUnitsPerLegLength > 0 else { return values }
+        let parameters = Parameters.recommended(fps: fps, mode: mode).scaled(forSignalUnitsPerLegLength: signalUnitsPerLegLength)
+        return smooth(values, timestamps: timestamps, parameters: parameters, mode: mode)
+    }
 }
