@@ -27,7 +27,7 @@ extension AnalyticsEvent: CaseIterable {
         case .driftViewed: [.driftViewed]
         case .drillOpened: [.drillOpened]
         case .shareCardCreated: [.shareCardCreated]
-        case .paywallShown: PaywallTrigger.allCases.map { .paywallShown(trigger: $0) }
+        case .paywallShown: AnalyticsPaywallTrigger.allCases.map { .paywallShown(trigger: $0) }
         case .purchaseCompleted: [.purchaseCompleted]
         case .exportRequested: [.exportRequested]
         case .deleteAllCompleted: [.deleteAllCompleted]

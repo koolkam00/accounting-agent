@@ -12,7 +12,8 @@ import FoundationModels
 ///
 /// On-device only: it always uses `SystemLanguageModel.default` and never a server-backed model. The prompt
 /// holds only the templated text already on screen. The answer must pass `GeneratedSummaryValidator`
-/// (`CopySafety`, the coaching copy rules, no new numbers); otherwise the templated summary is returned.
+/// (`CopySafety`, the coaching copy rules, no new numbers, the same confidence statements); otherwise the
+/// templated summary is returned.
 /// Comparison summaries are always templated, because verdict wording must not drift.
 @available(iOS 26.0, *)
 public struct FoundationModelsSummarizer: SummaryProviding {
@@ -20,6 +21,12 @@ public struct FoundationModelsSummarizer: SummaryProviding {
     private let flags: FeatureFlags
     private let validator: GeneratedSummaryValidator
 
+    /// Creates the summarizer.
+    ///
+    /// - Parameters:
+    ///   - composer: Writes the templated text that is rewritten, and every fallback.
+    ///   - flags: The model is used only while `foundationModelsSummaries` is on.
+    ///   - validator: Decides whether generated text may be shown.
     public init(composer: SummaryComposer = SummaryComposer(), flags: FeatureFlags,
                 validator: GeneratedSummaryValidator = GeneratedSummaryValidator()) {
         self.templated = TemplatedSummaryProvider(composer: composer)
@@ -27,6 +34,8 @@ public struct FoundationModelsSummarizer: SummaryProviding {
         self.validator = validator
     }
 
+    /// The templated summary with its paragraphs rewritten by the on-device model, or the templated summary
+    /// unchanged when the flag is off, the model is unavailable, generation fails or the text fails validation.
     public func resultSummary(for analysis: SessionAnalysis) async -> ResultSummary {
         let fallback = await templated.resultSummary(for: analysis)
         guard flags.isEnabled(.foundationModelsSummaries) else { return fallback }
@@ -46,6 +55,7 @@ public struct FoundationModelsSummarizer: SummaryProviding {
         }
     }
 
+    /// Always the templated comparison summary.
     public func comparisonSummary(for comparison: SessionComparison, focusMetrics: [MetricID]) async -> ComparisonSummary {
         await templated.comparisonSummary(for: comparison, focusMetrics: focusMetrics)
     }

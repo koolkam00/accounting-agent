@@ -67,7 +67,7 @@ final class AnalyticsEventTests: XCTestCase {
         XCTAssertEqual(count(.resultViewed), 2)
         XCTAssertEqual(count(.metricDetailOpened), MetricID.allCases.count)
         XCTAssertEqual(count(.compareViewed), 2)
-        XCTAssertEqual(count(.paywallShown), PaywallTrigger.allCases.count)
+        XCTAssertEqual(count(.paywallShown), AnalyticsPaywallTrigger.allCases.count)
         let withPayload: Set<AnalyticsEvent.Kind> = [.captureStarted, .analysisCompleted, .analysisRefused, .resultViewed,
                                                      .metricDetailOpened, .compareViewed, .paywallShown]
         for kind in AnalyticsEvent.Kind.allCases where !withPayload.contains(kind) {
@@ -101,7 +101,7 @@ final class AnalyticsEventTests: XCTestCase {
     func testNamesAndPayloadTokensPassTheCopyLint() {
         var tokens = AnalyticsEvent.Kind.allCases.map(\.rawValue)
         tokens += AnalysisDurationBucket.allCases.map(\.rawValue)
-        tokens += PaywallTrigger.allCases.map(\.rawValue)
+        tokens += AnalyticsPaywallTrigger.allCases.map(\.rawValue)
         for token in tokens {
             let spaced = token.replacingOccurrences(of: "_", with: " ")
             XCTAssertEqual(CopySafety.violations(in: token), [], token)
@@ -112,14 +112,14 @@ final class AnalyticsEventTests: XCTestCase {
     func testPayloadEnumsOfThisPackageKeepTheirTokens() {
         XCTAssertEqual(AnalysisDurationBucket.allCases.map(\.rawValue),
                        ["under5s", "5to15s", "15to30s", "30to60s", "60to120s", "120sOrMore"])
-        XCTAssertEqual(PaywallTrigger.allCases.map(\.rawValue),
+        XCTAssertEqual(AnalyticsPaywallTrigger.allCases.map(\.rawValue),
                        ["formDrift", "raceReport", "freshVsTired", "drillLibrary", "trainingPlan",
                         "shareCardCustomisation", "settings", "other"])
     }
 
     /// Hard constraint: "The paywall never appears before the first result or during capture."
     func testNoPaywallTriggerNamesCaptureOrOnboarding() {
-        for trigger in PaywallTrigger.allCases {
+        for trigger in AnalyticsPaywallTrigger.allCases {
             let token = trigger.rawValue.lowercased()
             for banned in ["capture", "record", "onboard", "camera", "launch", "calibrat"] {
                 XCTAssertFalse(token.contains(banned), "\(trigger) suggests a paywall where none may appear")

@@ -3,6 +3,7 @@ import Foundation
 
 /// Builds a three-week plan from the Focus. Pure and deterministic: the same inputs give the same plan.
 public struct PlanGenerator: Sendable {
+    /// Decide which drills exist and which metrics can be coached.
     public let flags: FeatureFlags
     /// Used only to add 21 calendar days for the re-film date.
     public let calendar: Calendar
@@ -37,6 +38,7 @@ public struct PlanGenerator: Sendable {
     public static let runCueProgression: [(repetitions: Int, secondsEach: Int)] = [(4, 30), (6, 30), (6, 60)]
     /// A maintenance plan is two sessions a week of at most this many minutes.
     public static let maintenanceSessionsPerWeek = 2
+    /// A maintenance session is never longer than this many minutes.
     public static let maintenanceSessionMinuteCap = 10
 
     /// - Parameters:
@@ -85,8 +87,14 @@ public struct PlanGenerator: Sendable {
         let ladder = ladderBuilder.ladder(for: focus.map { FocusTarget($0.item) })
         let sessionCounts = Self.sessionsPerWeek(for: level)
 
+        let weeklyDrills: [[PlanDrill]] = (1...CoachingPlan.weekCount).map { week in
+            ladderBuilder.drills(inWeek: week, ladder: ladder).map(PlanDrill.init)
+        }
         let weeks: [PlanWeek] = (1...CoachingPlan.weekCount).map { week in
-            let drills = ladderBuilder.drills(inWeek: week, ladder: ladder).map(PlanDrill.init)
+            let drills = weeklyDrills[week - 1]
+            let previous = Set(week > 1 ? weeklyDrills[week - 2].map(\.drillID) : [])
+            let note = PlanCopy.focusWeekNote(week: week, drillCount: drills.count,
+                                              addsDrill: week > 1 && drills.contains { !previous.contains($0.drillID) })
             let practice = Self.runCueProgression[week - 1]
             let sessions: [PlanSession] = (1...sessionCounts[week - 1]).map { number in
                 // One cue at a time: sessions alternate between the Focus items.
@@ -96,7 +104,7 @@ public struct PlanGenerator: Sendable {
                     text: PlanCopy.runCue(repetitions: practice.repetitions, secondsEach: practice.secondsEach, headline: headline))
                 return PlanSession(week: week, number: number, title: PlanCopy.sessionTitle(number), drills: drills, runCue: runCue)
             }
-            return PlanWeek(number: week, theme: PlanCopy.focusWeekThemes[week - 1], note: PlanCopy.focusWeekNotes[week - 1], sessions: sessions)
+            return PlanWeek(number: week, theme: PlanCopy.focusWeekThemes[week - 1], note: note, sessions: sessions)
         }
         return CoachingPlan(
             kind: .focus, startDate: date, level: level, headline: PlanCopy.focusHeadline,

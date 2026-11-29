@@ -97,7 +97,7 @@ final class EventPayloadTests: XCTestCase {
     /// (never String, never numbers measured from the runner, never identifiers)".
     private let allowedPayloadTypes: Set<String> = [
         "Bool", "CameraView", "CaptureEnvironment", "RefusalReason", "MetricID",   // Bool and Core enums
-        "AnalysisDurationBucket", "PaywallTrigger",                                // bucketed enums of this package
+        "AnalysisDurationBucket", "AnalyticsPaywallTrigger",                       // bucketed enums of this package
     ]
 
     /// Reflective proof over every event that can exist. `AnalyticsEventTests` proves that `allCases` covers

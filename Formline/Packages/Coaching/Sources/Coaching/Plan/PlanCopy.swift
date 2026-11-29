@@ -13,11 +13,34 @@ enum PlanCopy {
     static let filmAgainOverview = "This clip did not give enough confident measurements to choose a focus, so there are no drills yet. A clearer clip comes first."
 
     static let focusWeekThemes = ["Learn the movement", "Build the habit", "Take it into your running"]
-    static let focusWeekNotes = [
-        "Go slowly. The aim this week is to feel the movement, not to work hard.",
-        "The same drills plus one more. Stop each drill while it still feels crisp.",
-        "A new drill joins, and the cue moves into your easy runs for longer stretches.",
-    ]
+
+    /// The note under a week of a Focus plan. It describes what actually changed from the week before, so it
+    /// never announces a new drill that the session does not contain (a short drill list, or a session that is
+    /// already at its minute cap, repeats the same drills).
+    ///
+    /// - Parameters:
+    ///   - week: 1…3.
+    ///   - drillCount: Drills in each session of this week.
+    ///   - addsDrill: True when this week's session has a drill the week before did not.
+    static func focusWeekNote(week: Int, drillCount: Int, addsDrill: Bool) -> String {
+        guard drillCount > 0 else {
+            switch week {
+            case ...1: return "This week is about the cue alone. Hold it for short stretches of your easy runs."
+            case 2: return "Hold the cue for a few more stretches of your easy runs."
+            default: return "The cue moves into your easy runs for longer stretches."
+            }
+        }
+        switch week {
+        case ...1:
+            return "Go slowly. The aim this week is to feel the movement, not to work hard."
+        case 2:
+            return addsDrill ? "The same drills plus one more. Stop each drill while it still feels crisp."
+                : "The same drills again. Stop each drill while it still feels crisp."
+        default:
+            return addsDrill ? "A new drill joins, and the cue moves into your easy runs for longer stretches."
+                : "The same drills, and the cue moves into your easy runs for longer stretches."
+        }
+    }
 
     static let maintenanceWeekThemes = ["Move well", "Keep it varied", "Stay springy"]
     static let maintenanceWeekNotes = [
@@ -44,10 +67,15 @@ enum PlanCopy {
 
     static func refilmChecklist(_ conditions: RefilmConditions?) -> [String] {
         let side: String
-        switch (conditions?.view, conditions?.nearSide) {
-        case (.rear?, _): side = "Same view: from directly behind"
-        case (_, let nearSide?): side = "Same side: your \(nearSide.rawValue) side facing the camera"
-        default: side = "Same side facing the camera"
+        if conditions?.view == .rear {
+            side = "Same view: from directly behind"
+        } else if conditions?.filmedBothDirections == true {
+            // An out-and-back clip shows both sides; naming one of them would be wrong.
+            side = "Same sides: run past the camera in both directions again"
+        } else if let nearSide = conditions?.nearSide {
+            side = "Same side: your \(nearSide.rawValue) side facing the camera"
+        } else {
+            side = "Same side facing the camera"
         }
         let surface: String
         switch conditions?.environment {

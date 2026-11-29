@@ -41,7 +41,7 @@ final class AnalyticsEventCodingTests: XCTestCase {
         tokens.formUnion(AnalysisDurationBucket.allCases.map(\.rawValue))
         tokens.formUnion(RefusalReason.allCases.map(\.rawValue))
         tokens.formUnion(MetricID.allCases.map(\.rawValue))
-        tokens.formUnion(PaywallTrigger.allCases.map(\.rawValue))
+        tokens.formUnion(AnalyticsPaywallTrigger.allCases.map(\.rawValue))
         let keys: Set<String> = ["name", "view", "environment", "durationBucket", "reason", "detailed", "metric", "comparable", "trigger"]
         let tokenOrFlag = #"("[A-Za-z0-9_.]+"|true|false)"#
         let flatObject = #"^\{"[A-Za-z]+":"# + tokenOrFlag + #"(,"[A-Za-z]+":"# + tokenOrFlag + #")*\}$"#

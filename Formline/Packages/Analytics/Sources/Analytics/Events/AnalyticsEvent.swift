@@ -38,12 +38,15 @@ public enum AnalyticsEvent: Sendable, Equatable, Hashable {
     /// A share card image was made.
     case shareCardCreated
     /// The paywall was shown.
-    case paywallShown(trigger: PaywallTrigger)
+    case paywallShown(trigger: AnalyticsPaywallTrigger)
     /// A purchase went through.
     case purchaseCompleted
     /// The runner asked for an export of their data.
     case exportRequested
     /// "Delete everything" finished.
+    ///
+    /// With a `LocalAnalyticsSink`, note this before calling its `clear()`, or not at all: noted afterwards it
+    /// starts a new log file, and "delete everything" would leave that file behind.
     case deleteAllCompleted
 }
 

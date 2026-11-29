@@ -4,11 +4,17 @@ import Foundation
 ///
 /// Each bucket includes its lower bound and excludes its upper bound.
 public enum AnalysisDurationBucket: String, Sendable, Codable, CaseIterable, Hashable {
+    /// Less than 5 s (also any time below zero).
     case under5Seconds = "under5s"
+    /// 5 s up to, not including, 15 s.
     case from5To15Seconds = "5to15s"
+    /// 15 s up to, not including, 30 s.
     case from15To30Seconds = "15to30s"
+    /// 30 s up to, not including, 60 s.
     case from30To60Seconds = "30to60s"
+    /// 60 s up to, not including, 120 s.
     case from60To120Seconds = "60to120s"
+    /// 120 s or more (also a time that is not a number).
     case from120Seconds = "120sOrMore"
 
     /// Buckets an elapsed time in seconds. Times below zero count as the shortest bucket; a time that is not a

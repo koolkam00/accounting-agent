@@ -15,6 +15,7 @@ public struct SummaryComposer: Sendable {
 
     /// Renders every number. Inject the presenter the results screen uses so the summary matches it exactly.
     public let text: any MetricTextProviding
+    /// Metrics whose flag is off are never quoted.
     public let flags: FeatureFlags
 
     /// - Parameters:
@@ -75,11 +76,13 @@ public struct SummaryComposer: Sendable {
     }
 
     /// "Cadence: 158 spm, below the range that is typical for runners at your pace. Medium confidence."
+    /// The range is worded by `BandReference`, so an unknown speed or a personal band is never described as
+    /// a comparison with runners at the same pace.
     func observation(for item: FocusItem, in analysis: SessionAnalysis) -> String {
         let value = analysis.value(for: item.metric)
         let name = text.name(for: item.metric)
         let direction = item.direction == .aboveBand ? "above" : "below"
-        let reference = value?.band?.source == .personal ? SummaryCopy.personalRange : SummaryCopy.populationRange
+        let reference = BandReference(value).rangePhrase
         var sentence: String
         if let number = value?.value {
             sentence = "\(name): \(text.valueText(number, for: item.metric)), \(direction) \(reference)."
@@ -129,8 +132,6 @@ enum SummaryCopy {
     static let alsoWorthALook = "Also worth a look: "
     static let theCue = "The cue: "
     static let refilmNudge = "Give it three weeks, then film again the same way to see whether the change is real."
-    static let populationRange = "the range that is typical for runners at your pace"
-    static let personalRange = "your own recent range"
 
     static let nothingStandsOutHeadline = "Nothing stands out"
     static let nothingStandsOutBody = "Everything Formline could measure with confidence sits inside its typical range."

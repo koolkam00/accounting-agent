@@ -3,7 +3,9 @@ import Core
 /// Writes the plain-language summaries. Asynchronous so an on-device language model can sit behind it;
 /// implementations never use the network and never fail (they fall back to the templated text).
 public protocol SummaryProviding: Sendable {
+    /// The summary shown with a result.
     func resultSummary(for analysis: SessionAnalysis) async -> ResultSummary
+    /// The summary shown when two sessions are compared.
     /// - Parameter focusMetrics: The Focus of the earlier session, quoted first when it has a verdict.
     func comparisonSummary(for comparison: SessionComparison, focusMetrics: [MetricID]) async -> ComparisonSummary
 }
@@ -17,16 +19,20 @@ extension SummaryProviding {
 
 /// The default provider: pure templates from `SummaryComposer`.
 public struct TemplatedSummaryProvider: SummaryProviding {
+    /// Writes every summary.
     public let composer: SummaryComposer
 
+    /// Creates the provider.
     public init(composer: SummaryComposer = SummaryComposer()) {
         self.composer = composer
     }
 
+    /// The composer's result summary.
     public func resultSummary(for analysis: SessionAnalysis) async -> ResultSummary {
         composer.resultSummary(for: analysis)
     }
 
+    /// The composer's comparison summary.
     public func comparisonSummary(for comparison: SessionComparison, focusMetrics: [MetricID]) async -> ComparisonSummary {
         composer.comparisonSummary(for: comparison, focusMetrics: focusMetrics)
     }

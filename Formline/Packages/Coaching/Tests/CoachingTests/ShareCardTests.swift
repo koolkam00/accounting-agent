@@ -21,7 +21,7 @@ final class ShareCardTests: XCTestCase {
         let card = composer.shareCard(for: Fixture.analysis(focusedOn: [overstride], tier: .medium))
         XCTAssertEqual(card.metricLines.map(\.metric), [.footLandingDistance, .cadence, .groundContactTime, .verticalOscillation])
         XCTAssertEqual(card.metricLines[0].name, "Foot landing distance")
-        XCTAssertEqual(card.metricLines[0].valueText, "31 % leg length")
+        XCTAssertEqual(card.metricLines[0].valueText, "31% leg length")
         XCTAssertEqual(card.metricLines[0].confidence, .medium)
         XCTAssertEqual(card.metricLines[0].confidenceLabel, "Medium confidence")
         XCTAssertEqual(card.metricLines[1].confidenceLabel, "High confidence")

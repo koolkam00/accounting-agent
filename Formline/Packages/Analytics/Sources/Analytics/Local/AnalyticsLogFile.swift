@@ -1,6 +1,7 @@
 import Foundation
 
-/// The local log on disk: one JSON record per line, oldest first, in a plain file on this device.
+/// The local log on disk: one JSON record per line, oldest first, in a plain file on this device (never a
+/// folder, never a symbolic link).
 ///
 /// Stateless: every call looks at the file as it is, so the file may be removed or replaced from outside.
 /// Callers serialise access (`LocalAnalyticsSink` holds its lock around every call).
@@ -79,8 +80,15 @@ struct AnalyticsLogFile: Sendable {
     /// False when nothing is at `url`. Throws when `url` names a folder (it ends in a slash, or a folder is
     /// there), so that a folder passed by mistake is never written into, read as a log, removed with
     /// everything in it, or shadowed by a file of the same name.
+    ///
+    /// Also throws when a symbolic link is at `url`, whatever it points to. Through a link, appends would land
+    /// in a file somewhere else, a rewrite would replace the link and leave that file behind, and `remove`
+    /// would take away only the link: the events would outlive "clear". (Links further up the path are fine.)
     private func fileExists() throws -> Bool {
         guard !url.hasDirectoryPath else { throw AnalyticsLogError.notAFile }
+        guard (try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)) == nil else {
+            throw AnalyticsLogError.notAFile
+        }
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else { return false }
         guard !isDirectory.boolValue else { throw AnalyticsLogError.notAFile }
@@ -137,15 +145,15 @@ struct AnalyticsLogFile: Sendable {
         try replaceContents(with: data)
     }
 
-    /// Writes the whole file in one step. A file written this way is a new file, so the attributes that keep
-    /// it on this device are set again every time.
+    /// Writes the whole file in one step. A file written this way is a new file, so the flag that asks for it
+    /// to be left out of device backups is set again every time.
     private func replaceContents(with data: Data) throws {
         try data.write(to: url, options: [.atomic])
         #if os(iOS) || os(watchOS)
         do {
             try Self.excludeFromBackup(url)
         } catch {
-            // A log that could end up in a device backup is not kept at all.
+            // A log that could not be flagged is not kept at all.
             try? FileManager.default.removeItem(at: url)
             throw error
         }
@@ -153,8 +161,14 @@ struct AnalyticsLogFile: Sendable {
     }
 
     #if os(iOS) || os(watchOS)
-    /// Device backups can be stored off the device; the log must not be in them. (A Watch is backed up
+    /// Device backups can be stored off the device; the log should not be in them. (A Watch is backed up
     /// through its iPhone.)
+    ///
+    /// This is the call Apple documents for the purpose ("Optimizing Your App's Data for iCloud Backup"), with
+    /// the limits Apple documents for it: the flag is "guidance to the system", "not a mechanism to guarantee
+    /// those items never appear in a backup", and `setResourceValues` ignores, without an error, a property the
+    /// file's volume does not support. Only a folder that backups leave out by default (the app's Caches folder)
+    /// adds to it, and choosing the folder is the app's job: see `LocalAnalyticsSink`.
     private static func excludeFromBackup(_ url: URL) throws {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true

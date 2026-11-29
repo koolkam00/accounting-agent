@@ -14,14 +14,18 @@ struct DrillLadder: Sendable {
     /// Up to `count` drills for one target, easiest first.
     ///
     /// Drills at the runner's own level are preferred (file order), then easier levels, nearest first.
-    /// Harder drills are used only when nothing at or below the runner's level targets the pair.
+    /// Harder drills are used only when nothing at or below the runner's level targets the pair. Drills in
+    /// `excluding` (already in the plan for the other Focus) still count as targeting the pair: when they are
+    /// the only suitable ones, the result is empty rather than a drill that is too hard.
     func picks(for target: FocusTarget, count: Int, excluding: Set<String> = []) -> [Drill] {
-        let pool = library.drills(for: target, flags: flags).enumerated()
-            .filter { $0.element.minutes <= sessionMinuteCap && !excluding.contains($0.element.id) }
+        let suitable = library.drills(for: target, flags: flags).enumerated().filter { $0.element.minutes <= sessionMinuteCap }
+        let pool = suitable.filter { !excluding.contains($0.element.id) }
         let atOrBelow = DrillLevel.allCases.filter { $0 <= level }.sorted(by: >)
         let above = DrillLevel.allCases.filter { $0 > level }.sorted()
         var chosen = take(count, from: pool, levels: atOrBelow)
-        if chosen.isEmpty { chosen = take(count, from: pool, levels: above) }
+        if chosen.isEmpty, !suitable.contains(where: { $0.element.level <= level }) {
+            chosen = take(count, from: pool, levels: above)
+        }
         return chosen.sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element)
     }
 

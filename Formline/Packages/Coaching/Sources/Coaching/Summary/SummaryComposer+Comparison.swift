@@ -27,7 +27,9 @@ extension SummaryComposer {
 
         if !real.isEmpty {
             let names = real.prefix(2).map { text.name(for: $0.metric) }
-            var paragraphs = real.prefix(Self.maximumQuotedChanges).map { quote($0) + ComparisonCopy.isRealChange }
+            var paragraphs = real.prefix(Self.maximumQuotedChanges).map {
+                quote($0) + (roundsToTheSmallestRealChange($0) ? ComparisonCopy.isJustARealChange : ComparisonCopy.isRealChange)
+            }
             if real.count > Self.maximumQuotedChanges { paragraphs.append(ComparisonCopy.moreRealChanges) }
             if !noise.isEmpty { paragraphs.append(ComparisonCopy.restWithinNoise) }
             return ComparisonSummary(
@@ -50,6 +52,14 @@ extension SummaryComposer {
         let delta = metric.delta.map { text.deltaText($0, for: metric.metric) } ?? ""
         let smallest = metric.minimumDetectableChange.map { text.magnitudeText($0, for: metric.metric) } ?? ""
         return "\(text.name(for: metric.metric)) \(delta) (\(ComparisonCopy.smallestRealChange): \(smallest))"
+    }
+
+    /// True when the change and its smallest real change read the same once rounded for display
+    /// ("+3 spm" against "3 spm" for a change of 3.4). Saying "more than" next to two equal numbers would look
+    /// like a mistake, so the copy says "just over" instead.
+    private func roundsToTheSmallestRealChange(_ metric: MetricComparison) -> Bool {
+        guard let delta = metric.delta, let smallest = metric.minimumDetectableChange else { return false }
+        return text.magnitudeText(delta, for: metric.metric) == text.magnitudeText(smallest, for: metric.metric)
     }
 
     /// Focus metrics first, then the largest change relative to its smallest real change, then catalog key.
@@ -80,11 +90,13 @@ enum ComparisonCopy {
     static let realChangeHeadline = "Real change: "
     static let andMore = " and more"
     static let isRealChange = ". That is more than the smallest real change, so it is a real change."
+    static let isJustARealChange = ". That is just over the smallest real change, so it is a real change."
     static let moreRealChanges = "Other measurements also show a real change; open them for the detail."
     static let restWithinNoise = "Everything else that could be compared is within noise."
 
     static let withinNoiseHeadline = "Within noise"
-    static let withinNoiseBody = "The differences between these two sessions are within noise: each one is smaller than the smallest real change for that measurement."
+    /// §4.7: within noise means |Δ| ≤ MDC, so "no larger than", not "smaller than".
+    static let withinNoiseBody = "The differences between these two sessions are within noise: each one is no larger than the smallest real change for that measurement."
     static let forExample = "For example: "
     static let keepGoing = "Keep going, and film again the same way in a few weeks."
 

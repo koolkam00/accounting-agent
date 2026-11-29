@@ -71,13 +71,13 @@ final class ComparisonSummaryTests: XCTestCase {
                        "largest change relative to its smallest real change first")
         let focused = composer.comparisonSummary(for: comparison, focusMetrics: [.footLandingDistance])
         XCTAssertEqual(focused.headline, "Real change: Foot landing distance and Cadence")
-        XCTAssertTrue(focused.paragraphs[0].hasPrefix("Foot landing distance −5 % leg length (smallest real change: 3 % leg length)"))
+        XCTAssertTrue(focused.paragraphs[0].hasPrefix("Foot landing distance −5% leg length (smallest real change: 3% leg length)"))
 
         let noise = Fixture.comparison([
             Fixture.change(.cadence, before: 170, after: 172.5, mdc: 3, verdict: .withinNoise),
             Fixture.change(.footLandingDistance, before: 31, after: 30, mdc: 3, verdict: .withinNoise),
         ])
-        XCTAssertTrue(composer.comparisonSummary(for: noise, focusMetrics: [.footLandingDistance]).paragraphs[1].contains("Foot landing distance −1 % leg length"))
+        XCTAssertTrue(composer.comparisonSummary(for: noise, focusMetrics: [.footLandingDistance]).paragraphs[1].contains("Foot landing distance −1% leg length"))
     }
 
     func testAtMostThreeChangesAreQuoted() {

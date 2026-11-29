@@ -29,15 +29,25 @@ public struct AnalyticsRecord: Sendable, Equatable, Hashable, Codable {
         case at
     }
 
+    /// Reads one record. `at` must be exactly what `encode(to:)` writes for the date it names
+    /// (`yyyy-MM-ddTHH:mm:ssZ`, UTC, whole seconds). Anything else throws: an offset, a fraction of a second,
+    /// a date that does not exist (30 February), text after the date-time. What counts as a readable log line
+    /// therefore does not depend on how forgiving the platform's date parser is.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let text = try container.decode(String.self, forKey: .at)
-        guard let date = try? Date.ISO8601FormatStyle().parse(text) else {
+        let style = Date.ISO8601FormatStyle()
+        guard let date = try? style.parse(text) else {
             throw DecodingError.dataCorruptedError(forKey: .at, in: container, debugDescription: "Not an ISO 8601 date-time")
         }
-        self.init(event: try AnalyticsEvent(from: decoder), recordedAt: date)
+        let record = AnalyticsRecord(event: try AnalyticsEvent(from: decoder), recordedAt: date)
+        guard style.format(record.recordedAt) == text else {
+            throw DecodingError.dataCorruptedError(forKey: .at, in: container, debugDescription: "Not in the form this log is written in")
+        }
+        self = record
     }
 
+    /// Writes the event's flat form and `at` into one object.
     public func encode(to encoder: any Encoder) throws {
         try event.encode(to: encoder)
         var container = encoder.container(keyedBy: CodingKeys.self)

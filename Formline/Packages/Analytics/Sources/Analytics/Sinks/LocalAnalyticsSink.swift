@@ -6,7 +6,12 @@ import Foundation
 /// - In memory: the newest `capacity` events of this run of the app, in a ring that forgets the oldest.
 /// - On disk, only when a file URL is given: one JSON line per event, appended to that file. The file is the
 ///   runner's to read (`storedLog()`, `storedText()`) and to remove (`clear()`). It is trimmed to its newest
-///   lines when it grows past `maximumFileBytes`, and on iOS and watchOS it is kept out of device backups.
+///   lines when it grows past `maximumFileBytes`.
+///
+/// Device backups: on iOS and watchOS the file is flagged as one to leave out of backups each time it is
+/// created or rewritten, and removed again if setting the flag fails. Apple documents that flag as guidance to
+/// the system, not a guarantee. Where the log must stay out of backups, also keep it in a folder that backups
+/// skip by default: the app's Caches folder. The system may empty that folder, which costs only the log.
 ///
 /// `record` does its small file write on the calling thread. A write that fails is counted
 /// (`fileWriteFailureCount`), never thrown; the event is still in memory.
@@ -40,7 +45,8 @@ public final class LocalAnalyticsSink: AnalyticsSink, @unchecked Sendable {
     ///   - capacity: events kept in memory; values below 1 count as 1.
     ///   - fileURL: the log file itself (not its folder) on this device, or `nil` for memory only. Anything
     ///     that is not a file URL is ignored (memory only). The file and its folder are created on the first
-    ///     event. A URL that names a folder is never written to: see `AnalyticsLogError.notAFile`.
+    ///     event. A URL that names a folder or a symbolic link is never written to: see
+    ///     `AnalyticsLogError.notAFile`.
     ///   - maximumFileBytes: size limit of the file; values below 1024 count as 1024.
     ///   - clock: stamps each record.
     public init(capacity: Int = LocalAnalyticsSink.defaultCapacity,
@@ -59,6 +65,8 @@ public final class LocalAnalyticsSink: AnalyticsSink, @unchecked Sendable {
 
     /// Keeps the log in the file named `defaultFileName` inside `directory`. The folder is created on the
     /// first event. Everything else is as in `init(capacity:fileURL:maximumFileBytes:clock:)`.
+    ///
+    /// Prefer a folder inside the app's Caches folder (see "Device backups" above).
     public convenience init(capacity: Int = LocalAnalyticsSink.defaultCapacity,
                             directory: URL,
                             maximumFileBytes: Int = LocalAnalyticsSink.defaultMaximumFileBytes,
@@ -100,6 +108,9 @@ public final class LocalAnalyticsSink: AnalyticsSink, @unchecked Sendable {
 
     /// Forgets everything: empties the memory ring and removes the log file.
     /// Throws when the file could not be removed; the memory ring is empty either way.
+    ///
+    /// The sink stays usable: the next event starts a new file. When this is part of "delete everything",
+    /// make it the last thing done with the sink (see `AnalyticsEvent.deleteAllCompleted`).
     public func clear() throws {
         try lock.withLock {
             ring.removeAll()

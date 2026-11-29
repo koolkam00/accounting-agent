@@ -49,12 +49,12 @@ final class SummaryProviderTests: XCTestCase {
     }
 
     func testAFaithfulRewriteIsAcceptedAndKeepsHeadlineAndCaveats() throws {
-        let rewrite = "Your foot is landing 31 % leg length ahead of your hips, a bit further than is typical for runners at your pace.\nTry landing a little closer to under your hips, and film again in three weeks."
+        let rewrite = "Your foot is landing 31% leg length ahead of your hips (medium confidence), a bit further than is typical for runners at your pace.\nTry landing a little closer to under your hips, and film again in three weeks."
         let merged = try XCTUnwrap(SummaryPrompt(templated: templated).merging(rewrite))
         XCTAssertEqual(merged.headline, templated.headline, "the headline is never rewritten")
         XCTAssertEqual(merged.caveats, templated.caveats, "caveats are never rewritten")
         XCTAssertEqual(merged.paragraphs.count, 2)
-        XCTAssertTrue(merged.paragraphs[0].contains("31 % leg length"))
+        XCTAssertTrue(merged.paragraphs[0].contains("31% leg length"))
     }
 
     /// "Output must pass `CopySafety` or the templated summary is used instead."
@@ -66,7 +66,7 @@ final class SummaryProviderTests: XCTestCase {
             ("We can diagnose an overstride here.", .unsafeCopy),
             ("Your form score is good and your stride is healthy.", .unsafeCopy),
             ("Switch to a forefoot strike to land closer.", .unsafeCopy),
-            ("Your foot lands 35 % leg length ahead of your hips.", .inventedNumber),
+            ("Your foot lands 35% leg length ahead of your hips.", .inventedNumber),
             ("Aim for 180 steps per minute.", .inventedNumber),
             ("   \n ", .empty),
             (String(repeating: "Land closer to under your hips. ", count: 40), .tooLong),
@@ -76,7 +76,7 @@ final class SummaryProviderTests: XCTestCase {
             XCTAssertTrue(validator.rejections(for: text, groundedIn: templated.allStrings).contains(reason), "\(reason): \(text)")
             XCTAssertNil(request.merging(text), text)
         }
-        XCTAssertEqual(validator.rejections(for: "Land a little closer to under your hips.", groundedIn: templated.allStrings), [])
+        XCTAssertEqual(validator.rejections(for: "Land a little closer to under your hips. Medium confidence.", groundedIn: templated.allStrings), [])
     }
 
     func testNumbersAreReadAsWritten() {

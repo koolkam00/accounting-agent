@@ -2,6 +2,7 @@ import Core
 
 /// Turns a Focus item into one cue. Pure and deterministic.
 public struct CueEngine: Sendable {
+    /// Decides which v1.1 metrics may be coached.
     public let flags: FeatureFlags
 
     /// - Parameter flags: A v1.1 metric gets a cue only when its flag is on.
@@ -9,16 +10,21 @@ public struct CueEngine: Sendable {
         self.flags = flags
     }
 
-    /// The cue for a Focus item, or `nil` when the pair can never be a Focus or its metric's flag is off.
+    /// The cue for a Focus item, or `nil` when the pair can never be a Focus, its metric's flag is off, or
+    /// `metrics` holds the item's value and that value is not reported at medium confidence or better.
     ///
     /// `metrics` are the session's values. They supply the runner's own cadence for the personal cadence
-    /// range, the band the value was judged against (population or personal), and any annotations.
+    /// range, what the value was judged against (runners at the same pace, runners at a moderate pace when the
+    /// speed is unknown, or the runner's own recent sessions), and any annotations.
     public func cue(for item: FocusItem, metrics: [MetricValue] = []) -> Cue? {
         let target = FocusTarget(item)
         guard flags.allows(item.metric), let template = CueCatalog.template(for: target) else { return nil }
         let value = metrics.first { $0.metric == item.metric }
+        // Spec §4.1: "Low-confidence values never get a status chip and are never used for the Focus."
+        // The ranker enforces this; a Focus item that contradicts its own value is not coached here either.
+        if let value, !(value.isReported && value.confidence.tier >= .medium) { return nil }
         var cue = template.cue(
-            bandSource: value?.band?.source ?? .population,
+            reference: BandReference(value),
             side: CueCatalog.side(for: item.metric),
             observationOverride: CueCatalog.observationOverride(for: target, annotations: value?.annotations ?? [])
         )

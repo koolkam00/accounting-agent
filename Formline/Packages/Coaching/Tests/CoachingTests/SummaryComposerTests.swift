@@ -41,7 +41,7 @@ final class SummaryComposerTests: XCTestCase {
         let summary = composer.resultSummary(for: Fixture.analysis(focusedOn: [overstride], tier: .medium))
         XCTAssertEqual(summary.headline, "Focus: Land closer to under your hips")
         XCTAssertEqual(summary.paragraphs.first,
-                       "Foot landing distance: 31 % leg length, above the range that is typical for runners at your pace. Medium confidence.")
+                       "Foot landing distance: 31% leg length, above the range that is typical for runners at your pace. Medium confidence.")
         XCTAssertTrue(summary.paragraphs[1].hasPrefix("What to try: "))
         XCTAssertEqual(summary.paragraphs.last, "Give it three weeks, then film again the same way to see whether the change is real.")
         XCTAssertEqual(summary.caveats, [])
@@ -166,7 +166,7 @@ final class SummaryComposerTests: XCTestCase {
         for scored in ["Form score: 82", "You got 82/100", "82 out of 100", "Rating: good", "That is 74 points", "Grade B"] {
             XCTAssertTrue(Lint.looksLikeScore(scored), scored)
         }
-        XCTAssertFalse(Lint.looksLikeScore("Bounce per step: 8.4 %, above the range"))
+        XCTAssertFalse(Lint.looksLikeScore("Bounce per step: 8.4%, above the range"))
     }
 
     func testSummariesAreDeterministicAndNeverEmpty() {
@@ -181,30 +181,32 @@ final class SummaryComposerTests: XCTestCase {
 
     // MARK: - Number formatting
 
+    /// Contract B6: Core owns number formatting. Summary numbers use Core's decimals and symbols, so they read
+    /// exactly like the results screen.
     func testStandardMetricTextFormatsValuesInCanonicalUnits() {
         let text = StandardMetricText()
         XCTAssertEqual(text.valueText(171.6, for: .cadence), "172 spm")
-        XCTAssertEqual(text.valueText(30.6, for: .footLandingDistance), "31 % leg length")
-        XCTAssertEqual(text.valueText(12.4, for: .shankAngleAtIC), "12°")
-        XCTAssertEqual(text.valueText(-2.6, for: .trunkLean), "−3°")
-        XCTAssertEqual(text.valueText(-0.2, for: .trunkLean), "0°")
+        XCTAssertEqual(text.valueText(30.6, for: .footLandingDistance), "31% leg length")
+        XCTAssertEqual(text.valueText(12.44, for: .shankAngleAtIC), "12.4°")
+        XCTAssertEqual(text.valueText(-2.6, for: .trunkLean), "−2.6°")
+        XCTAssertEqual(text.valueText(-0.02, for: .trunkLean), "0.0°", "a value that rounds to zero has no sign")
         XCTAssertEqual(text.valueText(8.44, for: .verticalOscillation), "8.4 cm")
-        XCTAssertEqual(text.valueText(8.06, for: .verticalRatio), "8.1 %")
+        XCTAssertEqual(text.valueText(8.06, for: .verticalRatio), "8.1%")
         XCTAssertEqual(text.valueText(241.4, for: .groundContactTime), "241 ms")
         XCTAssertEqual(text.valueText(3.347, for: .speed), "3.35 m/s")
-        XCTAssertEqual(text.valueText(114.6, for: .stepLength), "115 cm")
+        XCTAssertEqual(text.valueText(114.63, for: .stepLength), "114.6 cm")
         XCTAssertEqual(text.valueText(.nan, for: .cadence), "– spm")
     }
 
     func testStandardMetricTextFormatsChangesAndSizes() {
         let text = StandardMetricText()
         XCTAssertEqual(text.deltaText(14, for: .groundContactTime), "+14 ms")
-        XCTAssertEqual(text.deltaText(-4.2, for: .footLandingDistance), "−4 % leg length")
+        XCTAssertEqual(text.deltaText(-4.2, for: .footLandingDistance), "−4% leg length")
         XCTAssertEqual(text.deltaText(0.04, for: .verticalOscillation), "0.0 cm")
         XCTAssertEqual(text.deltaText(-0.8, for: .verticalOscillation), "−0.8 cm")
         XCTAssertEqual(text.magnitudeText(3, for: .cadence), "3 spm")
         XCTAssertEqual(text.magnitudeText(2.5, for: .shankAngleAtIC), "2.5°")
-        XCTAssertEqual(text.magnitudeText(0.8, for: .verticalOscillation), "0.8 cm")
+        XCTAssertEqual(text.magnitudeText(-0.8, for: .verticalOscillation), "0.8 cm", "a size is never signed")
         XCTAssertEqual(text.confidenceLabel(for: .high), "High confidence")
         XCTAssertEqual(text.confidenceLabel(for: .notReported), "Not reported")
         XCTAssertEqual(text.name(for: .verticalOscillation), "Bounce")
@@ -213,10 +215,10 @@ final class SummaryComposerTests: XCTestCase {
     /// §4.1: "A setting switches to the included angle (180° = straight)"; lengths follow the unit system.
     func testStandardMetricTextFollowsDisplayPreferences() {
         let text = StandardMetricText(preferences: DisplayPreferences(units: .imperial, angleConvention: .included))
-        XCTAssertEqual(text.valueText(20, for: .kneeFlexionAtIC), "160°")
-        XCTAssertEqual(text.deltaText(5, for: .kneeFlexionAtIC), "−5°", "more flexion is a smaller included angle")
-        XCTAssertEqual(text.magnitudeText(3, for: .kneeFlexionAtIC), "3°")
-        XCTAssertEqual(text.valueText(7, for: .trunkLean), "7°", "the convention applies to knee flexion only")
+        XCTAssertEqual(text.valueText(20, for: .kneeFlexionAtIC), "160.0°")
+        XCTAssertEqual(text.deltaText(5, for: .kneeFlexionAtIC), "−5.0°", "more flexion is a smaller included angle")
+        XCTAssertEqual(text.magnitudeText(3, for: .kneeFlexionAtIC), "3.0°")
+        XCTAssertEqual(text.valueText(7, for: .trunkLean), "7.0°", "the convention applies to joint angles only")
         XCTAssertEqual(text.valueText(10.16, for: .verticalOscillation), "4.0 in")
         XCTAssertEqual(text.magnitudeText(0.8, for: .verticalOscillation), "0.3 in")
         XCTAssertEqual(text.valueText(172, for: .cadence), "172 spm")

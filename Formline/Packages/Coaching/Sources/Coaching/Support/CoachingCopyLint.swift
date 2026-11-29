@@ -23,6 +23,7 @@ public enum CoachingCopyLint {
         CopySafety.violations(in: text) + coachingPatterns.compactMap { matches($0.pattern, in: text) ? $0.label : nil }
     }
 
+    /// True when `text` breaks no `CopySafety` or coaching rule.
     public static func isClean(_ text: String) -> Bool { violations(in: text).isEmpty }
 
     /// True when static copy names 180 at all. Only meaningful for text without computed numbers.

@@ -2,14 +2,18 @@ import Core
 
 /// One way a metric can sit outside its band. It is what a drill targets and what a cue speaks to.
 public struct FocusTarget: Codable, Sendable, Hashable {
+    /// The metric outside its band.
     public var metric: MetricID
+    /// Which side of the band the value is on.
     public var direction: FocusDirection
 
+    /// Creates a pair.
     public init(metric: MetricID, direction: FocusDirection) {
         self.metric = metric
         self.direction = direction
     }
 
+    /// The pair a Focus item stands for.
     public init(_ item: FocusItem) {
         self.init(metric: item.metric, direction: item.direction)
     }
@@ -26,6 +30,7 @@ public enum FocusCatalog {
         return [.aboveBand, .belowBand]
     }
 
+    /// True when the pair can ever become a Focus.
     public static func isEligible(_ target: FocusTarget) -> Bool {
         eligibleDirections(for: target.metric).contains(target.direction)
     }

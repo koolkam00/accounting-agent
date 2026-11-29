@@ -6,15 +6,19 @@ import Foundation
 /// no raw keypoints, no profile, no history. Only the paragraphs are rewritten; the headline and the caveats
 /// always stay templated.
 public struct SummaryPrompt: Sendable, Equatable {
+    /// Standing instructions for the model: rewrite only, keep every number, add nothing.
     public static let instructions = """
         You rewrite a short running-form summary in a warm, plain voice for the runner it is about. \
         Keep every number and unit exactly as written. Do not add numbers, advice or claims that are not in the text. \
+        Keep each confidence statement, such as "Medium confidence", in the same words. \
         Never mention a score or a rating. Say "associated with" where the text does. \
         Answer with two to four sentences of plain text and nothing else.
         """
 
+    /// The templated summary the prompt is built from.
     public let templated: ResultSummary
 
+    /// Creates the prompt for one templated summary.
     public init(templated: ResultSummary) {
         self.templated = templated
     }

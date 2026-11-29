@@ -16,6 +16,8 @@ extension AnalyticsEvent: Codable {
         case trigger
     }
 
+    /// Reads the flat form. Throws for a name that is not an event of this version, and for a payload value
+    /// outside its closed set. Keys the named event does not own are ignored.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         switch try container.decode(Kind.self, forKey: .name) {
@@ -36,13 +38,14 @@ extension AnalyticsEvent: Codable {
         case .driftViewed: self = .driftViewed
         case .drillOpened: self = .drillOpened
         case .shareCardCreated: self = .shareCardCreated
-        case .paywallShown: self = .paywallShown(trigger: try container.decode(PaywallTrigger.self, forKey: .trigger))
+        case .paywallShown: self = .paywallShown(trigger: try container.decode(AnalyticsPaywallTrigger.self, forKey: .trigger))
         case .purchaseCompleted: self = .purchaseCompleted
         case .exportRequested: self = .exportRequested
         case .deleteAllCompleted: self = .deleteAllCompleted
         }
     }
 
+    /// Writes the flat form: `name`, then one key per payload value of this case and nothing else.
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(kind, forKey: .name)

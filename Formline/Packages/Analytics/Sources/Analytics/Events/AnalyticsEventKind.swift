@@ -1,7 +1,9 @@
 extension AnalyticsEvent {
     /// Which event this is, without its payload. The raw value is the event's stable name.
     ///
-    /// Names are part of the local log's file format: never rename one, add a new case instead.
+    /// One case per case of `AnalyticsEvent`, with the same spelling and in the same order; what each one
+    /// means is documented there. Names are part of the local log's file format: never rename one, add a new
+    /// case instead.
     public enum Kind: String, Sendable, Codable, CaseIterable, Hashable {
         case appOpened = "app_opened"
         case onboardingCompleted = "onboarding_completed"

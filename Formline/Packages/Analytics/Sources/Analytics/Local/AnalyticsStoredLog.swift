@@ -6,6 +6,9 @@ public struct AnalyticsStoredLog: Sendable, Equatable {
     /// version of the app. They stay in the file until it is cleared or trimmed.
     public let unreadableLineCount: Int
 
+    /// - Parameters:
+    ///   - records: the readable records, oldest first.
+    ///   - unreadableLineCount: how many other lines the file holds.
     public init(records: [AnalyticsRecord], unreadableLineCount: Int = 0) {
         self.records = records
         self.unreadableLineCount = unreadableLineCount
