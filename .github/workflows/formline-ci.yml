@@ -1,0 +1,93 @@
+name: Formline CI
+
+# Formline is the Swift app under Formline/. The Linux job builds and tests every SwiftPM package with
+# plain `swift`; the macOS job is the only place Apple-framework code is compiled and run.
+# All logic is in Formline/Scripts so the same commands run on a developer machine.
+
+on:
+  pull_request:
+    paths:
+      - "Formline/**"
+      - ".github/workflows/formline-ci.yml"
+  workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: GitHub-hosted macOS runner label for the iOS job
+        type: choice
+        default: xcode-27
+        options:
+          - xcode-27
+          - macos-26
+          - macos-15
+      xcode_app:
+        description: Xcode.app path to use instead of the newest stable one (for example /Applications/Xcode_27.1.app)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# A new push waits for the run in progress instead of cancelling it: a macOS run is the only place Apple-framework
+# code is compiled, so every started run should finish and report.
+concurrency:
+  group: formline-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  linux:
+    name: Linux packages (swift build + swift test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Official Swift image, same toolchain version as the development container; pinned by digest.
+    container: swift:6.4.3-noble@sha256:4ed5e0210b244aab174450e0b79014c17db60c63c6daf0709347fe50c767293a
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: swift --version
+      - name: Build and test every package
+        run: bash Formline/Scripts/test-linux.sh
+
+  ios:
+    name: iOS Simulator (xcodebuild)
+    # Newest generally available hosted image: Xcode 27.x on macOS 27, Apple silicon.
+    runs-on: ${{ inputs.macos_runner || 'xcode-27' }}
+    # Every package is built in its own DerivedData folder, so a healthy run is long. Each xcodebuild
+    # call has its own watchdog in ci-ios.sh; this limit only has to stop a job that is truly stuck.
+    timeout-minutes: 120
+    env:
+      FORMLINE_XCODE: ${{ inputs.xcode_app }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Inventory, newest stable Xcode, simulator, XcodeGen, generate project
+        run: bash Formline/Scripts/ci-ios.sh setup
+      - name: Package tests on the iOS Simulator
+        if: ${{ !cancelled() }}
+        run: bash Formline/Scripts/ci-ios.sh packages
+      - name: App build-for-testing, then unit and UI tests
+        if: ${{ !cancelled() }}
+        run: bash Formline/Scripts/ci-ios.sh app
+      - name: Watch app build (generic watchOS Simulator)
+        if: ${{ !cancelled() }}
+        run: bash Formline/Scripts/ci-ios.sh watch
+      - name: Upload logs and result bundles
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: formline-ios-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            Formline/DerivedData/ci/logs
+            Formline/DerivedData/ci/results
+            Formline/DerivedData/ci/schemes
+            Formline/DerivedData/ci/status.tsv
+            Formline/DerivedData/ci/plan.txt
+            Formline/DerivedData/ci/toolchain.env
+          retention-days: 7
+          if-no-files-found: warn
+      # Keep this step last: its output is the tail of the job log.
+      - name: Summary (PASS/FAIL table, compiler errors, failed tests)
+        if: always()
+        run: bash Formline/Scripts/ci-ios.sh summary
