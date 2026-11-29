@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "notes": "Seed values from the Formline product specification, sections 4, 4.2 and 4.3. The speed table is a grade C placeholder that validation data will replace. Units are canonical: spm, % leg length, degrees of flexion, cm, ms, percent, m/s.",
+  "defaultSpeedMetersPerSecond": 3.3,
+  "speedTable": {
+    "grades": ["C"],
+    "rows": [
+      { "speed": 2.5, "cadence": { "lower": 155, "upper": 172 }, "groundContactTime": { "lower": 260, "upper": 310 } },
+      { "speed": 3.3, "cadence": { "lower": 162, "upper": 180 }, "groundContactTime": { "lower": 225, "upper": 275 } },
+      { "speed": 4.0, "cadence": { "lower": 170, "upper": 188 }, "groundContactTime": { "lower": 200, "upper": 245 } },
+      { "speed": 5.0, "cadence": { "lower": 178, "upper": 196 }, "groundContactTime": { "lower": 175, "upper": 215 } }
+    ]
+  },
+  "metrics": {
+    "S1": {
+      "band": { "speedColumn": "cadence" },
+      "grades": ["C"],
+      "statusPolicy": "band",
+      "minimumDetectableChange": { "allFrameRates": 3 },
+      "requiredSteps": 6,
+      "confidence": {
+        "ceiling": "high",
+        "ceilingByFrameRate": { "fps240": "high", "fps120": "high", "fps60": "high", "below60": "medium" }
+      }
+    },
+    "S2": {
+      "band": { "lower": 10, "upper": 25 },
+      "grades": ["B", "C"],
+      "statusPolicy": "band",
+      "annotations": [{ "annotation": "flaggedOverstride", "when": "above", "threshold": 30 }],
+      "minimumDetectableChange": { "allFrameRates": 3 },
+      "requiredSteps": 4,
+      "confidence": {
+        "ceiling": "medium",
+        "withoutFootModel": "low",
+        "downgradeOnPoorPerpendicularity": true,
+        "hipConfidenceBelow": 0.6,
+        "usesGravity": true,
+        "usesScale": true
+      }
+    },
+    "S3": {
+      "band": { "lower": 0, "upper": 8 },
+      "grades": ["B", "C"],
+      "statusPolicy": "band",
+      "annotations": [{ "annotation": "reaching", "when": "above", "threshold": 12 }],
+      "minimumDetectableChange": { "allFrameRates": 2.5 },
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "high", "withoutFootModel": "medium", "usesGravity": true }
+    },
+    "S4": {
+      "band": { "lower": 10, "upper": 25 },
+      "grades": ["B", "C"],
+      "statusPolicy": "band",
+      "annotations": [{ "annotation": "stiffLanding", "when": "below", "threshold": 8 }],
+      "minimumDetectableChange": { "allFrameRates": 3 },
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "high", "withoutFootModel": "medium" }
+    },
+    "S5": {
+      "band": { "lower": 35, "upper": 50 },
+      "grades": ["B"],
+      "statusPolicy": "band",
+      "minimumDetectableChange": { "allFrameRates": 3.5 },
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium" }
+    },
+    "S6": {
+      "band": { "lower": 3, "upper": 12 },
+      "grades": ["B"],
+      "statusPolicy": "band",
+      "annotations": [{ "annotation": "backwardLean", "when": "below", "threshold": 0 }],
+      "statusOverrides": [{ "when": "below", "threshold": 0, "status": "watch" }],
+      "minimumDetectableChange": { "allFrameRates": 2 },
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium", "shoulderConfidenceBelow": 0.5, "usesGravity": true }
+    },
+    "S7": {
+      "band": { "lower": 6, "upper": 10 },
+      "grades": ["C"],
+      "statusPolicy": "band",
+      "minimumDetectableChange": { "allFrameRates": 0.8 },
+      "requiredSteps": 6,
+      "confidence": { "ceiling": "medium", "usesScale": true }
+    },
+    "S7.ratio": {
+      "band": { "lower": 6, "upper": 10 },
+      "grades": ["C"],
+      "statusPolicy": "band",
+      "requiredSteps": 6,
+      "confidence": { "ceiling": "medium", "usesScale": true }
+    },
+    "S8": {
+      "band": { "speedColumn": "groundContactTime" },
+      "grades": ["C"],
+      "statusPolicy": "band",
+      "minimumDetectableChange": { "byFrameRate": { "fps240": 8, "fps120": 12 } },
+      "requiredSteps": 6,
+      "estimatePlusMinusByFrameRate": { "fps60": 17 },
+      "confidence": {
+        "ceilingByFrameRate": { "fps240": "high", "fps120": "medium", "fps60": "low", "below60": "notReported" },
+        "withoutFootModel": "low"
+      }
+    },
+    "S8.duty": {
+      "band": null,
+      "grades": ["C"],
+      "statusPolicy": "descriptive",
+      "requiredSteps": 6,
+      "confidence": {
+        "ceilingByFrameRate": { "fps240": "high", "fps120": "medium", "fps60": "low", "below60": "notReported" },
+        "withoutFootModel": "low"
+      }
+    },
+    "S9": {
+      "band": null,
+      "grades": ["A"],
+      "statusPolicy": "alwaysTypical",
+      "footStrike": { "rearfootAbove": 8, "forefootBelow": -1.6 },
+      "minimumDetectableChange": { "allFrameRates": 3 },
+      "requiredSteps": 4,
+      "confidence": {
+        "ceiling": "medium",
+        "ceilingByFrameRate": { "fps240": "medium", "fps120": "medium", "fps60": "notReported", "below60": "notReported" },
+        "withoutFootModel": "notReported",
+        "usesGravity": true,
+        "needsStandingCalibration": true
+      }
+    },
+    "S10": {
+      "band": { "lower": 10, "upper": 25 },
+      "grades": ["C"],
+      "statusPolicy": "band",
+      "minimumDetectableChange": { "allFrameRates": 4 },
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium", "usesGravity": true }
+    },
+    "S11": {
+      "band": null,
+      "grades": [],
+      "statusPolicy": "descriptive",
+      "requiredSteps": 1,
+      "confidence": { "ceilingByEnvironment": { "treadmill": "high", "outdoor": "medium" }, "usesScale": true }
+    },
+    "S11.step": {
+      "band": null,
+      "grades": [],
+      "statusPolicy": "descriptive",
+      "minimumDetectableChange": { "allFrameRates": 4 },
+      "requiredSteps": 6,
+      "confidence": { "ceilingByEnvironment": { "treadmill": "high", "outdoor": "medium" }, "usesScale": true }
+    },
+    "S12.neck": {
+      "band": null,
+      "grades": ["C"],
+      "statusPolicy": "descriptive",
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium", "usesGravity": true }
+    },
+    "S12.elbow": {
+      "band": null,
+      "grades": ["C"],
+      "statusPolicy": "descriptive",
+      "statusOverrides": [{ "when": "below", "threshold": 20, "status": "watch" }],
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium" }
+    },
+    "S13.S2": {
+      "band": { "lower": -10, "upper": 10 },
+      "grades": ["C"],
+      "statusPolicy": "watchOnly",
+      "minimumDetectableChange": { "allFrameRates": 4 },
+      "requiredSteps": 4,
+      "confidence": { "requiresBothDirections": true }
+    },
+    "S13.S4": {
+      "band": { "lower": -10, "upper": 10 },
+      "grades": ["C"],
+      "statusPolicy": "watchOnly",
+      "minimumDetectableChange": { "allFrameRates": 4 },
+      "requiredSteps": 4,
+      "confidence": { "requiresBothDirections": true }
+    },
+    "S13.S8": {
+      "band": { "lower": -10, "upper": 10 },
+      "grades": ["C"],
+      "statusPolicy": "watchOnly",
+      "minimumDetectableChange": { "allFrameRates": 4 },
+      "requiredSteps": 4,
+      "confidence": { "requiresBothDirections": true }
+    },
+    "R1.left": {
+      "band": { "lower": 2, "upper": 6 },
+      "grades": ["B"],
+      "statusPolicy": "band",
+      "minimumDetectableChange": { "allFrameRates": 2 },
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium", "requiredHipConfidence": 0.6, "usesGravity": true, "needsStandingCalibration": true }
+    },
+    "R1.right": {
+      "band": { "lower": 2, "upper": 6 },
+      "grades": ["B"],
+      "statusPolicy": "band",
+      "minimumDetectableChange": { "allFrameRates": 2 },
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium", "requiredHipConfidence": 0.6, "usesGravity": true, "needsStandingCalibration": true }
+    },
+    "R2.left": {
+      "band": null,
+      "grades": ["B"],
+      "statusPolicy": "descriptive",
+      "minimumDetectableChange": { "allFrameRates": 3 },
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium" }
+    },
+    "R2.right": {
+      "band": null,
+      "grades": ["B"],
+      "statusPolicy": "descriptive",
+      "minimumDetectableChange": { "allFrameRates": 3 },
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium" }
+    },
+    "R3": {
+      "band": null,
+      "grades": ["B", "C"],
+      "statusPolicy": "descriptive",
+      "annotations": [{ "annotation": "crossover", "when": "below", "threshold": 0 }],
+      "minimumDetectableChange": { "allFrameRates": 2 },
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium", "usesScale": true }
+    },
+    "R4": {
+      "band": null,
+      "grades": ["C"],
+      "statusPolicy": "descriptive",
+      "requiredSteps": 4,
+      "confidence": { "ceiling": "medium" }
+    }
+  }
+}

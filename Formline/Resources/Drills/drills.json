@@ -1,0 +1,1631 @@
+{
+  "version": 1,
+  "drills": [
+    {
+      "id": "metronome-run",
+      "title": "Metronome Run",
+      "summary": "Easy running to a beat set slightly above your own current rhythm, so your steps get shorter and lighter.",
+      "category": "cuedRunning",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "3 × 1 min on the beat, 20 s easy between",
+      "steps": [
+        "Set a metronome about 5 % above the cadence Formline measured for you.",
+        "Run at your usual easy speed and take one step per beat.",
+        "Keep the speed the same and let each step get shorter.",
+        "Switch the beat off for the easy part and try to keep the rhythm."
+      ],
+      "cue": "Shorter steps, same speed.",
+      "equipment": ["metronome app"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S1", "direction": "belowBand" },
+        { "metric": "S2", "direction": "aboveBand" },
+        { "metric": "S3", "direction": "aboveBand" },
+        { "metric": "S7", "direction": "aboveBand" },
+        { "metric": "S7.ratio", "direction": "aboveBand" },
+        { "metric": "S8", "direction": "aboveBand" }
+      ],
+      "media": "metronome-run.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "quick-feet",
+      "title": "Quick Feet",
+      "summary": "Very fast, tiny steps on the spot that teach your feet to leave the ground quickly.",
+      "category": "technique",
+      "level": "beginner",
+      "minutes": 2,
+      "dosage": "4 × 10 s, 20 s rest",
+      "steps": [
+        "Stand tall with your arms bent as if running.",
+        "Run on the spot with the smallest, fastest steps you can manage.",
+        "Let your feet barely leave the ground and keep your shoulders loose.",
+        "Rest for 20 seconds and go again."
+      ],
+      "cue": "Hot ground, light feet.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S1", "direction": "belowBand" },
+        { "metric": "S7", "direction": "aboveBand" },
+        { "metric": "S8", "direction": "aboveBand" }
+      ],
+      "media": "quick-feet.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "ankling",
+      "title": "Ankling",
+      "summary": "Short, springy steps driven only by the ankles to build a quick, elastic push-off.",
+      "category": "technique",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "3 × 20 m, walk back",
+      "steps": [
+        "Stand tall and take very short steps, each about half a foot long.",
+        "Push off through the ball of the foot and let the heel lightly touch down each time.",
+        "Keep your knees soft and nearly straight so the ankles do the work.",
+        "Move forward slowly with a fast rhythm, then walk back."
+      ],
+      "cue": "Fast ankles, slow travel.",
+      "equipment": [],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S1", "direction": "belowBand" },
+        { "metric": "S7", "direction": "aboveBand" },
+        { "metric": "S7.ratio", "direction": "aboveBand" },
+        { "metric": "S8", "direction": "aboveBand" },
+        { "metric": "S8.duty", "direction": "aboveBand" }
+      ],
+      "media": "ankling.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "a-march",
+      "title": "A-March",
+      "summary": "A tall, slow march that rehearses lifting the knee and placing the foot down under your hips.",
+      "category": "technique",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "3 × 20 m, walk back",
+      "steps": [
+        "Stand tall with your hips high and your eyes on the horizon.",
+        "March forward, lifting one knee to hip height with the toes pulled up.",
+        "Step down so the foot lands under your hips, not in front of them.",
+        "Swing the opposite arm with each knee lift.",
+        "Keep the rhythm smooth and unhurried."
+      ],
+      "cue": "Knee up, foot down under you.",
+      "equipment": [],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S2", "direction": "aboveBand" },
+        { "metric": "S3", "direction": "aboveBand" },
+        { "metric": "S4", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "aboveBand" }
+      ],
+      "media": "a-march.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "a-skip",
+      "title": "A-Skip",
+      "summary": "A rhythmic skip with a high knee and a quick, springy contact under the hips.",
+      "category": "technique",
+      "level": "intermediate",
+      "minutes": 4,
+      "dosage": "3 × 30 m, walk back",
+      "steps": [
+        "Start with an A-March, then add a small skip on the standing leg.",
+        "Drive one knee up as the other foot pops lightly off the ground.",
+        "Bring the lifted foot straight down under your hips.",
+        "Stay tall and keep the contacts short and quiet.",
+        "Use your arms in running rhythm."
+      ],
+      "cue": "Pop off the ground, stay tall.",
+      "equipment": [],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S2", "direction": "aboveBand" },
+        { "metric": "S3", "direction": "aboveBand" },
+        { "metric": "S4", "direction": "aboveBand" },
+        { "metric": "S7", "direction": "belowBand" },
+        { "metric": "S7.ratio", "direction": "belowBand" },
+        { "metric": "S8", "direction": "aboveBand" },
+        { "metric": "S8.duty", "direction": "aboveBand" }
+      ],
+      "media": "a-skip.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "b-skip",
+      "title": "B-Skip",
+      "summary": "An A-Skip with a sweep of the lower leg that rehearses pulling the foot back under the body.",
+      "category": "technique",
+      "level": "advanced",
+      "minutes": 5,
+      "dosage": "3 × 30 m, walk back",
+      "steps": [
+        "Begin as an A-Skip with a high knee.",
+        "At the top, let the lower leg swing out in front.",
+        "Sweep the whole leg down and back so the foot meets the ground under your hips.",
+        "Keep your trunk tall and still while the legs move.",
+        "Stop when the rhythm falls apart."
+      ],
+      "cue": "Paw the ground back.",
+      "equipment": [],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S2", "direction": "aboveBand" },
+        { "metric": "S3", "direction": "aboveBand" }
+      ],
+      "media": "b-skip.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "butt-kicks",
+      "title": "Butt Kicks",
+      "summary": "Quick heel flicks that train a fast, compact leg recovery.",
+      "category": "technique",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "3 × 20 m, walk back",
+      "steps": [
+        "Jog forward slowly with short steps.",
+        "Flick each heel up towards your backside as soon as it leaves the ground.",
+        "Keep your knees pointing down and your trunk tall.",
+        "Keep the rhythm quick and relaxed."
+      ],
+      "cue": "Heel up fast, steps short.",
+      "equipment": [],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S1", "direction": "belowBand" },
+        { "metric": "S2", "direction": "aboveBand" },
+        { "metric": "S3", "direction": "aboveBand" },
+        { "metric": "S10", "direction": "aboveBand" }
+      ],
+      "media": "butt-kicks.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "high-knees",
+      "title": "High Knees",
+      "summary": "Running on the spot with a lively knee lift and a tall posture.",
+      "category": "technique",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "3 × 15 s, 30 s rest",
+      "steps": [
+        "Stand tall with your hips high.",
+        "Run on the spot with short, quick steps, lifting each knee to about hip height.",
+        "Land lightly under your hips and spring straight back up.",
+        "Keep your trunk upright and your arms driving."
+      ],
+      "cue": "Tall and springy.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S1", "direction": "belowBand" },
+        { "metric": "S4", "direction": "aboveBand" },
+        { "metric": "S7", "direction": "belowBand" },
+        { "metric": "S7.ratio", "direction": "belowBand" },
+        { "metric": "S8.duty", "direction": "aboveBand" }
+      ],
+      "media": "high-knees.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "straight-leg-bounds",
+      "title": "Straight-Leg Bounds",
+      "summary": "A scissor-like run with nearly straight legs that teaches you to pull the ground back from the hip.",
+      "category": "technique",
+      "level": "advanced",
+      "minutes": 4,
+      "dosage": "3 × 30 m, walk back",
+      "steps": [
+        "Run forward with your legs nearly straight, like scissors.",
+        "Pull each foot down and back from the hip so it meets the ground under you.",
+        "Keep your toes up and the contacts short.",
+        "Stay tall without leaning back.",
+        "Walk back and recover fully."
+      ],
+      "cue": "Pull back from the hip.",
+      "equipment": [],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S2", "direction": "aboveBand" },
+        { "metric": "S3", "direction": "aboveBand" },
+        { "metric": "S8", "direction": "aboveBand" },
+        { "metric": "S8.duty", "direction": "aboveBand" },
+        { "metric": "S10", "direction": "belowBand" }
+      ],
+      "media": "straight-leg-bounds.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "lean-and-go",
+      "title": "Lean and Go",
+      "summary": "A falling start that shows you how a slight whole-body lean from the ankles feels.",
+      "category": "technique",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "5 × lean, then 10 m easy run",
+      "steps": [
+        "Stand tall with your feet together and your arms relaxed.",
+        "Lean forward from the ankles in one straight line, without bending at the waist.",
+        "When you have to step, let that step start an easy run.",
+        "Hold the same slight lean for 10 metres.",
+        "Walk back and repeat."
+      ],
+      "cue": "Fall forward, run tall.",
+      "equipment": [],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S2", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "belowBand" },
+        { "metric": "S7", "direction": "aboveBand" },
+        { "metric": "S7.ratio", "direction": "aboveBand" }
+      ],
+      "media": "lean-and-go.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "wall-drive",
+      "title": "Wall Drive",
+      "summary": "A leaning march against a wall that links a straight body line with a strong knee lift.",
+      "category": "technique",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "3 × 8 switches each leg",
+      "steps": [
+        "Place your hands on a wall at chest height and walk your feet back until your body is one straight, leaning line.",
+        "Lift one knee to hip height and hold for 2 seconds.",
+        "Switch legs briskly, keeping the line from head to heel.",
+        "Keep your hips from sagging or sticking out."
+      ],
+      "cue": "One long line from head to heel.",
+      "equipment": ["wall"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S4", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "belowBand" },
+        { "metric": "S6", "direction": "aboveBand" }
+      ],
+      "media": "wall-drive.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "quiet-feet-run",
+      "title": "Quiet Feet Run",
+      "summary": "Short stretches of easy running where the only goal is to make your footsteps as quiet as you can.",
+      "category": "cuedRunning",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "4 × 30 s quiet, 30 s normal",
+      "steps": [
+        "Run at your usual easy speed.",
+        "For 30 seconds, make your footsteps as quiet as possible.",
+        "Let your knees stay soft and your steps a little shorter.",
+        "Run normally for 30 seconds and listen to the difference.",
+        "Repeat."
+      ],
+      "cue": "Run so nobody hears you coming.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S2", "direction": "aboveBand" },
+        { "metric": "S3", "direction": "aboveBand" },
+        { "metric": "S4", "direction": "belowBand" },
+        { "metric": "S5", "direction": "belowBand" },
+        { "metric": "S7", "direction": "aboveBand" },
+        { "metric": "S8", "direction": "belowBand" },
+        { "metric": "S8.duty", "direction": "belowBand" }
+      ],
+      "media": "quiet-feet-run.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "low-ceiling-run",
+      "title": "Low Ceiling Run",
+      "summary": "Easy running while imagining a ceiling just above your head, to send your effort forward instead of up.",
+      "category": "cuedRunning",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "4 × 30 s cue, 30 s normal",
+      "steps": [
+        "Run at your usual easy speed.",
+        "Picture a ceiling a hand's width above your head.",
+        "Glide under it for 30 seconds, keeping your head level.",
+        "Let your feet stay close to the ground between steps.",
+        "Relax for 30 seconds, then repeat."
+      ],
+      "cue": "Glide under the ceiling.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S7", "direction": "aboveBand" },
+        { "metric": "S7.ratio", "direction": "aboveBand" },
+        { "metric": "S8", "direction": "belowBand" },
+        { "metric": "S8.duty", "direction": "belowBand" }
+      ],
+      "media": "low-ceiling-run.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "relaxed-strides",
+      "title": "Relaxed Strides",
+      "summary": "Smooth accelerations to a fast but relaxed speed that let your stride open up naturally.",
+      "category": "cuedRunning",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "4 × 20 s, walk back",
+      "steps": [
+        "After an easy warm-up, pick a flat, clear stretch.",
+        "Build smoothly over 20 seconds to a fast but relaxed speed.",
+        "Run tall and let your legs push the ground behind you.",
+        "Ease down gradually instead of braking.",
+        "Walk back and recover fully before the next one."
+      ],
+      "cue": "Fast and loose, push the ground back.",
+      "equipment": [],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S1", "direction": "aboveBand" },
+        { "metric": "S2", "direction": "belowBand" },
+        { "metric": "S3", "direction": "belowBand" },
+        { "metric": "S7", "direction": "belowBand" },
+        { "metric": "S7.ratio", "direction": "belowBand" },
+        { "metric": "S10", "direction": "belowBand" }
+      ],
+      "media": "relaxed-strides.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "hill-strides",
+      "title": "Short Hill Strides",
+      "summary": "Brief, brisk runs up a gentle hill that encourage a forward lean and a strong push.",
+      "category": "cuedRunning",
+      "level": "intermediate",
+      "minutes": 6,
+      "dosage": "6 × 10 s uphill, walk down",
+      "steps": [
+        "Find a gentle hill with good footing.",
+        "Run up briskly for 10 seconds, leaning into the slope from your ankles.",
+        "Drive your arms and push the hill away behind you.",
+        "Keep your steps quick and land under your hips.",
+        "Walk down slowly and recover fully."
+      ],
+      "cue": "Lean in, push the hill away.",
+      "equipment": ["gentle hill"],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S2", "direction": "aboveBand" },
+        { "metric": "S3", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "belowBand" }
+      ],
+      "media": "hill-strides.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "jump-rope",
+      "title": "Jump Rope",
+      "summary": "Light, rhythmic jumps that build springy ankles and a quick bounce off the ground.",
+      "category": "plyometric",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "3 × 30 s, 30 s rest",
+      "steps": [
+        "Jump with both feet, just high enough to clear the rope.",
+        "Land softly and bounce straight back up.",
+        "Keep your knees soft and your body tall.",
+        "Turn the rope from your wrists, not your shoulders.",
+        "No rope? Do the same jumps with an imaginary one."
+      ],
+      "cue": "Small, quick bounces.",
+      "equipment": ["jump rope (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S1", "direction": "belowBand" },
+        { "metric": "S4", "direction": "aboveBand" },
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "S7", "direction": "belowBand" },
+        { "metric": "S7.ratio", "direction": "belowBand" },
+        { "metric": "S8", "direction": "aboveBand" },
+        { "metric": "S8.duty", "direction": "aboveBand" }
+      ],
+      "media": "jump-rope.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "pogo-hops",
+      "title": "Pogo Hops",
+      "summary": "Small, stiff-ankled hops on the spot that teach a short, elastic ground contact.",
+      "category": "plyometric",
+      "level": "beginner",
+      "minutes": 2,
+      "dosage": "3 × 15 hops, 30 s rest",
+      "steps": [
+        "Stand tall with your hands on your hips.",
+        "Hop on both feet with your knees almost straight.",
+        "Spend as little time on the ground as you can.",
+        "Keep the hops low and the rhythm even."
+      ],
+      "cue": "Bounce like a pogo stick.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S4", "direction": "aboveBand" },
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "S7", "direction": "belowBand" },
+        { "metric": "S7.ratio", "direction": "belowBand" },
+        { "metric": "S8", "direction": "aboveBand" },
+        { "metric": "S8.duty", "direction": "aboveBand" }
+      ],
+      "media": "pogo-hops.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "single-leg-pogo",
+      "title": "Single-Leg Pogo Hops",
+      "summary": "Pogo hops on one leg for runners who already find the two-leg version easy.",
+      "category": "plyometric",
+      "level": "advanced",
+      "minutes": 4,
+      "dosage": "3 × 10 hops each leg",
+      "steps": [
+        "Stand tall on one leg.",
+        "Hop on the spot with a nearly straight knee.",
+        "Keep each contact short and quiet.",
+        "Stay level through the hips.",
+        "Switch legs and rest between sets."
+      ],
+      "cue": "Short, stiff, springy.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "S8", "direction": "aboveBand" },
+        { "metric": "S8.duty", "direction": "aboveBand" },
+        { "metric": "S13.S8", "direction": "aboveBand" },
+        { "metric": "S13.S8", "direction": "belowBand" }
+      ],
+      "media": "single-leg-pogo.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "bounding",
+      "title": "Bounding",
+      "summary": "Exaggerated running strides with extra time in the air to build a powerful push-off.",
+      "category": "plyometric",
+      "level": "advanced",
+      "minutes": 5,
+      "dosage": "3 × 30 m, walk back",
+      "steps": [
+        "Jog into the drill, then lengthen into big, springy strides.",
+        "Push the ground back hard and drive the opposite knee forward.",
+        "Hang in the air for a moment between contacts.",
+        "Land under a bent knee, not far out in front.",
+        "Stop as soon as the strides lose their spring."
+      ],
+      "cue": "Push long, float, land under you.",
+      "equipment": [],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S1", "direction": "aboveBand" },
+        { "metric": "S2", "direction": "belowBand" },
+        { "metric": "S7", "direction": "belowBand" },
+        { "metric": "S7.ratio", "direction": "belowBand" },
+        { "metric": "S10", "direction": "belowBand" }
+      ],
+      "media": "bounding.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "jump-and-stick",
+      "title": "Jump and Stick",
+      "summary": "Small jumps with a soft, silent landing that you hold for a moment.",
+      "category": "plyometric",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "3 × 5 landings",
+      "steps": [
+        "Stand with your feet hip-width apart.",
+        "Jump a little way up and land on both feet as quietly as you can.",
+        "Let your ankles, knees and hips bend to absorb the landing.",
+        "Hold the landing position for 2 seconds.",
+        "Stand up tall and repeat."
+      ],
+      "cue": "Land like a cat.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S4", "direction": "belowBand" },
+        { "metric": "S5", "direction": "belowBand" },
+        { "metric": "S8", "direction": "belowBand" },
+        { "metric": "S8.duty", "direction": "belowBand" }
+      ],
+      "media": "jump-and-stick.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "glute-bridge",
+      "title": "Glute Bridge",
+      "summary": "A floor exercise that wakes up the muscles that push your leg behind you.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 12, pause 2 s at the top",
+      "steps": [
+        "Lie on your back with your knees bent and your feet flat.",
+        "Press through your heels and lift your hips until your body is straight from shoulders to knees.",
+        "Squeeze your glutes at the top without arching your lower back.",
+        "Lower slowly and repeat."
+      ],
+      "cue": "Squeeze at the top, ribs down.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S1", "direction": "aboveBand" },
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "aboveBand" },
+        { "metric": "S10", "direction": "belowBand" },
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" }
+      ],
+      "media": "glute-bridge.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "single-leg-glute-bridge",
+      "title": "Single-Leg Glute Bridge",
+      "summary": "A glute bridge on one leg that builds hip strength one side at a time.",
+      "category": "strength",
+      "level": "intermediate",
+      "minutes": 4,
+      "dosage": "2 × 10 each side",
+      "steps": [
+        "Lie on your back with one knee bent and the other leg held straight.",
+        "Press through the heel of the bent leg and lift your hips.",
+        "Keep your hips level and do not let one side dip.",
+        "Pause at the top, then lower slowly.",
+        "Finish the set, then switch sides."
+      ],
+      "cue": "Hips level, push through the heel.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S1", "direction": "aboveBand" },
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "aboveBand" },
+        { "metric": "S10", "direction": "belowBand" },
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" }
+      ],
+      "media": "single-leg-glute-bridge.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "calf-raises",
+      "title": "Calf Raises",
+      "summary": "Slow rises onto the toes to build the lower-leg strength behind a springy stride.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 15, 2 s up and 2 s down",
+      "steps": [
+        "Stand tall near a wall or rail for balance.",
+        "Rise onto the balls of both feet as high as you can.",
+        "Pause for a moment at the top.",
+        "Lower slowly until your heels touch the floor.",
+        "Keep your knees straight but not locked."
+      ],
+      "cue": "Up tall, down slow.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "S7", "direction": "belowBand" },
+        { "metric": "S8", "direction": "aboveBand" },
+        { "metric": "S8.duty", "direction": "aboveBand" }
+      ],
+      "media": "calf-raises.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "slow-calf-lowers",
+      "title": "Slow Calf Lowers",
+      "summary": "Single-leg heel lowers off a step that build control as the calf lengthens.",
+      "category": "strength",
+      "level": "intermediate",
+      "minutes": 4,
+      "dosage": "2 × 10 each leg, 3 s down",
+      "steps": [
+        "Stand on the edge of a step on the balls of both feet.",
+        "Rise up on two feet, then shift your weight to one leg.",
+        "Lower that heel below the step over 3 seconds.",
+        "Use both feet to rise again.",
+        "Finish the set, then switch legs."
+      ],
+      "cue": "Up on two, slowly down on one.",
+      "equipment": ["step"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "S8", "direction": "belowBand" },
+        { "metric": "S8.duty", "direction": "belowBand" },
+        { "metric": "S13.S8", "direction": "aboveBand" },
+        { "metric": "S13.S8", "direction": "belowBand" }
+      ],
+      "media": "slow-calf-lowers.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "split-squat",
+      "title": "Split Squat",
+      "summary": "A stationary lunge that teaches your knee to bend and straighten under control.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "2 × 8 each side",
+      "steps": [
+        "Stand with one foot a long step in front of the other.",
+        "Lower straight down until both knees are bent.",
+        "Keep your front knee in line with your foot and your trunk tall.",
+        "Press through the front foot to stand back up.",
+        "Finish the set, then switch sides."
+      ],
+      "cue": "Straight down, straight up.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S4", "direction": "belowBand" },
+        { "metric": "S5", "direction": "belowBand" },
+        { "metric": "S5", "direction": "aboveBand" }
+      ],
+      "media": "split-squat.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "step-down",
+      "title": "Slow Step-Down",
+      "summary": "A slow single-leg lower from a step that builds control while your knee bends.",
+      "category": "strength",
+      "level": "intermediate",
+      "minutes": 4,
+      "dosage": "2 × 8 each side, 3 s down",
+      "steps": [
+        "Stand on a low step with one foot hanging off the side.",
+        "Bend the standing knee and lower the free heel towards the floor over 3 seconds.",
+        "Keep your hips level and your knee in line with your foot.",
+        "Lightly touch the floor and stand back up.",
+        "Finish the set, then switch sides."
+      ],
+      "cue": "Slow down, knee over foot.",
+      "equipment": ["low step"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S4", "direction": "belowBand" },
+        { "metric": "S5", "direction": "belowBand" },
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "belowBand" },
+        { "metric": "R2.right", "direction": "aboveBand" },
+        { "metric": "R2.right", "direction": "belowBand" }
+      ],
+      "media": "step-down.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "wall-sit",
+      "title": "Wall Sit",
+      "summary": "A held half-squat against a wall that builds the thigh strength to stay tall on each step.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "3 × 30 s, 30 s rest",
+      "steps": [
+        "Lean your back against a wall.",
+        "Slide down until your knees are bent, as far as a right angle if that feels comfortable.",
+        "Keep your feet flat and your knees over your ankles.",
+        "Hold, breathing steadily.",
+        "Stand up, rest, and repeat."
+      ],
+      "cue": "Still and steady.",
+      "equipment": ["wall"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S4", "direction": "aboveBand" },
+        { "metric": "S5", "direction": "aboveBand" }
+      ],
+      "media": "wall-sit.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "soft-knee-squat",
+      "title": "Soft-Knee Squat",
+      "summary": "An easy bodyweight squat that rehearses letting your hips, knees and ankles bend together.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 12",
+      "steps": [
+        "Stand with your feet hip-width apart.",
+        "Sit back and down as if reaching for a chair.",
+        "Let your knees bend freely and travel over your toes.",
+        "Keep your heels on the floor and your chest up.",
+        "Stand up smoothly and repeat."
+      ],
+      "cue": "Bend smoothly, stand tall.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S4", "direction": "belowBand" },
+        { "metric": "S5", "direction": "belowBand" },
+        { "metric": "S5", "direction": "aboveBand" }
+      ],
+      "media": "soft-knee-squat.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "walking-lunge",
+      "title": "Walking Lunge",
+      "summary": "Long, controlled steps that build leg strength and open up the front of the hips.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "2 × 10 steps each leg",
+      "steps": [
+        "Stand tall and take a long step forward.",
+        "Lower until both knees are bent and the back knee is just above the ground.",
+        "Push through the front foot and step straight into the next lunge.",
+        "Keep your trunk upright and your hips facing forward."
+      ],
+      "cue": "Long step, tall trunk.",
+      "equipment": [],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "S1", "direction": "aboveBand" },
+        { "metric": "S2", "direction": "belowBand" },
+        { "metric": "S3", "direction": "belowBand" },
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "S10", "direction": "belowBand" }
+      ],
+      "media": "walking-lunge.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "front-plank",
+      "title": "Front Plank",
+      "summary": "A held straight-body position that trains your trunk to stay steady over your hips.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "3 × 30 s, 30 s rest",
+      "steps": [
+        "Rest on your forearms and toes with your elbows under your shoulders.",
+        "Make a straight line from head to heels.",
+        "Draw your ribs down and squeeze your glutes.",
+        "Breathe steadily and hold.",
+        "Drop to your knees if the line starts to sag."
+      ],
+      "cue": "Long line, ribs down.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S6", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "belowBand" },
+        { "metric": "S10", "direction": "aboveBand" }
+      ],
+      "media": "front-plank.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "dead-bug",
+      "title": "Dead Bug",
+      "summary": "A slow floor exercise that teaches you to move your arms and legs without arching your lower back.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 8 each side",
+      "steps": [
+        "Lie on your back with your arms up and your knees bent above your hips.",
+        "Press your lower back gently into the floor.",
+        "Slowly lower one arm and the opposite leg towards the floor.",
+        "Return to the start and switch sides.",
+        "Go only as low as you can without your back lifting."
+      ],
+      "cue": "Back heavy, limbs light.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S6", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "belowBand" },
+        { "metric": "S10", "direction": "aboveBand" }
+      ],
+      "media": "dead-bug.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "bird-dog",
+      "title": "Bird Dog",
+      "summary": "A hands-and-knees reach that builds a steady trunk while an arm and a leg move.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 8 each side",
+      "steps": [
+        "Start on your hands and knees with a flat back.",
+        "Reach one arm forward and the opposite leg straight back.",
+        "Keep your hips level and your trunk still.",
+        "Hold for 2 seconds, then return.",
+        "Switch sides."
+      ],
+      "cue": "Reach long, stay level.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S6", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "belowBand" }
+      ],
+      "media": "bird-dog.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "side-plank",
+      "title": "Side Plank",
+      "summary": "A held side-on position that builds the muscles which keep your hips and trunk level.",
+      "category": "strength",
+      "level": "intermediate",
+      "minutes": 4,
+      "dosage": "3 × 20 s each side",
+      "steps": [
+        "Lie on your side with your elbow under your shoulder.",
+        "Lift your hips until your body is a straight line.",
+        "Keep your top hip stacked over the bottom one.",
+        "Hold, breathing steadily.",
+        "Lower, rest, and switch sides."
+      ],
+      "cue": "Hips high, body straight.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S6", "direction": "aboveBand" },
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" },
+        { "metric": "R3", "direction": "belowBand" }
+      ],
+      "media": "side-plank.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "single-leg-stance",
+      "title": "Single-Leg Stance",
+      "summary": "Standing tall on one leg, the position every running step passes through.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 30 s each leg",
+      "steps": [
+        "Stand tall on one leg with the knee soft.",
+        "Lift the other knee to hip height.",
+        "Keep your hips level and your standing knee in line with your foot.",
+        "Hold steady, looking straight ahead.",
+        "Switch legs."
+      ],
+      "cue": "Tall, level, steady.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S4", "direction": "aboveBand" },
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "belowBand" },
+        { "metric": "R2.right", "direction": "aboveBand" },
+        { "metric": "R2.right", "direction": "belowBand" },
+        { "metric": "R3", "direction": "aboveBand" },
+        { "metric": "S13.S2", "direction": "aboveBand" },
+        { "metric": "S13.S2", "direction": "belowBand" },
+        { "metric": "S13.S4", "direction": "aboveBand" },
+        { "metric": "S13.S4", "direction": "belowBand" },
+        { "metric": "S13.S8", "direction": "aboveBand" },
+        { "metric": "S13.S8", "direction": "belowBand" }
+      ],
+      "media": "single-leg-stance.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "single-leg-reach",
+      "title": "Single-Leg Reach",
+      "summary": "A one-leg hip hinge that strengthens the back of the leg and steadies the hips.",
+      "category": "strength",
+      "level": "intermediate",
+      "minutes": 4,
+      "dosage": "2 × 8 each side",
+      "steps": [
+        "Stand on one leg with the knee slightly bent.",
+        "Hinge at the hip and reach both hands towards the floor as the free leg lifts behind you.",
+        "Keep your back long and your hips level.",
+        "Squeeze the standing-side glute to come back up.",
+        "Finish the set, then switch sides."
+      ],
+      "cue": "Hinge from the hip, back long.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S1", "direction": "aboveBand" },
+        { "metric": "S5", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "aboveBand" },
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" }
+      ],
+      "media": "single-leg-reach.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "hip-flexor-stretch",
+      "title": "Half-Kneeling Hip Flexor Stretch",
+      "summary": "A kneeling stretch for the front of the hip, which often feels tight after long hours of sitting.",
+      "category": "mobility",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 30 s each side",
+      "steps": [
+        "Kneel on one knee with the other foot flat in front.",
+        "Tuck your tailbone under and squeeze the glute of the kneeling leg.",
+        "Ease your hips forward until you feel a stretch at the front of the hip.",
+        "Stay tall and avoid arching your lower back.",
+        "Hold, then switch sides."
+      ],
+      "cue": "Tuck under, hips forward.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S1", "direction": "aboveBand" },
+        { "metric": "S2", "direction": "belowBand" },
+        { "metric": "S4", "direction": "aboveBand" },
+        { "metric": "S6", "direction": "aboveBand" },
+        { "metric": "S10", "direction": "belowBand" }
+      ],
+      "media": "hip-flexor-stretch.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "leg-swings",
+      "title": "Leg Swings",
+      "summary": "Loose, controlled swings that take your hips through the range running asks for.",
+      "category": "mobility",
+      "level": "beginner",
+      "minutes": 2,
+      "dosage": "10 forward-and-back and 10 side-to-side, each leg",
+      "steps": [
+        "Hold a wall or rail for balance.",
+        "Swing one leg forward and back, letting it travel a little further each time.",
+        "Stay tall and keep your trunk still.",
+        "Turn to face the wall and swing the same leg side to side.",
+        "Switch legs."
+      ],
+      "cue": "Loose leg, quiet trunk.",
+      "equipment": ["wall or rail"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S1", "direction": "aboveBand" },
+        { "metric": "S2", "direction": "belowBand" },
+        { "metric": "S3", "direction": "belowBand" },
+        { "metric": "S10", "direction": "belowBand" },
+        { "metric": "R1.left", "direction": "belowBand" },
+        { "metric": "R1.right", "direction": "belowBand" }
+      ],
+      "media": "leg-swings.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "knee-to-wall",
+      "title": "Knee-to-Wall Ankle Rocks",
+      "summary": "A gentle ankle mobility drill that lets your shin travel forward over your foot.",
+      "category": "mobility",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 10 each side",
+      "steps": [
+        "Stand facing a wall with one foot a hand's width away from it.",
+        "Keeping your heel down, bend your knee towards the wall.",
+        "Touch the wall if you can, then return.",
+        "Keep your knee tracking over the middle of your foot.",
+        "Move the foot back a little if it feels easy, then switch sides."
+      ],
+      "cue": "Heel down, knee forward.",
+      "equipment": ["wall"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S4", "direction": "belowBand" },
+        { "metric": "S5", "direction": "belowBand" },
+        { "metric": "S6", "direction": "belowBand" },
+        { "metric": "S8", "direction": "belowBand" },
+        { "metric": "S8.duty", "direction": "belowBand" }
+      ],
+      "media": "knee-to-wall.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "calf-stretch",
+      "title": "Wall Calf Stretch",
+      "summary": "A two-part stretch for the calf, first with the knee straight and then bent.",
+      "category": "mobility",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 30 s each side",
+      "steps": [
+        "Stand facing a wall with one foot back and its heel on the floor.",
+        "Lean in with the back knee straight until you feel a stretch in the calf.",
+        "Hold, then bend the back knee slightly to move the stretch lower.",
+        "Keep the back foot pointing straight ahead.",
+        "Switch sides."
+      ],
+      "cue": "Heel heavy, breathe out.",
+      "equipment": ["wall"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S5", "direction": "belowBand" },
+        { "metric": "S8", "direction": "belowBand" },
+        { "metric": "S8.duty", "direction": "belowBand" }
+      ],
+      "media": "calf-stretch.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "open-book",
+      "title": "Open Book",
+      "summary": "A side-lying rotation that loosens the upper back so your trunk and arms can move freely.",
+      "category": "mobility",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "8 slow reps each side",
+      "steps": [
+        "Lie on your side with your knees bent and your arms straight out in front, palms together.",
+        "Lift the top arm and open it across your body like a book cover.",
+        "Follow your hand with your eyes and let your chest turn.",
+        "Keep your knees together on the floor.",
+        "Return slowly, then switch sides after the set."
+      ],
+      "cue": "Open the chest, knees stay put.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S6", "direction": "aboveBand" },
+        { "metric": "S12.elbow", "direction": "belowBand" }
+      ],
+      "media": "open-book.mp4",
+      "release": "mvp"
+    },
+    {
+      "id": "standing-arm-swings",
+      "title": "Standing Arm Swings",
+      "summary": "Running arm action practised standing still, where it is easy to feel the swing from the shoulder.",
+      "category": "technique",
+      "level": "beginner",
+      "minutes": 2,
+      "dosage": "3 × 20 s, 20 s rest",
+      "steps": [
+        "Stand tall with one foot slightly ahead of the other.",
+        "Bend your elbows and relax your hands.",
+        "Swing your arms from the shoulders, driving each elbow back.",
+        "Let your hands pass your hips and keep your shoulders low.",
+        "Speed up for the last 5 seconds without tensing."
+      ],
+      "cue": "Elbows back, shoulders down.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S12.elbow", "direction": "belowBand" },
+        { "metric": "S1", "direction": "belowBand" }
+      ],
+      "media": "standing-arm-swings.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "seated-arm-drive",
+      "title": "Seated Arm Drive",
+      "summary": "Arm swings done sitting on the floor, so the arms have to work without help from the legs.",
+      "category": "technique",
+      "level": "beginner",
+      "minutes": 2,
+      "dosage": "3 × 15 s, 30 s rest",
+      "steps": [
+        "Sit on the floor with your legs straight out and your back tall.",
+        "Bend your elbows and swing your arms as if running.",
+        "Drive each elbow back until your hand reaches your hip.",
+        "Keep the swing relaxed and even on both sides.",
+        "Build the speed gradually."
+      ],
+      "cue": "Brush your hips, loose hands.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S12.elbow", "direction": "belowBand" }
+      ],
+      "media": "seated-arm-drive.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "loose-hands-run",
+      "title": "Loose Hands Run",
+      "summary": "Easy running with the hands and shoulders deliberately relaxed, to free up the arm swing.",
+      "category": "cuedRunning",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "4 × 30 s cue, 30 s normal",
+      "steps": [
+        "Run at your usual easy speed.",
+        "Shake your hands out, then hold them loosely, as if each one carried something fragile.",
+        "Let your shoulders drop away from your ears.",
+        "Swing your arms forward and back, with the elbows travelling behind you.",
+        "Relax for 30 seconds, then repeat."
+      ],
+      "cue": "Soft hands, low shoulders.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S12.elbow", "direction": "belowBand" }
+      ],
+      "media": "loose-hands-run.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "wall-slides",
+      "title": "Wall Slides",
+      "summary": "A slow arm slide against a wall that opens the shoulders and upper back.",
+      "category": "mobility",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 10",
+      "steps": [
+        "Stand with your back, head and arms against a wall, elbows bent.",
+        "Slide your arms up the wall as far as you can keep them touching.",
+        "Keep your ribs down and your lower back close to the wall.",
+        "Slide back down slowly."
+      ],
+      "cue": "Arms long, ribs down.",
+      "equipment": ["wall"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S12.elbow", "direction": "belowBand" },
+        { "metric": "S6", "direction": "aboveBand" }
+      ],
+      "media": "wall-slides.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "couch-stretch",
+      "title": "Couch Stretch",
+      "summary": "A deeper kneeling stretch for the front of the hip and thigh, using a couch or wall behind you.",
+      "category": "mobility",
+      "level": "intermediate",
+      "minutes": 4,
+      "dosage": "2 × 45 s each side",
+      "steps": [
+        "Kneel in front of a couch or wall with one shin resting up against it.",
+        "Step the other foot forward so that knee is above its ankle.",
+        "Tuck your tailbone under and lift your chest gradually.",
+        "Breathe slowly and stay where the stretch is strong but comfortable.",
+        "Switch sides."
+      ],
+      "cue": "Tailbone tucked, chest tall.",
+      "equipment": ["couch or wall", "mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S10", "direction": "belowBand" },
+        { "metric": "S1", "direction": "aboveBand" }
+      ],
+      "media": "couch-stretch.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "prone-leg-lift",
+      "title": "Prone Leg Lift",
+      "summary": "A small leg lift lying face down that isolates pushing the thigh back from the hip.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 10 each side",
+      "steps": [
+        "Lie face down with your forehead resting on your hands.",
+        "Squeeze one glute and lift that leg a little way off the floor with the knee straight.",
+        "Keep both hip bones on the floor and your lower back relaxed.",
+        "Lower slowly.",
+        "Finish the set, then switch sides."
+      ],
+      "cue": "Lift from the glute, not the back.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S10", "direction": "belowBand" }
+      ],
+      "media": "prone-leg-lift.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "hip-thrust",
+      "title": "Hip Thrust",
+      "summary": "A bridge with your shoulders on a bench or couch, for a stronger push from the hips.",
+      "category": "strength",
+      "level": "intermediate",
+      "minutes": 4,
+      "dosage": "2 × 12, pause 2 s at the top",
+      "steps": [
+        "Sit on the floor with your upper back against a bench or couch that cannot slide, feet flat.",
+        "Press through your heels and lift your hips until your trunk is level.",
+        "Keep your chin tucked and your ribs down.",
+        "Pause at the top, then lower with control."
+      ],
+      "cue": "Hips up, ribs down.",
+      "equipment": ["bench or couch"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S10", "direction": "belowBand" },
+        { "metric": "S1", "direction": "aboveBand" },
+        { "metric": "S5", "direction": "aboveBand" }
+      ],
+      "media": "hip-thrust.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "pelvic-tilts",
+      "title": "Standing Pelvic Tilts",
+      "summary": "Small forward and backward tilts of the pelvis that help you find a neutral, stacked position.",
+      "category": "mobility",
+      "level": "beginner",
+      "minutes": 2,
+      "dosage": "2 × 10 slow tilts",
+      "steps": [
+        "Stand tall with your hands on your hips and your knees soft.",
+        "Tip your pelvis forward so your lower back arches a little.",
+        "Tip it back so your tailbone tucks under.",
+        "Settle halfway between the two, with your ribs over your hips.",
+        "Repeat slowly, keeping your shoulders still."
+      ],
+      "cue": "Ribs stacked over hips.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S10", "direction": "aboveBand" }
+      ],
+      "media": "pelvic-tilts.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "cat-cow",
+      "title": "Cat-Cow",
+      "summary": "A slow arch and round of the spine on hands and knees that frees up the pelvis and lower back.",
+      "category": "mobility",
+      "level": "beginner",
+      "minutes": 2,
+      "dosage": "10 slow cycles",
+      "steps": [
+        "Start on your hands and knees.",
+        "Breathe in and let your back dip as your chest and tailbone lift.",
+        "Breathe out and round your back towards the ceiling.",
+        "Move slowly through the whole range.",
+        "Finish in a flat, relaxed middle position."
+      ],
+      "cue": "Slow breath, smooth spine.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S10", "direction": "aboveBand" },
+        { "metric": "R1.left", "direction": "belowBand" },
+        { "metric": "R1.right", "direction": "belowBand" }
+      ],
+      "media": "cat-cow.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "clamshell",
+      "title": "Clamshell",
+      "summary": "A side-lying knee lift for the muscles at the side of the hip that hold your pelvis level.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 12 each side",
+      "steps": [
+        "Lie on your side with your hips and knees bent and your feet together.",
+        "Keeping your feet touching, lift the top knee like a clam opening.",
+        "Do not let your hips roll backwards.",
+        "Lower slowly.",
+        "Finish the set, then switch sides."
+      ],
+      "cue": "Knee up, hips still.",
+      "equipment": ["mini band (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "belowBand" },
+        { "metric": "R2.right", "direction": "aboveBand" },
+        { "metric": "R2.right", "direction": "belowBand" },
+        { "metric": "R3", "direction": "belowBand" }
+      ],
+      "media": "clamshell.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "side-lying-leg-raise",
+      "title": "Side-Lying Leg Raise",
+      "summary": "A straight-leg lift to the side that strengthens the outside of the hip.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 12 each side",
+      "steps": [
+        "Lie on your side with your legs straight and stacked.",
+        "Lift the top leg, leading with the heel and keeping the toes pointing forward.",
+        "Stop before your hips tip backwards.",
+        "Lower slowly.",
+        "Finish the set, then switch sides."
+      ],
+      "cue": "Lead with the heel.",
+      "equipment": ["mat (optional)"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" },
+        { "metric": "R3", "direction": "belowBand" }
+      ],
+      "media": "side-lying-leg-raise.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "banded-side-steps",
+      "title": "Banded Side Steps",
+      "summary": "Sideways steps against a band that work the hip muscles in a standing position.",
+      "category": "strength",
+      "level": "intermediate",
+      "minutes": 4,
+      "dosage": "2 × 10 steps each way",
+      "steps": [
+        "Place a mini band around your legs just above the knees.",
+        "Sink into a slight squat with your feet hip-width apart.",
+        "Step sideways, keeping tension on the band.",
+        "Follow with the other foot without letting your knees fall inwards.",
+        "Go one way, then come back."
+      ],
+      "cue": "Knees out, hips level.",
+      "equipment": ["mini band"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "belowBand" },
+        { "metric": "R2.right", "direction": "aboveBand" },
+        { "metric": "R2.right", "direction": "belowBand" },
+        { "metric": "R3", "direction": "belowBand" }
+      ],
+      "media": "banded-side-steps.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "hip-hike",
+      "title": "Hip Hike",
+      "summary": "A slow lowering and lifting of one side of the pelvis while standing on a step.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 10 each side",
+      "steps": [
+        "Stand sideways on a step with one foot hanging off the edge.",
+        "Keep both knees straight.",
+        "Let the free hip drop a little so that foot moves towards the floor.",
+        "Use the standing hip to lift it back up until your pelvis is level.",
+        "Finish the set, then switch sides."
+      ],
+      "cue": "Drop slowly, lift to level.",
+      "equipment": ["step"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.left", "direction": "belowBand" },
+        { "metric": "R1.right", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "belowBand" }
+      ],
+      "media": "hip-hike.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "level-hips-run",
+      "title": "Level Hips Run",
+      "summary": "Easy running with your attention on keeping your waistband level from step to step.",
+      "category": "cuedRunning",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "4 × 30 s cue, 30 s normal",
+      "steps": [
+        "Run at your usual easy speed.",
+        "Rest your hands on your hips for a few steps to feel them move.",
+        "Let your arms swing again and picture your waistband staying level.",
+        "Run tall, as if a string were lifting the top of your head.",
+        "Relax for 30 seconds, then repeat."
+      ],
+      "cue": "Level waistband, tall hips.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" }
+      ],
+      "media": "level-hips-run.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "mirror-squat",
+      "title": "Mirror Squat",
+      "summary": "A slow squat facing a mirror, watching that each knee stays in line with its foot.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 3,
+      "dosage": "2 × 10",
+      "steps": [
+        "Stand facing a mirror with your feet hip-width apart.",
+        "Squat down slowly, watching your knees.",
+        "Keep each kneecap pointing the same way as the middle of its foot.",
+        "Pause at the bottom, then stand up smoothly.",
+        "Stop the set when you can no longer hold the line."
+      ],
+      "cue": "Kneecap follows the foot.",
+      "equipment": ["mirror"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "R2.left", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "belowBand" },
+        { "metric": "R2.right", "direction": "aboveBand" },
+        { "metric": "R2.right", "direction": "belowBand" }
+      ],
+      "media": "mirror-squat.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "skater-hops",
+      "title": "Skater Hops",
+      "summary": "Side-to-side hops with a held landing that build control when your weight moves sideways.",
+      "category": "plyometric",
+      "level": "intermediate",
+      "minutes": 3,
+      "dosage": "3 × 6 each side",
+      "steps": [
+        "Stand on one leg with the knee soft.",
+        "Hop sideways and land on the other leg.",
+        "Hold the landing for 2 seconds with your hips level and your knee over your foot.",
+        "Hop back the other way.",
+        "Start with small hops and widen them as your control improves."
+      ],
+      "cue": "Stick the landing, hips level.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "R1.left", "direction": "aboveBand" },
+        { "metric": "R1.right", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "aboveBand" },
+        { "metric": "R2.left", "direction": "belowBand" },
+        { "metric": "R2.right", "direction": "aboveBand" },
+        { "metric": "R2.right", "direction": "belowBand" },
+        { "metric": "R3", "direction": "aboveBand" }
+      ],
+      "media": "skater-hops.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "straddle-the-line-run",
+      "title": "Straddle the Line Run",
+      "summary": "Easy running with a line between your feet, to give each foot its own lane.",
+      "category": "cuedRunning",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "4 × 30 s cue, 30 s normal",
+      "steps": [
+        "Find a painted line on a track, path or quiet road.",
+        "Run easily with the line between your feet.",
+        "Land each foot just to its own side of the line.",
+        "Keep your hips level and your arms relaxed.",
+        "Run normally for 30 seconds, then repeat."
+      ],
+      "cue": "One lane for each foot.",
+      "equipment": ["painted line"],
+      "treadmillFriendly": false,
+      "targets": [
+        { "metric": "R3", "direction": "belowBand" }
+      ],
+      "media": "straddle-the-line-run.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "narrow-path-run",
+      "title": "Narrow Path Run",
+      "summary": "Easy running along an imaginary narrow path, bringing wide-landing feet in under the hips.",
+      "category": "cuedRunning",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "4 × 30 s cue, 30 s normal",
+      "steps": [
+        "Run at your usual easy speed.",
+        "Picture a path about as wide as your hips.",
+        "Let each foot land inside the path, under its own hip.",
+        "Keep your trunk quiet and avoid rocking from side to side.",
+        "Relax for 30 seconds, then repeat."
+      ],
+      "cue": "Feet under hips.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "R3", "direction": "aboveBand" }
+      ],
+      "media": "narrow-path-run.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "left-right-check-run",
+      "title": "Left-Right Check Run",
+      "summary": "Easy running where you tune in to one leg at a time and compare how the two sides feel.",
+      "category": "cuedRunning",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "4 rounds of 10 steps left, 10 steps right, 30 s normal",
+      "steps": [
+        "Run at your usual easy speed.",
+        "For 10 steps, pay attention only to your left leg: where it lands and how long it stays down.",
+        "For the next 10 steps, do the same for your right leg.",
+        "Aim for both sides to sound and feel alike.",
+        "Run normally for 30 seconds, then repeat."
+      ],
+      "cue": "Same sound, both sides.",
+      "equipment": [],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S13.S2", "direction": "aboveBand" },
+        { "metric": "S13.S2", "direction": "belowBand" },
+        { "metric": "S13.S4", "direction": "aboveBand" },
+        { "metric": "S13.S4", "direction": "belowBand" },
+        { "metric": "S13.S8", "direction": "aboveBand" },
+        { "metric": "S13.S8", "direction": "belowBand" }
+      ],
+      "media": "left-right-check-run.mp4",
+      "release": "v1.1"
+    },
+    {
+      "id": "step-up",
+      "title": "Step-Up",
+      "summary": "A controlled one-leg step onto a low box that builds strength evenly on both sides.",
+      "category": "strength",
+      "level": "beginner",
+      "minutes": 4,
+      "dosage": "2 × 8 each side",
+      "steps": [
+        "Place one foot on a low step.",
+        "Press through that whole foot and stand up tall on the step.",
+        "Bring the other knee up to hip height and pause.",
+        "Lower slowly back down with the same leg doing the work.",
+        "Do the same number on each side, starting with the side that feels less steady."
+      ],
+      "cue": "Stand up tall, lower slowly.",
+      "equipment": ["low step"],
+      "treadmillFriendly": true,
+      "targets": [
+        { "metric": "S13.S2", "direction": "aboveBand" },
+        { "metric": "S13.S2", "direction": "belowBand" },
+        { "metric": "S13.S4", "direction": "aboveBand" },
+        { "metric": "S13.S4", "direction": "belowBand" },
+        { "metric": "S13.S8", "direction": "aboveBand" },
+        { "metric": "S13.S8", "direction": "belowBand" },
+        { "metric": "S10", "direction": "belowBand" },
+        { "metric": "S5", "direction": "aboveBand" }
+      ],
+      "media": "step-up.mp4",
+      "release": "v1.1"
+    }
+  ]
+}

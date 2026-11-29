@@ -1,0 +1,16 @@
+import Foundation
+
+/// Spacing scale in points. Use these instead of literal numbers so layouts stay on one rhythm.
+public enum Spacing {
+    public static let xxs: CGFloat = 2
+    public static let xs: CGFloat = 4
+    public static let sm: CGFloat = 8
+    public static let md: CGFloat = 12
+    public static let lg: CGFloat = 16
+    public static let xl: CGFloat = 24
+    public static let xxl: CGFloat = 32
+    public static let xxxl: CGFloat = 48
+
+    /// The scale, smallest first.
+    public static let scale: [CGFloat] = [xxs, xs, sm, md, lg, xl, xxl, xxxl]
+}
