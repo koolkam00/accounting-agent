@@ -42,6 +42,7 @@ public struct GaitConfiguration: Sendable, Equatable {
     /// Half-width of the Savitzky–Golay window in seconds; the window is `2·round(this × fps) + 1` frames
     /// (5 / 9 / 17 frames at 60 / 120 / 240 fps), so it spans the same time at every frame rate.
     public var savitzkyGolayHalfWindowSeconds: TimeInterval = 1.0 / 30.0
+    /// Degree of the fitted polynomial. 2 smooths positions with a parabola and makes the velocity a least-squares slope.
     public var savitzkyGolayPolynomialOrder: Int = 2
     /// Missing samples are bridged by linear interpolation only across gaps up to this long.
     public var maximumInterpolatedGapSeconds: TimeInterval = 0.055
@@ -73,11 +74,16 @@ public struct GaitConfiguration: Sendable, Equatable {
     /// the toe-off itself is timed by the ankle's forward speed over the ground reaching
     /// `ankleToeOffSpeedShareOfRunningSpeed`. Set to false for the literal spec rule.
     public var refinesAnkleToeOffWithForwardSpeed: Bool = true
+    /// The share of running speed the ankle's forward speed must reach for the refined ankle toe-off (1.0 would be
+    /// "the foot is furthest behind the hips").
     public var ankleToeOffSpeedShareOfRunningSpeed: Double = 0.90
 
     // MARK: Plausibility (§4.6.4 `implausibleTiming`)
 
+    /// A contact longer than this is not a running contact.
     public var maximumContactSeconds: TimeInterval = 0.5
+    /// Step times (one contact to the next contact of the other foot) outside this range are implausible:
+    /// 0.2–0.6 s is 300–100 steps per minute. Stride times are checked against twice these limits.
     public var minimumStepSeconds: TimeInterval = 0.2
     public var maximumStepSeconds: TimeInterval = 0.6
     /// Below this speed over the ground (leg lengths per second) the clip is not treated as running: no events.
@@ -98,9 +104,11 @@ public struct GaitConfiguration: Sendable, Equatable {
     /// Ankle joint height above the floor as a share of standing height (Winter's anthropometric table). The
     /// profile's leg length is floor→hip; the pixels measured in a clip are hip→knee→ankle.
     public var ankleHeightShareOfHeight: Double = 0.039
+    /// Relative 1-sigma uncertainty reported with a standing-height scale that was corrected by the leg-length ratio.
     public var standingScaleRelativeUncertainty: Double = 0.03
     /// Standing calibration without leg pixels on either side: the distance correction cannot be applied.
     public var uncorrectedStandingScaleRelativeUncertainty: Double = 0.06
+    /// Relative 1-sigma uncertainty of the no-calibration fallback (leg pixels against the profile's leg length).
     public var legLengthFallbackRelativeUncertainty: Double = 0.10
 
     public init() {}

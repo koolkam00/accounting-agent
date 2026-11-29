@@ -48,11 +48,14 @@ struct ToeOffSearch: Sendable {
         return (DetectedEvent(time: max(found.time, eligibleTime), joint: signals.pushOffJoint), found.index)
     }
 
-    /// Time at which `values` rose through `level` between samples `index − 1` and `index` (`index` itself when
-    /// the sample before was already above, or lies before `first`).
-    private func risingCrossing(_ values: [Double], level: Double, at index: Int, first: Int) -> TimeInterval {
-        guard index > first, values[index - 1] < level, values[index] > values[index - 1] else { return signals.times[index] }
-        return signals.times[index - 1] + (level - values[index - 1]) / (values[index] - values[index - 1]) * signals.dt
+    /// Time at which `values` rose through `level` between samples `index − 1` and `index`. When the sample before
+    /// was already at or above the level, the crossing happened no later than that sample, and its time is returned
+    /// (callers combine it with the other criterion and with the 80 ms rule by taking the latest).
+    private func risingCrossing(_ values: [Double], level: Double, at index: Int) -> TimeInterval {
+        guard index > 0 else { return signals.times[index] }
+        let before = values[index - 1]
+        guard before < level, values[index] > before else { return signals.times[index - 1] }
+        return signals.times[index - 1] + (level - before) / (values[index] - before) * signals.dt
     }
 
     /// FootPose: the toe starts to travel, then (or at the same time) rises faster than the threshold.
@@ -62,9 +65,9 @@ struct ToeOffSearch: Sendable {
         guard let swinging = (first...last).first(where: { signals.pushOffForwardSpeed[$0] >= swingSpeed }) else { return nil }
         var leaving = swinging
         while leaving > first, signals.pushOffForwardSpeed[leaving - 1] > plantedSpeed { leaving -= 1 }
-        let leavingTime = risingCrossing(signals.pushOffForwardSpeed, level: plantedSpeed, at: leaving, first: first)
+        let leavingTime = risingCrossing(signals.pushOffForwardSpeed, level: plantedSpeed, at: leaving)
         guard let rising = (leaving...last).first(where: { signals.pushOffRiseSpeed[$0] > riseThreshold }) else { return nil }
-        let risingTime = risingCrossing(signals.pushOffRiseSpeed, level: riseThreshold, at: rising, first: first)
+        let risingTime = risingCrossing(signals.pushOffRiseSpeed, level: riseThreshold, at: rising)
         return (max(leavingTime, risingTime), max(rising, swinging))
     }
 
@@ -72,15 +75,15 @@ struct ToeOffSearch: Sendable {
     private func ankleCatchingUp(first: Int, last: Int) -> (time: TimeInterval, index: Int)? {
         let leavingSpeed = configuration.ankleToeOffSpeedShareOfRunningSpeed * runningSpeed
         guard let lifted = (first...last).first(where: { signals.pushOffRiseSpeed[$0] > riseThreshold }) else { return nil }
-        let liftedTime = risingCrossing(signals.pushOffRiseSpeed, level: riseThreshold, at: lifted, first: first)
+        let liftedTime = risingCrossing(signals.pushOffRiseSpeed, level: riseThreshold, at: lifted)
         guard let leaving = (lifted...last).first(where: { signals.pushOffForwardSpeed[$0] >= leavingSpeed }) else { return nil }
-        let leavingTime = risingCrossing(signals.pushOffForwardSpeed, level: leavingSpeed, at: leaving, first: first)
+        let leavingTime = risingCrossing(signals.pushOffForwardSpeed, level: leavingSpeed, at: leaving)
         return (max(liftedTime, leavingTime), leaving)
     }
 
     /// Ankle, literal: the first sample whose upward velocity exceeds the threshold.
     private func firstRise(first: Int, last: Int) -> (time: TimeInterval, index: Int)? {
         guard let rising = (first...last).first(where: { signals.pushOffRiseSpeed[$0] > riseThreshold }) else { return nil }
-        return (risingCrossing(signals.pushOffRiseSpeed, level: riseThreshold, at: rising, first: first), rising)
+        return (risingCrossing(signals.pushOffRiseSpeed, level: riseThreshold, at: rising), rising)
     }
 }

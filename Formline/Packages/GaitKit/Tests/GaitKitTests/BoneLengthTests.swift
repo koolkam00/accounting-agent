@@ -46,6 +46,36 @@ final class BoneLengthTests: XCTestCase {
         XCTAssertFalse(checker.check(frames: frames, span: 0...19).rejectedFrameIndices.isEmpty)
     }
 
+    /// The same through the analyzer: two passes filmed at different distances (192 and 140 px per metre) are each
+    /// consistent with their own median, so nothing is rejected and both passes yield valid steps.
+    func testPassesAtDifferentDistancesDoNotRejectEachOther() throws {
+        let near = try SyntheticClips.outdoor(fps: 120) { $0.passCount = 1 }
+        let far = try SyntheticClips.outdoor(fps: 120) {
+            $0.passCount = 1
+            $0.pixelsPerMeter = 140
+            $0.firstPassDirection = .rightToLeft
+        }
+        var track = near.track
+        let offset = (near.track.frames.last?.timestamp ?? 0) + 2
+        for frame in far.track.frames {
+            var later = frame
+            later.index += 10_000
+            later.timestamp += offset
+            track.frames.append(later)
+        }
+        let analysis = GaitAnalyzer().analyze(GaitInput(track: track, capture: near.capture, profile: near.profile))
+        XCTAssertEqual(analysis.passes.count, 2)
+        XCTAssertEqual(analysis.passes.map(\.direction), [.leftToRight, .rightToLeft])
+        XCTAssertTrue(analysis.rejectedFrameIndices.isEmpty, "a 27 % difference in size between passes is not a bone-length inconsistency")
+        XCTAssertFalse(analysis.steps.contains { $0.rejection == .boneLengthInconsistent })
+        XCTAssertGreaterThanOrEqual(analysis.validSteps.filter { $0.passIndex == 0 }.count, 3)
+        XCTAssertGreaterThanOrEqual(analysis.validSteps.filter { $0.passIndex == 1 }.count, 3)
+        // `legLengthPixels` is the median over passes of the near leg: between the two sizes.
+        let legNear = (0.53 - 0.039) * near.config.runnerHeightMeters * 192
+        let legFar = (0.53 - 0.039) * far.config.runnerHeightMeters * 140
+        XCTAssertEqual(try XCTUnwrap(analysis.legLengthPixels), (legNear + legFar) / 2, accuracy: 1)
+    }
+
     func testAFrameWithAMissingKneeCannotBeCheckedAndIsNotRejected() {
         var frames = (0..<9).map { legFrame($0) }
         frames[4].joints[.rightKnee] = nil

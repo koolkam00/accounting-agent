@@ -10,7 +10,9 @@ import Foundation
 /// With no height and no leg-length override there is no scale at all: the answer is `nil`, never a guess.
 public struct ScaleEstimator: Sendable {
     public var configuration: GaitConfiguration
+    /// Consulted first, and only while flag `referenceObjectScale` is on. `nil` in every shipping configuration.
     public var referenceObject: (any ReferenceObjectScaleSource)?
+    /// Consulted after the standing-height source, and only while flag `lidarScale` is on. `nil` until one exists.
     public var lidar: (any LidarScaleSource)?
 
     public init(configuration: GaitConfiguration = GaitConfiguration(), referenceObject: (any ReferenceObjectScaleSource)? = nil,

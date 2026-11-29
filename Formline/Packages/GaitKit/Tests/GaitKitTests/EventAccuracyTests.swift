@@ -34,7 +34,7 @@ final class EventAccuracyTests: XCTestCase {
     static func noisyAnkleContact(fps: Double) -> Bound { bound(meanAbsoluteMs: 9, worstMs: 45, fps: fps) }
     static func noisyAnkleToeOff(fps: Double) -> Bound { bound(meanAbsoluteMs: 16, worstMs: 45, fps: fps) }
 
-    // FootPose mode. Measured: IC MAE 3.5–4.9 ms, worst 10.6 ms; TO MAE 3.5–4.4 ms, worst 12.1 ms.
+    // FootPose mode. Measured: IC MAE 3.5–4.9 ms, worst 10.6 ms; TO MAE 3.7–4.1 ms, worst 9.3 ms.
     static func footContact(fps: Double) -> Bound { bound(meanAbsoluteMs: 7, worstMs: 15, fps: fps) }
     static func footToeOff(fps: Double) -> Bound { bound(meanAbsoluteMs: 7, worstMs: 17, fps: fps) }
     // Noisy preset, FootPose mode. Measured: IC MAE 2.0–7.0 ms, worst 46.5 ms; TO MAE 9.1–13.9 ms, worst 54.0 ms
@@ -215,7 +215,27 @@ final class EventAccuracyTests: XCTestCase {
         }
     }
 
-    /// The committed demo fixtures' configurations (ankle-only, mild noise) analyse to a sensible number of steps.
+    /// The committed demo clips (what the simulator plays) analyse to their true passes and a usable number of steps.
+    func testCommittedDemoClips() throws {
+        for fixture in SyntheticFixtures.all {
+            let clip = try SyntheticFixtures.load(fixture)
+            let capture = try XCTUnwrap(clip.capture, fixture.name)
+            let profile = try XCTUnwrap(clip.profile, fixture.name)
+            let truth = try XCTUnwrap(clip.truth, fixture.name)
+            let analysis = GaitAnalyzer().analyze(GaitInput(track: clip.track, capture: capture, profile: profile))
+            XCTAssertEqual(analysis.passes, truth.passes, fixture.name)
+            XCTAssertFalse(analysis.usedFootKeypoints, "the demo clips carry Vision joints only")
+            XCTAssertGreaterThanOrEqual(analysis.validSteps.count, 5, fixture.name)
+            XCTAssertEqual(try XCTUnwrap(analysis.scale).metersPerPixel, truth.metersPerPixel, accuracy: 0.015 * truth.metersPerPixel, fixture.name)
+            for step in analysis.steps {
+                let nearest = truth.events.filter { $0.kind == .initialContact && $0.side == step.side }
+                    .map { abs($0.time - step.initialContact.time) }.min()
+                XCTAssertLessThan(try XCTUnwrap(nearest), 0.035, "\(fixture.name): contact \(step.index)")
+            }
+        }
+    }
+
+    /// The demo fixtures' configurations (ankle-only, mild noise), regenerated: every expected contact is found.
     func testDemoFixtureConfigurations() throws {
         for fixture in SyntheticFixtures.all {
             let run = try SyntheticClips.run(fixture.config)

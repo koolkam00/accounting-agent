@@ -77,6 +77,6 @@ final class CameraRollTests: XCTestCase {
             }
             largest = max(largest, abs(match.time - reference.time))
         }
-        XCTAssertGreaterThan(largest, 0.002, "with the wrong vertical at least one event moves by more than 2 ms")
+        XCTAssertGreaterThan(largest, 0.002, "with the wrong vertical at least one event moves by more than 2 ms (measured: 14.5 ms)")
     }
 }
