@@ -1,1 +1,518 @@
-{ "version": 0, "placeholder": true }
+{
+  "version": 1,
+  "citations": [
+    {
+      "id": "heiderscheit2011",
+      "authors": "Heiderscheit BC, Chumanov ES, Michalski MP, Wille CM, Ryan MB",
+      "year": 2011,
+      "title": "Effects of step rate manipulation on joint mechanics during running",
+      "journal": "Medicine & Science in Sports & Exercise",
+      "volume": "43",
+      "issue": "2",
+      "pages": "296–302",
+      "doi": "10.1249/MSS.0b013e3181ebedf4",
+      "pmid": "20581720"
+    },
+    {
+      "id": "schubert2014",
+      "authors": "Schubert AG, Kempf J, Heiderscheit BC",
+      "year": 2014,
+      "title": "Influence of stride frequency and length on running mechanics: a systematic review",
+      "journal": "Sports Health",
+      "volume": "6",
+      "issue": "3",
+      "pages": "210–217",
+      "doi": "10.1177/1941738113508544",
+      "pmid": "24790690"
+    },
+    {
+      "id": "lenhart2014",
+      "authors": "Lenhart RL, Thelen DG, Wille CM, Chumanov ES, Heiderscheit BC",
+      "year": 2014,
+      "title": "Increasing running step rate reduces patellofemoral joint forces",
+      "journal": "Medicine & Science in Sports & Exercise",
+      "volume": "46",
+      "issue": "3",
+      "pages": "557–564",
+      "doi": "10.1249/MSS.0b013e3182a78c3a",
+      "pmid": "23917470"
+    },
+    {
+      "id": "wille2014",
+      "authors": "Wille CM, Lenhart RL, Wang S, Thelen DG, Heiderscheit BC",
+      "year": 2014,
+      "title": "Ability of sagittal kinematic variables to estimate ground reaction forces and joint kinetics in running",
+      "journal": "Journal of Orthopaedic & Sports Physical Therapy",
+      "volume": "44",
+      "issue": "10",
+      "pages": "825–830",
+      "doi": "10.2519/jospt.2014.5367",
+      "pmid": "25156183"
+    },
+    {
+      "id": "lieberman2015",
+      "authors": "Lieberman DE, Warrener AG, Wang J, Castillo ER",
+      "year": 2015,
+      "title": "Effects of stride frequency and foot position at landing on braking force, hip torque, impact peak force and the metabolic cost of running in humans",
+      "journal": "Journal of Experimental Biology",
+      "volume": "218",
+      "issue": "21",
+      "pages": "3406–3414",
+      "doi": "10.1242/jeb.125500",
+      "pmid": "26538175"
+    },
+    {
+      "id": "souza2016",
+      "authors": "Souza RB",
+      "year": 2016,
+      "title": "An evidence-based videotaped running biomechanics analysis",
+      "journal": "Physical Medicine and Rehabilitation Clinics of North America",
+      "volume": "27",
+      "issue": "1",
+      "pages": "217–236",
+      "doi": "10.1016/j.pmr.2015.08.006",
+      "pmid": "26616185"
+    },
+    {
+      "id": "derrick2004",
+      "authors": "Derrick TR",
+      "year": 2004,
+      "title": "The effects of knee contact angle on impact forces and accelerations",
+      "journal": "Medicine & Science in Sports & Exercise",
+      "volume": "36",
+      "issue": "5",
+      "pages": "832–837",
+      "doi": "10.1249/01.mss.0000126779.65353.cb",
+      "pmid": "15126718"
+    },
+    {
+      "id": "bramah2018",
+      "authors": "Bramah C, Preece SJ, Gill N, Herrington L",
+      "year": 2018,
+      "title": "Is there a pathological gait associated with common soft tissue running injuries?",
+      "journal": "The American Journal of Sports Medicine",
+      "volume": "46",
+      "issue": "12",
+      "pages": "3023–3031",
+      "doi": "10.1177/0363546518793657",
+      "pmid": "30193080"
+    },
+    {
+      "id": "tengPowers2014",
+      "authors": "Teng HL, Powers CM",
+      "year": 2014,
+      "title": "Sagittal plane trunk posture influences patellofemoral joint stress during running",
+      "journal": "Journal of Orthopaedic & Sports Physical Therapy",
+      "volume": "44",
+      "issue": "10",
+      "pages": "785–792",
+      "doi": "10.2519/jospt.2014.5249",
+      "pmid": "25155651"
+    },
+    {
+      "id": "folland2017",
+      "authors": "Folland JP, Allen SJ, Black MI, Handsaker JC, Forrester SE",
+      "year": 2017,
+      "title": "Running technique is an important component of running economy and performance",
+      "journal": "Medicine & Science in Sports & Exercise",
+      "volume": "49",
+      "issue": "7",
+      "pages": "1412–1423",
+      "doi": "10.1249/MSS.0000000000001245",
+      "pmid": "28263283"
+    },
+    {
+      "id": "moore2016",
+      "authors": "Moore IS",
+      "year": 2016,
+      "title": "Is there an economical running technique? A review of modifiable biomechanical factors affecting running economy",
+      "journal": "Sports Medicine",
+      "volume": "46",
+      "issue": "6",
+      "pages": "793–807",
+      "doi": "10.1007/s40279-016-0474-4",
+      "pmid": "26816209"
+    },
+    {
+      "id": "nummela2007",
+      "authors": "Nummela A, Keränen T, Mikkelsson LO",
+      "year": 2007,
+      "title": "Factors related to top running speed and economy",
+      "journal": "International Journal of Sports Medicine",
+      "volume": "28",
+      "issue": "8",
+      "pages": "655–661",
+      "doi": "10.1055/s-2007-964896",
+      "pmid": "17549657"
+    },
+    {
+      "id": "hasegawa2007",
+      "authors": "Hasegawa H, Yamauchi T, Kraemer WJ",
+      "year": 2007,
+      "title": "Foot strike patterns of runners at the 15-km point during an elite-level half marathon",
+      "journal": "Journal of Strength and Conditioning Research",
+      "volume": "21",
+      "issue": "3",
+      "pages": "888–893",
+      "doi": "10.1519/R-22096.1",
+      "pmid": "17685722"
+    },
+    {
+      "id": "altmanDavis2012",
+      "authors": "Altman AR, Davis IS",
+      "year": 2012,
+      "title": "A kinematic method for footstrike pattern detection in barefoot and shod runners",
+      "journal": "Gait & Posture",
+      "volume": "35",
+      "issue": "2",
+      "pages": "298–300",
+      "doi": "10.1016/j.gaitpost.2011.09.104",
+      "pmid": "22075193"
+    },
+    {
+      "id": "anderson2020",
+      "authors": "Anderson LM, Bonanno DR, Hart HF, Barton CJ",
+      "year": 2020,
+      "title": "What are the benefits and risks associated with changing foot strike pattern during running? A systematic review and meta-analysis of injury, running economy, and biomechanics",
+      "journal": "Sports Medicine",
+      "volume": "50",
+      "issue": "5",
+      "pages": "885–917",
+      "doi": "10.1007/s40279-019-01238-y",
+      "pmid": "31823338"
+    },
+    {
+      "id": "cavanaghKram1989",
+      "authors": "Cavanagh PR, Kram R",
+      "year": 1989,
+      "title": "Stride length in distance running: velocity, body dimensions, and added mass effects",
+      "journal": "Medicine & Science in Sports & Exercise",
+      "volume": "21",
+      "issue": "4",
+      "pages": "467–479",
+      "pmid": "2674599"
+    },
+    {
+      "id": "pipkin2016",
+      "authors": "Pipkin A, Kotecki K, Hetzel S, Heiderscheit B",
+      "year": 2016,
+      "title": "Reliability of a qualitative video analysis for running",
+      "journal": "Journal of Orthopaedic & Sports Physical Therapy",
+      "volume": "46",
+      "issue": "7",
+      "pages": "556–561",
+      "doi": "10.2519/jospt.2016.6280",
+      "pmid": "27266886"
+    },
+    {
+      "id": "dingenen2018",
+      "authors": "Dingenen B, Barton C, Janssen T, Benoit A, Malliaras P",
+      "year": 2018,
+      "title": "Test-retest reliability of two-dimensional video analysis during running",
+      "journal": "Physical Therapy in Sport",
+      "volume": "33",
+      "pages": "40–47",
+      "doi": "10.1016/j.ptsp.2018.06.009",
+      "pmid": "30005426"
+    },
+    {
+      "id": "leporace2023",
+      "authors": "Leporace G, Metsavaht L, Gonzalez FF, Arcanjo de Jesus F, Machado M, Celina Guadagnin E, Gomes-Neto M",
+      "year": 2023,
+      "title": "Validity and reliability of two-dimensional video-based assessment to measure joint angles during running: A systematic review and meta-analysis",
+      "journal": "Journal of Biomechanics",
+      "volume": "157",
+      "pages": "111747",
+      "doi": "10.1016/j.jbiomech.2023.111747",
+      "pmid": "37541054"
+    },
+    {
+      "id": "deOliveira2019",
+      "authors": "de Oliveira FCL, Fredette A, Echeverría SO, Batcho CS, Roy JS",
+      "year": 2019,
+      "title": "Validity and reliability of 2-dimensional video-based assessment to analyze foot strike pattern and step rate during running: A systematic review",
+      "journal": "Sports Health",
+      "volume": "11",
+      "issue": "5",
+      "pages": "409–415",
+      "doi": "10.1177/1941738119844795",
+      "pmid": "31145650"
+    }
+  ],
+  "metrics": {
+    "S1": {
+      "summary": "Cadence is the number of steps you take each minute. It rises with speed and differs between runners, so Formline compares it with runners at your pace and never with one fixed number. The speed-based range is a coaching convention that validation data will replace.",
+      "grades": ["C"],
+      "statements": [
+        {
+          "text": "In lab studies, taking 5–10 % more steps per minute at the same speed lowered the load on the knee and hip.",
+          "grade": "A",
+          "citations": ["heiderscheit2011", "lenhart2014", "schubert2014"]
+        },
+        {
+          "text": "A review of ten studies found consistently that a higher step rate at a constant speed went with less up-and-down movement and less energy absorbed at the hip, knee and ankle.",
+          "grade": "A",
+          "citations": ["schubert2014"]
+        },
+        {
+          "text": "In one treadmill study, a runner's preferred stride length and frequency could not be predicted from height or leg length, so there is no formula for the right cadence.",
+          "grade": "B",
+          "citations": ["cavanaghKram1989"]
+        },
+        {
+          "text": "Step rate counted from video is reliable between raters; evidence on how closely it matches lab systems is still limited.",
+          "citations": ["deOliveira2019"]
+        }
+      ]
+    },
+    "S2": {
+      "summary": "This is how far ahead of your hips your foot touches down. In lab studies, landing further ahead is associated with larger braking forces. The range shown mixes study findings with coaching convention, and a phone camera measures it less exactly than a lab does.",
+      "grades": ["B", "C"],
+      "statements": [
+        {
+          "text": "In a lab study at one fixed speed, landing further ahead of the hip was associated with larger braking forces, and taking quicker steps moved the landing point closer to the body.",
+          "grade": "B",
+          "citations": ["lieberman2015"]
+        },
+        {
+          "text": "In 45 runners, the distance from the heel to the body's centre of mass at landing, together with a few other side-view measures, explained about half of the differences in braking impulse and knee loading.",
+          "grade": "B",
+          "citations": ["wille2014"]
+        },
+        {
+          "text": "People judging foot position by eye from video agreed only moderately with their own earlier ratings, which is one reason Formline measures it and still treats the number with care.",
+          "citations": ["pipkin2016"]
+        }
+      ]
+    },
+    "S3": {
+      "summary": "This is the tilt of your shin as your foot lands. A shin that reaches forward goes together with landing ahead of your body. The range shown mixes study findings with coaching convention.",
+      "grades": ["B", "C"],
+      "statements": [
+        {
+          "text": "A lab study that varied stride frequency concluded that runners may benefit from landing with a shin that is close to vertical.",
+          "grade": "B",
+          "citations": ["lieberman2015"]
+        },
+        {
+          "text": "In 45 runners, the position of the leg at landing influenced how the leg was loaded through the rest of the step.",
+          "grade": "B",
+          "citations": ["wille2014"]
+        },
+        {
+          "text": "In 97 runners, the shin angle at touchdown was one of four measures that together explained 31 % of the differences in race performance.",
+          "grade": "B",
+          "citations": ["folland2017"]
+        },
+        {
+          "text": "A clinical guide to video analysis of running lists the shin angle just after landing among its side-view measurements.",
+          "grade": "C",
+          "citations": ["souza2016"]
+        },
+        {
+          "text": "Shin angle can be read reliably from side-view video: raters agree well, and between sessions a week apart the smallest detectable difference was about 2–5°.",
+          "citations": ["pipkin2016", "dingenen2018"]
+        }
+      ]
+    },
+    "S4": {
+      "summary": "This is how bent your knee is at the moment your foot lands. The range shown comes from cross-sectional studies and coaching convention, so it describes what is typical; it does not say what is right for you.",
+      "grades": ["B", "C"],
+      "statements": [
+        {
+          "text": "In a study of 72 runners with common running injuries and 36 without, the injured group landed with a straighter knee. Both groups were measured once, so this is an association; it does not show which came first.",
+          "grade": "B",
+          "citations": ["bramah2018"]
+        },
+        {
+          "text": "Summing up several experiments, one author reports that a more bent knee at contact lowers the peak impact force while raising the peak acceleration at the shin, probably at some energy cost.",
+          "grade": "B",
+          "citations": ["derrick2004"]
+        },
+        {
+          "text": "Raters agreed well on knee flexion angle judged from video filmed at 120 frames per second.",
+          "citations": ["pipkin2016"]
+        },
+        {
+          "text": "A review of 17 studies found two-dimensional video reliable for joint angles in running, while its agreement with three-dimensional lab systems was low to moderate for most measures.",
+          "citations": ["leporace2023"]
+        }
+      ]
+    },
+    "S5": {
+      "summary": "This is the deepest your knee bends while the foot is on the ground, the part of the step where the leg takes up the landing. The range shown describes what studies report as typical.",
+      "grades": ["B"],
+      "statements": [
+        {
+          "text": "Taking more steps per minute at the same speed reduced the peak knee bend during stance, and in a modelling study that reduction was the strongest predictor of lower forces at the kneecap joint.",
+          "grade": "B",
+          "citations": ["heiderscheit2011", "lenhart2014"]
+        },
+        {
+          "text": "In 97 runners, the knee angle reached during ground contact was one of three measures that together explained 39 % of the differences in running economy.",
+          "grade": "B",
+          "citations": ["folland2017"]
+        },
+        {
+          "text": "Knee bend in mid-stance measured from two-dimensional video was repeatable a week apart, with a smallest detectable difference of about 2–4°.",
+          "citations": ["dingenen2018"]
+        }
+      ]
+    },
+    "S6": {
+      "summary": "This is how far your upper body tilts forward from upright. Studies link both more and less lean with different things, so the range is a description of what is typical, not a target.",
+      "grades": ["B"],
+      "statements": [
+        {
+          "text": "In 24 runners, a more upright trunk went with higher stress at the kneecap joint, and leaning a little further forward lowered it.",
+          "grade": "B",
+          "citations": ["tengPowers2014"]
+        },
+        {
+          "text": "In a study that measured each runner once, runners with common running injuries leaned further forward in mid-stance than runners without. This is an association; it does not show which came first.",
+          "grade": "B",
+          "citations": ["bramah2018"]
+        },
+        {
+          "text": "In 97 runners, forward trunk lean was one of four measures that together explained 31 % of the differences in race performance.",
+          "grade": "B",
+          "citations": ["folland2017"]
+        },
+        {
+          "text": "Raters agreed well on forward trunk lean from side-view video.",
+          "citations": ["pipkin2016"]
+        }
+      ]
+    },
+    "S7": {
+      "summary": "Bounce is how much your hips rise and fall with each step. Less bounce tends to go with better running economy, but the range shown is a coaching convention.",
+      "grades": ["C"],
+      "statements": [
+        {
+          "text": "A review of the research lists lower vertical oscillation among the things that appear to help running economy, and says that recommending one economical technique for everyone should be approached with caution.",
+          "grade": "B",
+          "citations": ["moore2016"]
+        },
+        {
+          "text": "In 97 runners, the vertical movement of the pelvis during ground contact was one of three measures that together explained 39 % of the differences in running economy.",
+          "grade": "B",
+          "citations": ["folland2017"]
+        },
+        {
+          "text": "Taking more steps per minute at the same speed reduces the vertical movement of the body's centre of mass.",
+          "grade": "A",
+          "citations": ["heiderscheit2011", "schubert2014"]
+        },
+        {
+          "text": "People judging vertical movement by eye from video did not agree well with their own earlier ratings, which is why Formline measures it.",
+          "citations": ["pipkin2016"]
+        }
+      ]
+    },
+    "S7.ratio": {
+      "summary": "Bounce per step is bounce divided by step length. It puts the up-and-down movement in proportion to how far each step carries you. The range shown is a coaching convention; published support for a specific range is limited.",
+      "grades": ["C"],
+      "statements": [
+        {
+          "text": "Lower vertical oscillation appears among the factors associated with better running economy in a review of the research.",
+          "grade": "B",
+          "citations": ["moore2016"]
+        },
+        {
+          "text": "In 97 runners, vertical movement of the pelvis scaled to body height helped explain differences in running economy.",
+          "grade": "B",
+          "citations": ["folland2017"]
+        }
+      ]
+    },
+    "S8": {
+      "summary": "Ground contact time is how long each foot stays on the ground. It shortens as speed rises, so Formline compares it with runners at your pace. The speed-based range is a coaching convention that validation data will replace.",
+      "grades": ["C"],
+      "statements": [
+        {
+          "text": "In 25 young endurance athletes, shorter ground contact time was related to both better running economy and a higher top speed.",
+          "grade": "B",
+          "citations": ["nummela2007"]
+        },
+        {
+          "text": "Among 283 runners filmed 15 km into an elite half marathon, contact time was longer for the runners further down the field.",
+          "grade": "B",
+          "citations": ["hasegawa2007"]
+        },
+        {
+          "text": "A review cautions that several technique measures show inconsistent links with running economy, and that recommending one economical technique for everyone should be approached with caution.",
+          "grade": "B",
+          "citations": ["moore2016"]
+        }
+      ]
+    },
+    "S8.duty": {
+      "summary": "This is the share of each stride that a foot spends on the ground: contact time divided by stride time. Formline describes it and does not compare it with a range.",
+      "grades": ["C"],
+      "statements": [
+        {
+          "text": "In 97 runners, duty factor was one of four measures that together explained 31 % of the differences in race performance.",
+          "grade": "B",
+          "citations": ["folland2017"]
+        }
+      ]
+    },
+    "S9": {
+      "summary": "Foot strike describes which part of your foot touches the ground first: the heel, the whole foot, or the forefoot. No pattern is correct. Formline describes yours and never suggests changing it.",
+      "grades": ["A"],
+      "statements": [
+        {
+          "text": "A review of 53 studies could not establish a link between strike pattern and injury, found no running-economy benefit from landing further forward on the foot, and concluded that changing strike pattern cannot be recommended for an uninjured heel striker.",
+          "grade": "A",
+          "citations": ["anderson2020"]
+        },
+        {
+          "text": "The angle of the foot against the ground at landing tracks the force-plate strike index closely, so the pattern can be described from video. The angle ranges Formline uses (heel first above 8°, forefoot first below −1.6°) come from this method.",
+          "grade": "B",
+          "citations": ["altmanDavis2012"]
+        },
+        {
+          "text": "Among 283 runners filmed 15 km into an elite half marathon, about 75 % landed heel first, 24 % on the midfoot and 1 % on the forefoot.",
+          "grade": "B",
+          "citations": ["hasegawa2007"]
+        },
+        {
+          "text": "Strike pattern can be classified reliably from two-dimensional video.",
+          "citations": ["deOliveira2019"]
+        }
+      ]
+    },
+    "S11": {
+      "summary": "This is how fast you were running in the clip. On a treadmill it is the belt speed you entered; outdoors it is measured from how far your hips travel across the picture. Speed decides which cadence and contact-time ranges apply to you.",
+      "grades": [],
+      "statements": [
+        {
+          "text": "Across typical distance-running speeds, stride length grew by 28 % while stride frequency rose by only 4 %: runners speed up mostly by lengthening their stride.",
+          "grade": "B",
+          "citations": ["cavanaghKram1989"]
+        }
+      ]
+    },
+    "S11.step": {
+      "summary": "Step length is the distance one step covers: speed divided by cadence. Formline describes it and does not compare it with a range.",
+      "grades": [],
+      "statements": [
+        {
+          "text": "In one treadmill study, a runner's preferred stride length could not be predicted from height or leg length, so body size does not give a step length to aim for.",
+          "grade": "B",
+          "citations": ["cavanaghKram1989"]
+        },
+        {
+          "text": "A review of the research found that runners are most economical close to their own preferred stride length, with strides up to about 3 % shorter still in that range.",
+          "grade": "B",
+          "citations": ["moore2016"]
+        },
+        {
+          "text": "Shortening the stride at a constant speed, which means taking more steps, reduced several measures of loading across ten studies.",
+          "grade": "A",
+          "citations": ["schubert2014"]
+        }
+      ]
+    }
+  }
+}

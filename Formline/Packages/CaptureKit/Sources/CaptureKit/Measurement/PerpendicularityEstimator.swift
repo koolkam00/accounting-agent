@@ -78,9 +78,10 @@ public struct PerpendicularityEstimator: Sendable, Equatable {
         }
         let shoulders = pair(confident(.leftShoulder), confident(.rightShoulder))
         let hips = pair(confident(.leftHip), confident(.rightHip))
-        // The torso needs a point at each end: the pair's midpoint, or the neck / root joint when a pair is hidden.
-        guard let top = shoulders.map(midpoint) ?? confident(.neck),
-              let bottom = hips.map(midpoint) ?? confident(.root) else { return nil }
+        // The torso needs a point at each end: the pair's midpoint; with one of the pair hidden, the other one
+        // (it is at most half a separation off to the side); failing that the neck / root joint.
+        guard let top = shoulders.map(midpoint) ?? confident(.leftShoulder) ?? confident(.rightShoulder) ?? confident(.neck),
+              let bottom = hips.map(midpoint) ?? confident(.leftHip) ?? confident(.rightHip) ?? confident(.root) else { return nil }
         let torso = top.distance(to: bottom)
         guard torso > 0 else { return nil }
 

@@ -186,7 +186,14 @@ final class SyntheticDetectorTests: XCTestCase {
     // MARK: Performance
 
     /// Guarantee: "generating 10 s at 240 fps must take well under a second" (measured in a debug build).
+    ///
+    /// A timing assertion depends on the clock and on what else the machine is doing, which contract A.8 rules
+    /// out for the regular suite ("no sleeps, no wall-clock"). It therefore runs on request only:
+    /// `FORMLINE_TIMING_TESTS=1 swift test --filter SyntheticDetectorTests/testTenSecondsAt240FPSGeneratesInWellUnderASecond`.
     func testTenSecondsAt240FPSGeneratesInWellUnderASecond() throws {
+        guard ProcessInfo.processInfo.environment["FORMLINE_TIMING_TESTS"] == "1" else {
+            throw XCTSkip("set FORMLINE_TIMING_TESTS=1 to measure generation time")
+        }
         var config = SyntheticRunnerConfig.noisy
         config.durationSeconds = 10
         config.fps = 240

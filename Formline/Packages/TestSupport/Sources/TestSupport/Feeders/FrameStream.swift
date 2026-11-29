@@ -6,7 +6,7 @@ public enum SyntheticFramePacing: Sendable, Equatable {
     /// All frames are available at once. The default, and the only pacing tests should use.
     case immediate
     /// Frames arrive at their timestamps divided by `speed` (1 = real time), like a live camera.
-    /// A speed that is not a positive finite number is treated as 1.
+    /// A speed that is not a positive finite number is replaced by 1.
     case realTime(speed: Double)
 }
 

@@ -37,7 +37,8 @@ public struct SyntheticRunnerConfig: Codable, Sendable, Equatable {
     /// Mean ground contact time of the two feet, milliseconds (80…500). Must leave a flight phase at the cadence.
     public var contactTimeMs: Double = 250
     /// Knee flexion at initial contact, degrees (0 = straight), for the mean landing distance. The leg cannot
-    /// land straighter than about 2.3°; a landing below about 4° stops the heel within a fraction of a millisecond.
+    /// land straighter than about 2.3° (below that `generate()` throws `infeasibleKinematics`); below about 3° the
+    /// landing point is brought to rest within the last 2 ms before contact, which any camera sees as an impact.
     public var kneeFlexionAtICDegrees: Double = 15
     /// Steered through the shape of the pelvis path. A rigid leg leaves little freedom here: the reachable range
     /// is only about 2° below to 3° above what the other targets imply, and the nearest reachable value is used.
@@ -79,7 +80,7 @@ public struct SyntheticRunnerConfig: Codable, Sendable, Equatable {
     public var passCount: Int = 2
     /// Outdoor: out-and-back, so every other pass runs the opposite way and shows the other body side.
     public var alternatingDirections: Bool = true
-    /// Outdoor: time with nobody in frame between passes.
+    /// Outdoor: time with nobody in frame between passes. With more than one pass it must span at least two frames.
     public var gapSeconds: TimeInterval = 1.5
     /// Outdoor: time before the first pass enters the frame.
     public var leadInSeconds: TimeInterval = 0.25

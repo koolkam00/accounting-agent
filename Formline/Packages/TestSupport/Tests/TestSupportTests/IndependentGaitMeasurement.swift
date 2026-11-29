@@ -174,9 +174,20 @@ struct IndependentGaitMeasurement {
 
     // MARK: Sampling between frames
 
+    /// Position in `frames` of the first frame of the pass at or after `time` (binary search; timestamps ascend).
+    private func firstFrame(atOrAfter time: Double, in pass: Pass) -> Int? {
+        var low = pass.frames.lowerBound
+        var high = pass.frames.upperBound
+        while low < high {
+            let middle = (low + high) / 2
+            if frames[middle].timestamp < time { low = middle + 1 } else { high = middle }
+        }
+        return low < pass.frames.upperBound ? low : nil
+    }
+
     /// A joint at an arbitrary time inside a pass, by linear interpolation between the two neighbouring frames.
     func position(_ joint: JointName, at time: Double, pass: Pass) -> Vector2? {
-        guard let after = pass.frames.first(where: { frames[$0].timestamp >= time }) else { return nil }
+        guard let after = firstFrame(atOrAfter: time, in: pass) else { return nil }
         guard after > pass.frames.lowerBound, frames[after].timestamp > time else { return frames[after].position(joint) }
         let a = frames[after - 1]
         let b = frames[after]

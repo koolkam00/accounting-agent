@@ -4,8 +4,8 @@ import Foundation
 /// Turns about a second of the runner standing still into a `StandingCalibration`.
 ///
 /// Feed it live poses with `add`. It keeps the most recent run of frames in which the runner has not moved:
-/// the nose, the hips and the ankles all stay within `stillnessShareOfBodyHeight` of where they were at the
-/// start of the run. Once that run covers `stableDurationSeconds` the calibration is measured on the per-joint
+/// the nose, the hips and the ankles together stay within `stillnessShareOfBodyHeight` of where they were at the
+/// start of the run (and no single one of them strays more than three times that). Once that run covers `stableDurationSeconds` the calibration is measured on the per-joint
 /// MEDIAN position over the run, which removes most keypoint jitter.
 ///
 /// Measured, by the definitions in `Core.StandingCalibration`:
@@ -19,12 +19,14 @@ public struct StandingCalibrator: Sendable, Equatable {
     public struct Configuration: Sendable, Equatable {
         /// How long the runner must stand still ("pose stable for ~1 s").
         public var stableDurationSeconds: TimeInterval = 1.0
-        /// How far an anchor joint may drift during that time, as a share of body height (2 % ≈ 3.5 cm).
+        /// How far the anchor joints may shift together during that time, as a share of body height (2 % ≈ 3.5 cm).
         public var stillnessShareOfBodyHeight = 0.02
         /// Fewest frames a calibration may rest on, however fast they arrive.
         public var minimumFrameCount = 5
         /// Keypoints below this confidence are not used.
         public var minimumJointConfidence = 0.3
+        /// Longest stretch without a measurable pose (no head, or no ankle) that does not restart the run.
+        public var maximumGapSeconds: TimeInterval = 0.25
 
         public init() {}
     }
@@ -42,6 +44,8 @@ public struct StandingCalibrator: Sendable, Equatable {
     private var gravity = Vector2.imageDown
 
     static let anchorJoints: [JointName] = [.nose, .leftHip, .rightHip, .root, .leftAnkle, .rightAnkle]
+    /// One anchor joint may stray this many times further than the joints may shift together.
+    static let singleJointToleranceFactor = 3.0
 
     public init(configuration: Configuration = Configuration()) {
         self.configuration = configuration
@@ -54,6 +58,11 @@ public struct StandingCalibrator: Sendable, Equatable {
     public mutating func add(_ pose: PoseFrame, gravityDown: Vector2) -> Progress {
         if gravityDown.length > 0 { gravity = gravityDown.normalized }
         guard isUsable(pose) else {
+            // One frame without a head or without ankles is a detector hiccup, not movement: skip it. A longer
+            // gap means the runner is no longer standing there.
+            if let last = window.last, pose.timestamp - last.timestamp <= configuration.maximumGapSeconds, pose.timestamp > last.timestamp {
+                return .collecting(min(0.99, progressFraction))
+            }
             window.removeAll()
             return .collecting(0)
         }
@@ -61,13 +70,17 @@ public struct StandingCalibrator: Sendable, Equatable {
             window.removeAll()
         }
         window.append(pose)
-        let covered = Self.coveredDuration(of: window)
-        let fraction = configuration.stableDurationSeconds > 0 ? min(1, covered / configuration.stableDurationSeconds) : 1
         // A hair of slack: 240 frames at 240 fps cover 1 s up to rounding.
-        guard covered >= configuration.stableDurationSeconds - 1e-9, window.count >= configuration.minimumFrameCount,
+        guard Self.coveredDuration(of: window) >= configuration.stableDurationSeconds - 1e-9, window.count >= configuration.minimumFrameCount,
               let calibration = Self.calibration(from: window, gravityDown: gravity, minimumConfidence: configuration.minimumJointConfidence)
-        else { return .collecting(min(fraction, 0.99)) }
+        else { return .collecting(min(0.99, progressFraction)) }
         return .complete(calibration)
+    }
+
+    /// Share of the stable duration the current run of still frames covers, 0…1.
+    private var progressFraction: Double {
+        guard configuration.stableDurationSeconds > 0 else { return 1 }
+        return min(1, Self.coveredDuration(of: window) / configuration.stableDurationSeconds)
     }
 
     /// Forgets the frames collected so far.
@@ -140,14 +153,23 @@ public struct StandingCalibrator: Sendable, Equatable {
                               minimumConfidence: configuration.minimumJointConfidence).bodyHeightPixels
     }
 
+    /// Moved = the anchor joints have shifted together by more than the tolerance, or any one of them by more
+    /// than three times that. Averaging over the joints seen in both frames keeps keypoint jitter (which is
+    /// independent from joint to joint) from reading as movement.
     private func hasMoved(_ pose: PoseFrame, since reference: PoseFrame) -> Bool {
         guard let height = bodyHeight(of: reference) else { return true }
         let tolerance = configuration.stillnessShareOfBodyHeight * height
+        var sum = Vector2.zero
+        var count = 0
         for joint in Self.anchorJoints {
             guard let now = pose.joints[joint], let then = reference.joints[joint],
                   now.confidence >= configuration.minimumJointConfidence, then.confidence >= configuration.minimumJointConfidence else { continue }
-            if now.position.distance(to: then.position) > tolerance { return true }
+            let shift = now.position - then.position
+            if shift.length > Self.singleJointToleranceFactor * tolerance { return true }
+            sum = sum + shift
+            count += 1
         }
-        return false
+        guard count > 0 else { return true }
+        return (sum / Double(count)).length > tolerance
     }
 }

@@ -30,7 +30,7 @@ public struct PaywallDisclosure: Sendable, Equatable {
     public var priceAndPeriod: String
     /// Trial length, the calendar date the trial ends and what is charged then. `nil` when there is no trial.
     public var trialTerms: String?
-    /// The moment the trial ends if it starts at `now`.
+    /// The moment the trial ends, and the first charge is due, if it starts at `now`.
     public var trialEndDate: Date?
     /// `trialEndDate` as a calendar date in the runner's locale, e.g. "6 January 2027".
     public var trialEndDateText: String?
@@ -59,8 +59,13 @@ public struct PaywallDisclosure: Sendable, Equatable {
     }
 
     /// The disclosure for `offer` if the runner subscribed at `now`.
+    ///
+    /// The trial's end is the moment the App Store will first charge: the trial length counted the store's way
+    /// (`StorePeriod.date(after:calendar:)` — a 7-day trial is exactly 168 hours). That moment is then written as
+    /// a calendar date for the runner.
     /// - Parameters:
-    ///   - calendar: decides which calendar day the trial ends on (its time zone matters near midnight).
+    ///   - calendar: the runner's calendar. Its time zone decides which calendar day that moment falls on (it
+    ///     matters near midnight), and the date is written in this calendar. Pass `Calendar.current` in the app.
     ///   - locale: formats the trial end date. The sentences themselves are English.
     public static func make(offer: SubscriptionOffer, now: Date, calendar: Calendar, locale: Locale) -> PaywallDisclosure {
         let priceAndPeriod = PaywallCopy.priceAndPeriod(displayPrice: offer.displayPrice, period: offer.period)

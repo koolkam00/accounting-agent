@@ -98,8 +98,10 @@ final class PoseTrackBuilderTests: XCTestCase {
         var poses = run.track.frames
         let duplicate = PoseFrame(index: 999, timestamp: poses[20].timestamp, joints: poses[21].joints)
         poses.insert(duplicate, at: 21)
-        let track = try await builder().buildTrack(from: ArrayFrameSource(poses: poses, nominalFPS: 60))
+        let provider = ScriptedPoseProvider()
+        let track = try await builder(pose: provider).buildTrack(from: ArrayFrameSource(poses: poses, nominalFPS: 60))
         XCTAssertEqual(track.frames, run.track.frames.map(\.bodyOnly))
+        XCTAssertEqual(provider.calls.count, 60, "the stale frame is not even sent to the detector")
     }
 
     // MARK: Foot keypoints: flag × availability

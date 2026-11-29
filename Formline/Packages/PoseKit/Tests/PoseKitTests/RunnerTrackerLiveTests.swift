@@ -78,6 +78,7 @@ final class RunnerTrackerLiveTests: XCTestCase {
         let answers = follow(scene)
 
         let passes = run.truth.passes.map { (start: run.track.frames[$0.firstFrameIndex].index, end: run.track.frames[$0.lastFrameIndex].index) }
+        guard passes.count == 2 else { return XCTFail("expected two passes, found \(passes.count)") }
         let settle = Int(0.35 * scene.fps)      // time allowed to see that the runner's legs move
         // Before the runner arrives, the bystander is the only person there is.
         XCTAssertEqual(answers[0]?.joints, bystander(0))

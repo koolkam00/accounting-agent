@@ -55,8 +55,10 @@ public actor StaticEntitlementProvider: EntitlementProviding {
     /// - Parameters:
     ///   - state: the starting state (`.free` by default).
     ///   - offers: what `offers()` returns (`SubscriptionOffer.simulatedCatalog` by default).
+    ///   - script: what purchases and restores do (see `Script`).
     ///   - clock: supplies "now" for trial and renewal dates.
-    ///   - calendar: used to add the trial and billing periods.
+    ///   - calendar: its time zone is used when a month- or year-long period is added, as in
+    ///     `StorePeriod.date(after:calendar:)`.
     public init(
         state: EntitlementState = .free,
         offers: [SubscriptionOffer] = SubscriptionOffer.simulatedCatalog,

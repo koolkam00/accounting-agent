@@ -97,7 +97,7 @@ final class PoseSmootherTests: XCTestCase {
             let raw = try noisyRun(.outdoor, fps: fps).track
             let smoother = PoseSmoother()
             let ranges = smoother.passRanges(in: raw)
-            XCTAssertEqual(ranges.count, 2, "\(fps) fps")
+            guard ranges.count == 2 else { return XCTFail("\(fps) fps: expected two passes, found \(ranges.count)") }
             let whole = smoother.smooth(raw)
             for range in ranges {
                 let alone = smoother.smooth(track(Array(raw.frames[range]), like: raw))
@@ -124,6 +124,7 @@ final class PoseSmootherTests: XCTestCase {
         let raw = try noisyRun(.outdoor, fps: 240).track
         let smoother = PoseSmoother()
         let ranges = smoother.passRanges(in: raw)
+        guard ranges.count == 2 else { return XCTFail("expected two passes, found \(ranges.count)") }
         let lastOfFirst = ranges[0].upperBound - 1
         let firstOfSecond = ranges[1].lowerBound
         // A filter that ran straight through would be configured like this:
@@ -147,7 +148,7 @@ final class PoseSmootherTests: XCTestCase {
             // Outdoors: two passes that together cover every frame, split exactly at the hole.
             let outdoor = try noisyRun(.outdoor, fps: fps).track
             let ranges = smoother.passRanges(in: outdoor)
-            XCTAssertEqual(ranges.count, 2, "\(fps) fps")
+            guard ranges.count == 2 else { return XCTFail("\(fps) fps: expected two passes, found \(ranges.count)") }
             XCTAssertEqual(ranges.first?.lowerBound, 0)
             XCTAssertEqual(ranges.last?.upperBound, outdoor.frames.count)
             XCTAssertEqual(ranges[0].upperBound, ranges[1].lowerBound)

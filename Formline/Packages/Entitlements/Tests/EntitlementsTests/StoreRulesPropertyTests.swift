@@ -79,6 +79,23 @@ final class StoreRulesPropertyTests: XCTestCase {
         }
     }
 
+    /// Found by the search above: two granting transactions for the same product and the same period, one a
+    /// free trial and one paid, used to give a different state depending on which came first.
+    func testATieBetweenATrialAndAPaidPeriodIsResolvedTheSameWayInEitherOrder() {
+        let expiry = Date(timeIntervalSince1970: 1_800_000_000)
+        for sharedExpiry in [expiry, nil] {
+            let trial = StoreTransactionDescription(productID: proIDs[1], isVerified: true, expiresAt: sharedExpiry, isFreeTrial: true)
+            let paid = StoreTransactionDescription(productID: proIDs[1], isVerified: true, expiresAt: sharedExpiry, isFreeTrial: false)
+            let oneWay = EntitlementResolver.state(from: [trial, paid])
+            let otherWay = EntitlementResolver.state(from: [paid, trial])
+            XCTAssertEqual(oneWay, otherWay)
+            XCTAssertFalse(oneWay.isInTrial, "the runner has been charged, so this is not shown as a trial")
+            XCTAssertEqual(oneWay, .pro(productID: proIDs[1], expiresAt: sharedExpiry))
+            // The same transaction listed twice (the adapter adds a fresh purchase to the store's list) is harmless.
+            XCTAssertEqual(EntitlementResolver.state(from: [trial, trial]), EntitlementResolver.state(from: [trial]))
+        }
+    }
+
     // MARK: OfferCatalog
 
     private func randomPeriod(_ random: inout ReviewRandom) -> StorePeriod? {

@@ -81,10 +81,17 @@ final class FrameFeederTests: XCTestCase {
         XCTAssertThrowsError(try SyntheticFrameSource(config: { var bad = config; bad.view = .rear; return bad }()))
     }
 
+    /// Real-time pacing delivers the same frames in the same order. The stream is built with a sleeper that
+    /// returns at once, so the test does not wait (contract A.8: no sleeps); the pauses themselves are checked in
+    /// `HardeningTests.testRealTimePacingWaitsTheTimestampGapDividedBySpeed`.
     func testRealTimePacingDeliversTheSameFramesInOrder() async throws {
         let run = try Runs.generate(Runs.short(.typical, seconds: 0.1, fps: 60))
-        // 2000× real time: the whole clip takes 50 microseconds of waiting.
-        let frames = try await collect(SyntheticFrameSource(run: run, pacing: .realTime(speed: 2000)))
+        let source = SyntheticFrameSource(run: run, pacing: .realTime(speed: 1))
+        XCTAssertEqual(source.pacing, .realTime(speed: 1))
+        let paced = FrameStream.make(FrameStream.videoFrames(for: source.track, totalFrameCount: source.totalFrameCount),
+                                     pacing: source.pacing, sleep: { _ in })
+        var frames: [VideoFrame] = []
+        for try await frame in paced { frames.append(frame) }
         XCTAssertEqual(frames.map(\.index), Array(0..<6))
         XCTAssertEqual(frames.compactMap(pose), run.track.frames)
     }

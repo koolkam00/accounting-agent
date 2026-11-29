@@ -88,6 +88,10 @@ extension SyntheticRunnerConfig {
         try require(armSwingDegrees <= 180 && elbowAngleRangeDegrees <= 180, "armSwingDegrees and elbowAngleRangeDegrees must be in 0…180")
         try require(passCount >= 1 && passCount <= 20, "passCount must be in 1…20")
         try require(gapSeconds >= 0 && leadInSeconds >= 0, "gapSeconds and leadInSeconds must not be negative")
+        // Contract B3: passes are "separated by gaps with no detection". Without a gap the runner would leave the
+        // frame and re-enter it in the same instant, and nothing in the track would separate the two passes.
+        try require(environment == .treadmill || passCount == 1 || gapSeconds * fps >= 2,
+                    "gapSeconds must leave at least two frames with nobody in view between outdoor passes")
         try require(abs(cameraYawDegrees) < 80, "cameraYawDegrees must be within ±80")
         try require(abs(cameraRollDegrees) <= 45, "cameraRollDegrees must be within ±45")
         try require(keypointNoisePixels >= 0 && farSideNoiseMultiplier >= 0 && confidenceJitter >= 0, "noise levels must not be negative")

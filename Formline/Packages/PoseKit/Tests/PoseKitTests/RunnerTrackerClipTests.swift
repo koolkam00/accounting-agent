@@ -79,7 +79,7 @@ final class RunnerTrackerClipTests: XCTestCase {
     /// Runner leaves and re-enters: both passes are returned, nothing from the 1.5 s in between, in time order.
     func testRunnerWhoLeavesAndReEntersGivesBothPasses() throws {
         let run = try Runs.outdoor()
-        XCTAssertEqual(run.truth.passes.count, 2)
+        guard run.truth.passes.count == 2 else { return XCTFail("expected two passes, found \(run.truth.passes.count)") }
         var scene = Scene(run: run)
         scene.others = [People.still(feet: largeBystander.feet, heightPixels: largeBystander.height)]
         let frames = RunnerTracker.runnerFrames(in: scene.observations)
@@ -156,6 +156,69 @@ final class RunnerTrackerClipTests: XCTestCase {
         for listedFirst in [false, true] {
             scene.othersListedFirst = listedFirst
             XCTAssertEqual(RunnerTracker.runnerFrames(in: scene.observations), scene.expectedRunnerFrames(), "listedFirst \(listedFirst)")
+        }
+    }
+
+    /// Two people of similar size who both move cannot be told apart for certain (a documented limit), but they
+    /// must never be MIXED: the track is one of them — the larger, in view for longer — from start to finish.
+    func testTwoMovingPeopleOfSimilarSizeAreNeverMixed() throws {
+        let run = try Runs.treadmill(fps: 60, seconds: 4)
+        let other = try Runs.treadmill(fps: 60, seconds: 4, seed: 99)
+        var scene = Scene(run: run)
+        scene.others = [People.moving(other, scale: 0.85, about: Vector2(x: 960, y: 540), offset: Vector2(x: -600, y: 0))]
+        for listedFirst in [false, true] {
+            scene.othersListedFirst = listedFirst
+            let frames = RunnerTracker.runnerFrames(in: scene.observations)
+            XCTAssertEqual(frames, scene.expectedRunnerFrames(), "listedFirst \(listedFirst)")
+            XCTAssertEqual(Set(frames.map(\.index)).count, frames.count, "one pose per video frame")
+        }
+    }
+
+    /// "keep following the same person by proximity": someone who turns up on the other side of the picture the
+    /// moment the runner disappears is a different person, however similar in size.
+    func testNewcomerFarAwayDoesNotContinueTheRunner() throws {
+        let run = try Runs.treadmill(fps: 60, seconds: 4)
+        var scene = Scene(run: run)
+        (120..<scene.frameCount).forEach { scene.runner[$0] = nil }
+        // About 770 px (1.4 body heights) from the runner, about the runner's size, standing still.
+        scene.others = [People.jittering(feet: Vector2(x: 1700, y: 1040), heightPixels: 600, noisePixels: 1.5,
+                                         frameCount: scene.frameCount, seed: 4, visibleFrom: 120)]
+        let frames = RunnerTracker.runnerFrames(in: scene.observations)
+        XCTAssertEqual(frames.count, 120)
+        XCTAssertEqual(frames, scene.expectedRunnerFrames())
+    }
+
+    /// … and so is someone much smaller who turns up exactly where the runner was (a person far behind).
+    func testMuchSmallerNewcomerInTheSamePlaceDoesNotContinueTheRunner() throws {
+        let run = try Runs.treadmill(fps: 60, seconds: 4)
+        var scene = Scene(run: run)
+        (120..<scene.frameCount).forEach { scene.runner[$0] = nil }
+        // Centred on the runner's position, less than a third of the runner's height, standing still.
+        scene.others = [People.jittering(feet: Vector2(x: 960, y: 620), heightPixels: 170, noisePixels: 0.5,
+                                         frameCount: scene.frameCount, seed: 4, visibleFrom: 120)]
+        let frames = RunnerTracker.runnerFrames(in: scene.observations)
+        XCTAssertEqual(frames.count, 120)
+        XCTAssertEqual(frames, scene.expectedRunnerFrames())
+    }
+
+    /// When two people are indistinguishable by the rule (same size, same time, nobody moves) the answer is still
+    /// the same whichever way the detector lists them: the one further left.
+    func testATieDoesNotDependOnListingOrder() {
+        let left = People.still(feet: Vector2(x: 500, y: 1000), heightPixels: 500)
+        let right = People.still(feet: Vector2(x: 1400, y: 1000), heightPixels: 500)
+        for order in [[left, right], [right, left]] {
+            let observations = (0..<90).map { index in
+                RunnerTracker.Observation(timestamp: Double(index) / 60, people: order.compactMap { person in
+                    person(index).map { PoseFrame(index: index, timestamp: Double(index) / 60, joints: $0) }
+                })
+            }
+            let frames = RunnerTracker.runnerFrames(in: observations)
+            XCTAssertEqual(frames.count, 90)
+            XCTAssertTrue(frames.allSatisfy { $0.joints == left(0) })
+
+            var tracker = RunnerTracker()
+            let live = observations.map { tracker.update(people: $0.people, timestamp: $0.timestamp) }
+            XCTAssertTrue(live.allSatisfy { $0?.joints == left(0) })
         }
     }
 
