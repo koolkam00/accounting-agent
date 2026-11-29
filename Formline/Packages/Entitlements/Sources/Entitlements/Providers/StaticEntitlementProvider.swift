@@ -11,12 +11,18 @@ import Foundation
 public actor StaticEntitlementProvider: EntitlementProviding {
     /// What the next call to `purchase(productID:)` does.
     public enum PurchaseStep: Sendable, Equatable {
+        /// The purchase goes through: `.purchased`, and the state becomes Pro (a trial when the plan has one).
         case succeed
+        /// Ask to Buy: `.pending`, nothing unlocked until `resolvePendingPurchase(approved:)`.
         case pending
+        /// The runner closes the purchase sheet: `.cancelled`, nothing changes.
         case cancel
+        /// The purchase throws this error; nothing changes.
         case fail(EntitlementError)
     }
 
+    /// What the pretend store does. Change it later with `enqueue(_:)`, `setRestoredState(_:)` and
+    /// `setStoreError(_:)`.
     public struct Script: Sendable, Equatable {
         /// Consumed one per purchase, in order. When it runs out every purchase succeeds.
         public var purchases: [PurchaseStep]
@@ -25,6 +31,7 @@ public actor StaticEntitlementProvider: EntitlementProviding {
         /// When set, `offers()` and `restore()` throw it (a store that cannot be reached).
         public var storeError: EntitlementError?
 
+        /// By default every purchase succeeds, restore finds nothing new and the store is reachable.
         public init(purchases: [PurchaseStep] = [], restoredState: EntitlementState? = nil, storeError: EntitlementError? = nil) {
             self.purchases = purchases
             self.restoredState = restoredState
@@ -72,15 +79,21 @@ public actor StaticEntitlementProvider: EntitlementProviding {
 
     // MARK: EntitlementProviding
 
+    /// The scripted state. It never expires by itself; use `setState(_:)`.
     public func currentState() -> EntitlementState { state }
 
+    /// A new stream per access: the current state at once, then every change, until the provider goes away.
     public nonisolated var updates: AsyncStream<EntitlementState> { broadcaster.stream() }
 
+    /// The catalogue given at creation, without trials once the trial has been used. Throws the scripted
+    /// `storeError` when one is set.
     public func offers() throws -> [SubscriptionOffer] {
         if let error = script.storeError { throw error }
         return hasUsedTrial ? catalog.map { $0.withoutTrial() } : catalog
     }
 
+    /// Runs the next scripted `PurchaseStep` (success when the script is empty). A product that is not in the
+    /// catalogue throws `productUnavailable` and consumes no step.
     public func purchase(productID: String) throws -> PurchaseOutcome {
         purchaseAttempts.append(productID)
         guard let offer = catalog.first(where: { $0.productID == productID }) else {
@@ -101,6 +114,8 @@ public actor StaticEntitlementProvider: EntitlementProviding {
         }
     }
 
+    /// Applies the scripted `restoredState`, if any, and returns the state afterwards. Throws the scripted
+    /// `storeError` when one is set.
     @discardableResult
     public func restore() throws -> EntitlementState {
         restoreCount += 1

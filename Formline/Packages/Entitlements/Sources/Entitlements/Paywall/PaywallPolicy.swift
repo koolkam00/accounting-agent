@@ -4,12 +4,19 @@ import Foundation
 /// like to show a paywall on its own initiative has to say so, and is refused: there are no automatic
 /// interstitials in Formline.
 public enum AutomaticPaywallTrigger: String, Sendable, CaseIterable, Hashable {
+    /// The app was launched.
     case appLaunch
+    /// The app came back to the foreground.
     case appBecameActive
+    /// Onboarding was completed.
     case onboardingFinished
+    /// A result appeared on screen.
     case resultShown
+    /// A session was saved.
     case sessionSaved
+    /// The history list was opened.
     case historyOpened
+    /// Some amount of time passed.
     case timer
 }
 
@@ -40,8 +47,10 @@ public struct PaywallContext: Sendable, Equatable {
     public var isCaptureInProgress: Bool
     /// A clip is being analysed, in the foreground or in the background.
     public var isAnalysisInProgress: Bool
+    /// What made the app consider the paywall.
     public var trigger: PaywallTrigger
 
+    /// A context from live app state. There are no default values: every caller states all four facts.
     public init(hasSeenFirstResult: Bool, isCaptureInProgress: Bool, isAnalysisInProgress: Bool, trigger: PaywallTrigger) {
         self.hasSeenFirstResult = hasSeenFirstResult
         self.isCaptureInProgress = isCaptureInProgress
@@ -54,7 +63,9 @@ public struct PaywallContext: Sendable, Equatable {
 public enum PaywallRefusal: String, Sendable, CaseIterable, Hashable {
     /// The runner has not seen a first result yet.
     case beforeFirstResult
+    /// The capture flow is open.
     case captureInProgress
+    /// A clip is being analysed.
     case analysisInProgress
     /// The runner did not ask for it.
     case notUserInitiated
@@ -62,14 +73,17 @@ public enum PaywallRefusal: String, Sendable, CaseIterable, Hashable {
     case featureIsFree
 }
 
+/// The answer from `PaywallPolicy.decide(_:)`.
 public enum PaywallDecision: Sendable, Equatable {
     /// The paywall may be shown now.
     case present
     /// The paywall must not be shown; every reason that applies, in `PaywallRefusal.allCases` order.
     case doNotPresent([PaywallRefusal])
 
+    /// True only for `.present`. Use this, not `refusals.isEmpty`, to decide whether to show the paywall.
     public var isPresentable: Bool { self == .present }
 
+    /// Why the paywall must stay hidden; empty for `.present`.
     public var refusals: [PaywallRefusal] {
         switch self {
         case .present: []

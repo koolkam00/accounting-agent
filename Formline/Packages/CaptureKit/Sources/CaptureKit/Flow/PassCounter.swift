@@ -46,7 +46,8 @@ public struct PassCounter: Sendable, Equatable {
             }
             return false
         }
-        guard let sighting = current, time - sighting.lastSeen >= exitGapSeconds else { return false }
+        // A hair of slack: frame timestamps are sums of binary fractions (3.0 + 0.4 − 3.0 is just under 0.4).
+        guard let sighting = current, time - sighting.lastSeen >= exitGapSeconds - 1e-9 else { return false }
         current = nil
         guard frameWidth > 0, (sighting.maxX - sighting.minX) / frameWidth >= minimumTravelShare else { return false }
         completedPasses += 1

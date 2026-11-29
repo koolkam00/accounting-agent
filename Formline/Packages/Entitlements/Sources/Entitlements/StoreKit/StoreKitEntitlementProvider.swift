@@ -12,7 +12,9 @@ import StoreKit
 ///
 /// Create ONE instance at launch (the composition root) and keep it: the initialiser starts the
 /// `Transaction.updates` listener, which must be running before any purchase can complete outside the app
-/// (Ask to Buy, another device, a renewal).
+/// (Ask to Buy, another device, a renewal). A second listener follows
+/// `Product.SubscriptionInfo.Status.updates`, which is where an expiry, a billing problem or a revocation
+/// shows up while the app is open; both listeners only re-read the store's current entitlements.
 ///
 /// This type opens no network connection of its own; all App Store traffic belongs to the system's StoreKit
 /// service. `offers()`, `purchase(productID:)` and `restore()` are only reached from the paywall, which
@@ -20,20 +22,25 @@ import StoreKit
 ///
 /// Purchases use `Product.purchase(options:)`, which finds the active scene itself on iOS. (Apple suggests the
 /// SwiftUI `PurchaseAction` for SwiftUI apps; it is equivalent on iOS and would put StoreKit into the views.)
+/// That is sound while the app has a single scene, as `project.yml` declares; an app with several scenes
+/// should confirm in a specific one with `purchase(confirmIn:options:)`.
 public actor StoreKitEntitlementProvider: EntitlementProviding {
     private static let log = Log(category: "entitlements")
 
     private let broadcaster: EntitlementBroadcaster
-    private let listener: Task<Void, Never>
+    private let transactionListener: Task<Void, Never>
+    private let statusListener: Task<Void, Never>
     private let initialLoad: Task<Void, Never>
     /// Store products that passed `OfferCatalog`, by product identifier. Only these can be bought.
     private var purchasable: [String: StoreKit.Product] = [:]
 
+    /// Starts the transaction and subscription-status listeners and a first read of the current entitlements.
+    /// Shows no interface and asks the runner for nothing.
     public init() {
         let broadcaster = EntitlementBroadcaster()
         self.broadcaster = broadcaster
-        // Neither task captures `self`: both work through the broadcaster, so the listener can start right here.
-        listener = Task(priority: .background) {
+        // No task captures `self`: all three work through the broadcaster, so the listeners can start right here.
+        transactionListener = Task(priority: .background) {
             for await update in StoreKit.Transaction.updates {
                 _ = await StoreKitEntitlementProvider.refresh(publishingTo: broadcaster)
                 if case .verified(let transaction) = update {
@@ -43,27 +50,37 @@ public actor StoreKitEntitlementProvider: EntitlementProviding {
                 }
             }
         }
+        statusListener = Task(priority: .background) {
+            for await _ in StoreKit.Product.SubscriptionInfo.Status.updates {
+                _ = await StoreKitEntitlementProvider.refresh(publishingTo: broadcaster)
+            }
+        }
         initialLoad = Task {
             _ = await StoreKitEntitlementProvider.refresh(publishingTo: broadcaster)
         }
     }
 
     deinit {
-        listener.cancel()
+        transactionListener.cancel()
+        statusListener.cancel()
         initialLoad.cancel()
         broadcaster.finish()
     }
 
     // MARK: EntitlementProviding
 
-    /// Re-reads `Transaction.currentEntitlements` every time, so an expired subscription is noticed even though
-    /// expiry produces no transaction update.
+    /// Re-reads `Transaction.currentEntitlements` every time. Call it at launch and whenever the app returns to
+    /// the foreground: an expiry produces no transaction update, and the status listener cannot report one
+    /// that happened while the app was suspended.
     public func currentState() async -> EntitlementState {
         await Self.refresh(publishingTo: broadcaster)
     }
 
+    /// A new stream per access: the latest known state at once, then every change, until the provider goes away.
     public nonisolated var updates: AsyncStream<EntitlementState> { broadcaster.stream() }
 
+    /// Asks the App Store for the two Formline Pro products and returns the ones `OfferCatalog` accepts, monthly
+    /// first. Only these become purchasable. Throws `storeUnavailable` when the request fails.
     public func offers() async throws -> [SubscriptionOffer] {
         let products: [StoreKit.Product]
         do {
@@ -85,6 +102,8 @@ public actor StoreKitEntitlementProvider: EntitlementProviding {
         return offers
     }
 
+    /// Shows the system purchase sheet for a product that `offers()` returned. An unverified result unlocks
+    /// nothing and throws `verificationFailed`; a verified one is published to `updates` before it is finished.
     public func purchase(productID: String) async throws -> PurchaseOutcome {
         if purchasable[productID] == nil {
             _ = try await offers()
@@ -98,6 +117,8 @@ public actor StoreKitEntitlementProvider: EntitlementProviding {
             result = try await product.purchase()
         } catch StoreKitError.userCancelled {
             return .cancelled
+        } catch let error as StoreKit.Product.PurchaseError {
+            throw Self.entitlementError(for: error, productID: productID)
         } catch {
             throw EntitlementError.storeUnavailable
         }
@@ -199,6 +220,13 @@ public actor StoreKitEntitlementProvider: EntitlementProviding {
             introductoryOffer: introductory,
             isEligibleForIntroductoryOffer: isEligible
         )
+    }
+
+    /// Which `EntitlementError` says the same thing as a StoreKit purchase error.
+    private static func entitlementError(for error: StoreKit.Product.PurchaseError, productID: String) -> EntitlementError {
+        if error == .productUnavailable { return .productUnavailable(productID: productID) }
+        if error == .purchaseNotAllowed { return .purchasesNotAllowed }
+        return .storeUnavailable
     }
 
     /// `nil` for a unit this app version does not know, which `OfferCatalog` then refuses.

@@ -2,9 +2,11 @@ import Foundation
 
 /// A store transaction exactly as the store reports it: what a store adapter reads off the platform object.
 public struct StoreTransactionDescription: Sendable, Equatable {
+    /// The product the transaction is for.
     public var productID: String
     /// True only when the store's signature check passed.
     public var isVerified: Bool
+    /// When the subscription period this transaction paid for ends.
     public var expiresAt: Date?
     /// Set when the store refunded or revoked the purchase.
     public var revokedAt: Date?
@@ -13,6 +15,7 @@ public struct StoreTransactionDescription: Sendable, Equatable {
     /// True when the transaction is an introductory free trial (nothing charged yet).
     public var isFreeTrial: Bool
 
+    /// Copies the store's values; nothing is checked here.
     public init(productID: String, isVerified: Bool, expiresAt: Date? = nil, revokedAt: Date? = nil,
                 isUpgraded: Bool = false, isFreeTrial: Bool = false) {
         self.productID = productID
@@ -42,14 +45,19 @@ public enum EntitlementResolver {
             && ProProduct(productID: transaction.productID) != nil
     }
 
-    /// `.free` when nothing grants Pro; otherwise Pro from the granting transaction that expires last
-    /// (ties broken by product identifier, so the result does not depend on the order of the input).
+    /// `.free` when nothing grants Pro; otherwise Pro from the granting transaction that expires last.
+    ///
+    /// The result never depends on the order of the input: transactions that expire at the same moment are
+    /// ranked by product identifier, and then a paid period ranks above a free trial (if the store ever lists
+    /// both for one period, the runner has been charged and is not told they are still in a trial).
     public static func state(from transactions: [StoreTransactionDescription]) -> EntitlementState {
         let granting = transactions.filter(grantsPro)
         let best = granting.max { lhs, rhs in
             let left = lhs.expiresAt ?? .distantPast
             let right = rhs.expiresAt ?? .distantPast
-            return left == right ? lhs.productID > rhs.productID : left < right
+            if left != right { return left < right }
+            if lhs.productID != rhs.productID { return lhs.productID > rhs.productID }
+            return lhs.isFreeTrial && !rhs.isFreeTrial
         }
         guard let best else { return .free }
         return EntitlementState(

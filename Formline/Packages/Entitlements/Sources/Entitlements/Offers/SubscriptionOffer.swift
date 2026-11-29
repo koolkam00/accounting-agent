@@ -1,20 +1,25 @@
 import Foundation
 
-/// One plan the paywall may show. Because `period` is a `SubscriptionPeriod`, an offer is always monthly or
+/// One plan the paywall may show. Because `period` is a `PlanPeriod`, an offer is always monthly or
 /// annual; a weekly plan cannot be built.
 ///
 /// Offers that come from the App Store go through `OfferCatalog`, which also checks the product identifier, the
 /// price and the introductory terms. Feed an offer to `PaywallDisclosure.make` to get the lines the paywall shows.
 public struct SubscriptionOffer: Sendable, Hashable, Identifiable {
+    /// The App Store product identifier to pass to `EntitlementProviding.purchase(productID:)`.
     public let productID: String
+    /// The plan's name, e.g. "Formline Pro Annual".
     public let displayName: String
     /// The price as the store formats it for the runner's storefront, e.g. "€39.99". Never reformatted here.
     public let displayPrice: String
-    public let period: SubscriptionPeriod
+    /// How often the plan is billed: monthly or annual, never weekly.
+    public let period: PlanPeriod
     /// Present only when this runner would actually get a free trial.
     public let trial: TrialTerms?
 
-    public init(productID: String, displayName: String, displayPrice: String, period: SubscriptionPeriod, trial: TrialTerms? = nil) {
+    /// An offer exactly as given. Offers built from store products should come from `OfferCatalog` instead,
+    /// which also checks the product identifier, the price and the introductory terms.
+    public init(productID: String, displayName: String, displayPrice: String, period: PlanPeriod, trial: TrialTerms? = nil) {
         self.productID = productID
         self.displayName = displayName
         self.displayPrice = displayPrice
@@ -22,6 +27,7 @@ public struct SubscriptionOffer: Sendable, Hashable, Identifiable {
         self.trial = trial
     }
 
+    /// The product identifier.
     public var id: String { productID }
 
     /// This offer with its trial removed (a runner who has already used the trial).

@@ -17,6 +17,8 @@ public enum EntitlementError: Error, Sendable, Equatable, Hashable {
     case productUnavailable(productID: String)
     /// The store returned a transaction it could not verify. Nothing was unlocked.
     case verificationFailed
+    /// This customer may not buy anything (purchases are restricted on the device or the account).
+    case purchasesNotAllowed
     /// The store could not be reached or reported a system problem.
     case storeUnavailable
 }
@@ -34,7 +36,8 @@ public protocol EntitlementProviding: Sendable {
     func currentState() async -> EntitlementState
 
     /// Every access returns a NEW stream. It yields the latest known state at once (when there is one), then
-    /// each change, and finishes when the provider goes away. Any number of streams may be open.
+    /// each change, and finishes when the provider goes away. Any number of streams may be open. A stream stops
+    /// being served when its consuming task is cancelled or when the stream itself is dropped.
     var updates: AsyncStream<EntitlementState> { get }
 
     /// The plans the paywall may show to this runner, monthly first. Never contains a weekly plan.

@@ -4,8 +4,14 @@ import Foundation
 ///
 /// A weekly plan cannot be represented: there is no case for it, and `init(_:)` returns `nil` for a weekly (or any
 /// other) store period, so `SubscriptionOffer` can never carry one (spec §1, Guideline 3.1.2: no weekly plans).
-public enum SubscriptionPeriod: String, Codable, Sendable, CaseIterable, Hashable {
+///
+/// The name is deliberately not `SubscriptionPeriod`: StoreKit declares a top-level
+/// `typealias SubscriptionPeriod = Product.SubscriptionPeriod` (iOS 18.4 SDK and later), so a file that imports
+/// both StoreKit and this package could not use that name without qualifying it.
+public enum PlanPeriod: String, Codable, Sendable, CaseIterable, Hashable {
+    /// Billed once a month.
     case monthly
+    /// Billed once a year.
     case annual
 
     /// `nil` for everything that is not billed once a month or once a year — every day-based period (weekly
@@ -18,6 +24,7 @@ public enum SubscriptionPeriod: String, Codable, Sendable, CaseIterable, Hashabl
         }
     }
 
+    /// The time between renewals: one month or one year.
     public var storePeriod: StorePeriod {
         switch self {
         case .monthly: .oneMonth

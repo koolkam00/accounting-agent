@@ -51,9 +51,13 @@ public enum AppFeature: String, Codable, Sendable, CaseIterable, Hashable {
 
     // MARK: Pro, v1.1 (each behind its feature flag)
 
+    /// Shoe Test: the same run filmed in two pairs (flag `shoeTest`).
     case shoeTest
+    /// Patterns between the pain journal and form (flags `painJournal` and `painPatterns`).
     case painPatterns
+    /// A printable PDF report (flag `pdfReport`).
     case pdfReport
+    /// Coach mode beta (flag `coachMode`).
     case coachMode
 
     /// The tier a runner needs before this feature opens.

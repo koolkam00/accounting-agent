@@ -10,15 +10,21 @@ import Foundation
 public struct PaywallDisclosure: Sendable, Equatable {
     /// The things a paywall must state.
     public enum Element: String, Sendable, CaseIterable, Hashable {
+        /// The price, exactly as the store formats it.
         case price
+        /// How often that price is charged.
         case period
         /// Required only for an offer with a free trial.
         case trialEndDate
+        /// The statement that the subscription renews by itself until cancelled.
         case automaticRenewal
+        /// Where and by when to cancel.
         case howToCancel
+        /// The Restore purchases button.
         case restore
     }
 
+    /// The offer these statements describe.
     public var offer: SubscriptionOffer
     /// "€39.99 per year"
     public var priceAndPeriod: String
@@ -28,11 +34,17 @@ public struct PaywallDisclosure: Sendable, Equatable {
     public var trialEndDate: Date?
     /// `trialEndDate` as a calendar date in the runner's locale, e.g. "6 January 2027".
     public var trialEndDateText: String?
+    /// "The subscription renews automatically every year at €39.99 until you cancel."
     public var automaticRenewal: String
+    /// Where and by when to cancel.
     public var howToCancel: String
+    /// Title of the Restore purchases button, which the paywall always shows.
     public var restoreButtonTitle: String
+    /// "Start free trial" for an offer with a trial, otherwise "Subscribe".
     public var purchaseButtonTitle: String
 
+    /// A disclosure from ready-made strings. Prefer `make(offer:now:calendar:locale:)`; whatever is passed here
+    /// is still checked by `missingElements` and `isComplete`.
     public init(offer: SubscriptionOffer, priceAndPeriod: String, trialTerms: String?, trialEndDate: Date?, trialEndDateText: String?,
                 automaticRenewal: String, howToCancel: String, restoreButtonTitle: String, purchaseButtonTitle: String) {
         self.offer = offer

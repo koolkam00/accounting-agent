@@ -2,7 +2,7 @@ import XCTest
 @testable import Entitlements
 
 /// Spec §1: "No … weekly plans." Task rule: "No weekly plan can be represented as an offer the paywall will show:
-/// `SubscriptionPeriod` rejects/filters weekly periods."
+/// `PlanPeriod` rejects/filters weekly periods."
 final class SubscriptionOfferTests: XCTestCase {
     private func product(_ id: String, period: StorePeriod?, price: String = "€5.99", name: String = "Plan",
                          intro: StoreIntroductoryOffer? = nil, eligible: Bool = false) -> StoreProductDescription {
@@ -26,44 +26,44 @@ final class SubscriptionOfferTests: XCTestCase {
         XCTAssertEqual(ProProduct.annual.period, .annual)
     }
 
-    // MARK: SubscriptionPeriod rejects weekly periods
+    // MARK: PlanPeriod rejects weekly periods
 
-    func testSubscriptionPeriodRejectsWeeklyPeriods() throws {
-        XCTAssertNil(SubscriptionPeriod(.sevenDays))
-        XCTAssertNil(SubscriptionPeriod(try XCTUnwrap(StorePeriod.weeks(1))), "weekly, as StoreKit testing reports it")
-        XCTAssertNil(SubscriptionPeriod(try XCTUnwrap(StorePeriod.days(7))), "weekly, as the App Store reports it")
-        XCTAssertNil(SubscriptionPeriod(try XCTUnwrap(StorePeriod(iso8601: "P1W"))), "weekly, as a .storekit file writes it")
+    func testPlanPeriodRejectsWeeklyPeriods() throws {
+        XCTAssertNil(PlanPeriod(.sevenDays))
+        XCTAssertNil(PlanPeriod(try XCTUnwrap(StorePeriod.weeks(1))), "weekly, as StoreKit testing reports it")
+        XCTAssertNil(PlanPeriod(try XCTUnwrap(StorePeriod.days(7))), "weekly, as the App Store reports it")
+        XCTAssertNil(PlanPeriod(try XCTUnwrap(StorePeriod(iso8601: "P1W"))), "weekly, as a .storekit file writes it")
     }
 
-    func testSubscriptionPeriodAcceptsOnlyMonthlyAndAnnual() throws {
-        XCTAssertEqual(SubscriptionPeriod(.oneMonth), .monthly)
-        XCTAssertEqual(SubscriptionPeriod(.oneYear), .annual)
-        XCTAssertEqual(SubscriptionPeriod(try XCTUnwrap(StorePeriod.months(12))), .annual)
-        XCTAssertEqual(SubscriptionPeriod.allCases, [.monthly, .annual], "there is no case a weekly plan could use")
+    func testPlanPeriodAcceptsOnlyMonthlyAndAnnual() throws {
+        XCTAssertEqual(PlanPeriod(.oneMonth), .monthly)
+        XCTAssertEqual(PlanPeriod(.oneYear), .annual)
+        XCTAssertEqual(PlanPeriod(try XCTUnwrap(StorePeriod.months(12))), .annual)
+        XCTAssertEqual(PlanPeriod.allCases, [.monthly, .annual], "there is no case a weekly plan could use")
 
         for days in 1...400 {
-            XCTAssertNil(SubscriptionPeriod(try XCTUnwrap(StorePeriod.days(days))), "\(days) days")
+            XCTAssertNil(PlanPeriod(try XCTUnwrap(StorePeriod.days(days))), "\(days) days")
         }
         for weeks in 1...60 {
-            XCTAssertNil(SubscriptionPeriod(try XCTUnwrap(StorePeriod.weeks(weeks))), "\(weeks) weeks")
+            XCTAssertNil(PlanPeriod(try XCTUnwrap(StorePeriod.weeks(weeks))), "\(weeks) weeks")
         }
         for months in [2, 3, 6, 9, 11, 13, 24] {
-            XCTAssertNil(SubscriptionPeriod(try XCTUnwrap(StorePeriod.months(months))), "\(months) months")
+            XCTAssertNil(PlanPeriod(try XCTUnwrap(StorePeriod.months(months))), "\(months) months")
         }
         for years in [2, 3, 10] {
-            XCTAssertNil(SubscriptionPeriod(try XCTUnwrap(StorePeriod.years(years))), "\(years) years")
+            XCTAssertNil(PlanPeriod(try XCTUnwrap(StorePeriod.years(years))), "\(years) years")
         }
     }
 
-    func testSubscriptionPeriodRoundTripsThroughItsStorePeriod() {
-        for period in SubscriptionPeriod.allCases {
-            XCTAssertEqual(SubscriptionPeriod(period.storePeriod), period)
+    func testPlanPeriodRoundTripsThroughItsStorePeriod() {
+        for period in PlanPeriod.allCases {
+            XCTAssertEqual(PlanPeriod(period.storePeriod), period)
             XCTAssertFalse(period.storePeriod.isWeekly)
         }
-        XCTAssertEqual(SubscriptionPeriod.monthly.perPeriodPhrase, "per month")
-        XCTAssertEqual(SubscriptionPeriod.annual.perPeriodPhrase, "per year")
-        XCTAssertEqual(SubscriptionPeriod.monthly.renewalPhrase, "every month")
-        XCTAssertEqual(SubscriptionPeriod.annual.renewalPhrase, "every year")
+        XCTAssertEqual(PlanPeriod.monthly.perPeriodPhrase, "per month")
+        XCTAssertEqual(PlanPeriod.annual.perPeriodPhrase, "per year")
+        XCTAssertEqual(PlanPeriod.monthly.renewalPhrase, "every month")
+        XCTAssertEqual(PlanPeriod.annual.renewalPhrase, "every year")
     }
 
     // MARK: StorePeriod

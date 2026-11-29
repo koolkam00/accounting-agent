@@ -87,21 +87,39 @@ final class TrialEndDateTests: XCTestCase {
         XCTAssertEqual(TestTime.parts(try XCTUnwrap(inMinusEight.trialEndDate), in: utcMinusEight), [2027, 1, 7, 15, 30])
     }
 
-    func testSevenDaysAcrossADaylightSavingChangeKeepsTheTimeOfDay() throws {
+    /// The App Store's servers do not know the runner's time zone, so a 7-day trial is exactly 7 × 24 hours.
+    /// Across a daylight-saving change the local clock time of the end is therefore an hour off the start's.
+    func testSevenDaysAcrossADaylightSavingChangeAreStillExactly168Hours() throws {
         guard let berlin = TestTime.calendar(zone: "Europe/Berlin") else {
             throw XCTSkip("No time zone data for Europe/Berlin on this machine")
         }
         // Clocks go forward on 28 March 2027.
         let start = try TestTime.date(2027, 3, 24, hour: 9, in: berlin)
         let end = try XCTUnwrap(TrialTerms.sevenDays.endDate(startingAt: start, calendar: berlin))
-        XCTAssertEqual(TestTime.parts(end, in: berlin), [2027, 3, 31, 9, 0])
-        XCTAssertEqual(end.timeIntervalSince(start), 7 * 86_400 - 3_600, accuracy: 0.5, "one hour shorter than 7 × 24 h")
+        XCTAssertEqual(end.timeIntervalSince(start), 7 * 86_400, accuracy: 0.5)
+        XCTAssertEqual(TestTime.parts(end, in: berlin), [2027, 3, 31, 10, 0], "an hour later on the local clock")
 
         // Clocks go back on 31 October 2027.
         let autumnStart = try TestTime.date(2027, 10, 28, hour: 9, in: berlin)
         let autumnEnd = try XCTUnwrap(TrialTerms.sevenDays.endDate(startingAt: autumnStart, calendar: berlin))
-        XCTAssertEqual(TestTime.parts(autumnEnd, in: berlin), [2027, 11, 4, 9, 0])
-        XCTAssertEqual(autumnEnd.timeIntervalSince(autumnStart), 7 * 86_400 + 3_600, accuracy: 0.5)
+        XCTAssertEqual(autumnEnd.timeIntervalSince(autumnStart), 7 * 86_400, accuracy: 0.5)
+        XCTAssertEqual(TestTime.parts(autumnEnd, in: berlin), [2027, 11, 4, 8, 0], "an hour earlier on the local clock")
+    }
+
+    /// The case that matters for the paywall: a trial started just after midnight in the week the clocks go back
+    /// ends just BEFORE midnight seven days later, so the date the runner must be shown is one day earlier than
+    /// "the same time a week from now". Stating the later date would promise a day the trial does not have.
+    func testTheStatedTrialEndDateIsNeverLaterThanTheRealOneAcrossAClockChange() throws {
+        guard let berlin = TestTime.calendar(zone: "Europe/Berlin") else {
+            throw XCTSkip("No time zone data for Europe/Berlin on this machine")
+        }
+        let start = try TestTime.date(2027, 10, 28, hour: 0, minute: 30, in: berlin)
+        let disclosure = PaywallDisclosure.make(offer: .simulatedAnnual, now: start, calendar: berlin, locale: TestTime.britishEnglish)
+        let end = try XCTUnwrap(disclosure.trialEndDate)
+        XCTAssertEqual(end.timeIntervalSince(start), 7 * 86_400, accuracy: 0.5)
+        XCTAssertEqual(TestTime.parts(end, in: berlin), [2027, 11, 3, 23, 30])
+        XCTAssertEqual(disclosure.trialEndDateText, "3 November 2027")
+        XCTAssertTrue(disclosure.isComplete)
     }
 
     // MARK: Text

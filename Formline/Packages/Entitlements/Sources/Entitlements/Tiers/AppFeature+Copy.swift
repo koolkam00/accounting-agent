@@ -3,6 +3,7 @@ import Foundation
 /// User-facing names and one-line descriptions, for the paywall's "what Pro adds" and "always free" lists.
 /// Linted in tests with `CopySafety` and `PaywallCopyRules`.
 extension AppFeature {
+    /// The feature's name as shown in the paywall's lists. No trailing full stop.
     public var displayName: String {
         switch self {
         case .capture: "Guided filming"
@@ -30,6 +31,7 @@ extension AppFeature {
         }
     }
 
+    /// One sentence saying what the feature does.
     public var summary: String {
         switch self {
         case .capture: "Film your run with live checks before you start."

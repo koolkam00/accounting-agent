@@ -57,7 +57,7 @@ final class StoreKitConfigurationFileTests: XCTestCase {
             let period = try XCTUnwrap(StorePeriod(iso8601: subscription.recurringPeriod), subscription.recurringPeriod)
             XCTAssertFalse(period.isWeekly, subscription.productID)
             XCTAssertNotEqual(period.unit, .day, "no plan is billed in days or weeks: \(subscription.productID)")
-            XCTAssertNotNil(SubscriptionPeriod(period), "\(subscription.productID) must be monthly or annual")
+            XCTAssertNotNil(PlanPeriod(period), "\(subscription.productID) must be monthly or annual")
         }
         XCTAssertFalse(file.rawText.contains("\"recurringSubscriptionPeriod\" : \"P1W\""))
         XCTAssertNil(file.rawText.range(of: "weekly", options: .caseInsensitive), "nothing in the file is called weekly")
@@ -68,7 +68,7 @@ final class StoreKitConfigurationFileTests: XCTestCase {
         for subscription in file.subscriptions {
             let product = try XCTUnwrap(ProProduct(productID: subscription.productID))
             let period = try XCTUnwrap(StorePeriod(iso8601: subscription.recurringPeriod))
-            XCTAssertEqual(SubscriptionPeriod(period), product.period, subscription.productID)
+            XCTAssertEqual(PlanPeriod(period), product.period, subscription.productID)
         }
         let periods = Dictionary(uniqueKeysWithValues: file.subscriptions.map { ($0.productID, $0.recurringPeriod) })
         XCTAssertEqual(periods, ["app.formline.pro.monthly": "P1M", "app.formline.pro.annual": "P1Y"])

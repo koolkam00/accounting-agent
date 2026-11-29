@@ -14,6 +14,7 @@ public enum Tier: String, Codable, Sendable, CaseIterable, Comparable {
         }
     }
 
+    /// `free < pro`.
     public static func < (lhs: Tier, rhs: Tier) -> Bool { lhs.rank < rhs.rank }
 
     /// True when a runner on this tier may use something that needs `required`.

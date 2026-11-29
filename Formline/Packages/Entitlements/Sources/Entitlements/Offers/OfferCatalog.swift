@@ -29,7 +29,7 @@ public enum OfferCatalog {
     ///    paywall never shows a price that is not the price charged.
     public static func offer(from product: StoreProductDescription) -> Result<SubscriptionOffer, OfferRejection> {
         guard let known = ProProduct(productID: product.productID) else { return .failure(.unknownProduct) }
-        guard let billingPeriod = product.billingPeriod, let period = SubscriptionPeriod(billingPeriod) else {
+        guard let billingPeriod = product.billingPeriod, let period = PlanPeriod(billingPeriod) else {
             return .failure(.periodNotOffered)
         }
         guard period == known.period else { return .failure(.periodDoesNotMatchProduct) }

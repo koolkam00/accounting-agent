@@ -31,5 +31,6 @@ public enum PaywallCopyRules {
         }
     }
 
+    /// True when `text` uses none of the banned patterns.
     public static func isClean(_ text: String) -> Bool { violations(in: text).isEmpty }
 }
