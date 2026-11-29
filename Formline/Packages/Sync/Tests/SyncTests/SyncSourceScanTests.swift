@@ -47,11 +47,18 @@ enum SyncSourceScan {
     }
 
     /// Catch-all clauses of a `switch`: `default:`, the `@unknown` one for enums from other modules, and a
-    /// `case` whose pattern matches anything (`case _`, `case let name`, `case var name`), however it is spaced.
+    /// `case` clause holding a pattern that matches anything (`case _`, `case let name`, `case var name`),
+    /// first or later in its list and however it is spaced. Looks at lines that begin with `case`, and at
+    /// lines that begin with `_` (a wildcard on a continuation line of a long list), so an `if case let` or
+    /// a `guard let a, let b` is not mistaken for one.
     static func catchAllClauses(in code: String) -> [String] {
         let defaults = code.matches(of: #/(?:@unknown\s+)?\bdefault\s*:/#).map { String($0.0) }
-        let matchAnything = code.matches(of: #/\bcase\s+(?:_\b|\(\s*_\s*\)|(?:let|var)\s+[A-Za-z_][A-Za-z0-9_]*\s*(?::|,|where\b))/#).map { String($0.0) }
-        return defaults + matchAnything
+        let matchesAnything = #/(?:^\s*(?:case\s+)?|,\s*)(?:(?:let|var)\s+[A-Za-z_][A-Za-z0-9_]*|_|\(\s*_\s*\))\s*(?::|,|where\b)/#
+        let caseLines = code.components(separatedBy: "\n").filter { line in
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            return trimmed.hasPrefix("case") || trimmed.hasPrefix("_")
+        }
+        return defaults + caseLines.flatMap { line in line.matches(of: matchesAnything).map { String($0.0) } }
     }
 
     /// Enum cases named in `code` as `.name`.

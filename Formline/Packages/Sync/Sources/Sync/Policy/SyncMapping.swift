@@ -6,6 +6,11 @@ import Core
 /// - HealthKit-derived data is never synced; it is re-derived per device.
 /// - The pain journal is device-only.
 /// - Camera-derived sessions and videos sync only while flag `iCloudSessionSync` is on. It is off by default.
+///
+/// The mapping decides per kind of record (`RecordKind`), which is as fine as Core's vocabulary goes. It
+/// cannot see inside a record, so it cannot hold back one field of a kind it allows. Until Core has a kind
+/// for them, the [v1.1] engine must itself leave out free text the runner typed and anything read from
+/// Apple Health when it builds what it sends; see `SyncPolicy.allowed`.
 public enum SyncMapping {
     /// The one flag that can let anything sync. Off by default and reserved for v1.1, pending a legal check.
     public static let gatingFlag: FeatureFlag = .iCloudSessionSync
