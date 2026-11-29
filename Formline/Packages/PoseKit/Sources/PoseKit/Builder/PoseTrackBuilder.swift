@@ -7,6 +7,7 @@ import Foundation
 ///
 /// Everything runs on this device. The builder itself touches no network and no file.
 public struct PoseTrackBuilder: Sendable {
+    /// What can be tuned about a build; the defaults are what analysis uses.
     public struct Configuration: Sendable, Equatable {
         /// How the runner is told apart from other people in the picture.
         public var tracker: RunnerTracker.Configuration
@@ -16,6 +17,7 @@ public struct PoseTrackBuilder: Sendable {
         /// Smallest progress increase worth reporting (0.01 = at most about a hundred callbacks per clip).
         public var progressStep: Double
 
+        /// The defaults: the standard tracker tuning, an inferred source, progress in steps of 1 %.
         public init(tracker: RunnerTracker.Configuration = RunnerTracker.Configuration(), source: PoseSource? = nil,
                     progressStep: Double = 0.01) {
             self.tracker = tracker
@@ -24,11 +26,16 @@ public struct PoseTrackBuilder: Sendable {
         }
     }
 
+    /// Finds every person in a frame (Vision on a device, the synthetic detector in the simulator).
     public let poseProvider: any PoseProvider
+    /// Source of heel/toe keypoints; the MVP passes `UnavailableFootKeypointProvider`.
     public let footProvider: any FootKeypointProvider
+    /// The flag snapshot this builder works under (only `footPose` is read).
     public let flags: FeatureFlags
+    /// Tracker tuning, the recorded `PoseSource` and the progress step.
     public let configuration: Configuration
 
+    /// A builder over the given providers. Nothing is read or detected until `buildTrack(from:progress:)`.
     public init(poseProvider: any PoseProvider, footProvider: any FootKeypointProvider, flags: FeatureFlags,
                 configuration: PoseTrackBuilder.Configuration = .init()) {
         self.poseProvider = poseProvider
@@ -74,29 +81,18 @@ public struct PoseTrackBuilder: Sendable {
         var lastTimestamp: TimeInterval?
         for try await frame in source.frames() {
             try Task.checkCancellation()
-            defer { reporter.frameDone() }
-            guard frame.timestamp.isFinite else { continue }
-            if let last = lastTimestamp, frame.timestamp <= last { continue }
-            lastTimestamp = frame.timestamp
-            if case .image = frame.payload { sawImage = true }
-
-            var people: [PoseFrame] = []
-            for detected in try await poseProvider.poses(in: frame) {
-                var person = PoseFrame(index: frame.index, timestamp: frame.timestamp, joints: Self.bodyJoints(of: detected))
-                guard RunnerTracker.isPerson(person, configuration: configuration.tracker) else { continue }
-                if mergesFeet {
-                    // The runner is only known once the whole clip has been seen, and frames cannot be kept
-                    // until then, so feet are looked up for everyone who could still turn out to be the runner.
-                    let feet = try await footProvider.footKeypoints(in: frame, body: person)
-                    for (joint, keypoint) in feet where joint.isFootModelJoint && Self.isUsable(keypoint) {
-                        person.joints[joint] = keypoint
-                    }
+            // A frame that does not move forward in time is read past (it still counts towards progress).
+            let isInOrder = frame.timestamp.isFinite && (lastTimestamp.map { frame.timestamp > $0 } ?? true)
+            if isInOrder {
+                lastTimestamp = frame.timestamp
+                if case .image = frame.payload { sawImage = true }
+                let people = try await people(in: frame, mergingFeet: mergesFeet)
+                if !people.isEmpty {
+                    observations.append(RunnerTracker.Observation(timestamp: frame.timestamp, people: people))
                 }
-                people.append(person)
             }
-            if !people.isEmpty {
-                observations.append(RunnerTracker.Observation(timestamp: frame.timestamp, people: people))
-            }
+            // Only reached when the frame was dealt with: a frame that failed is never reported as progress.
+            reporter.frameDone()
         }
         // A cancelled stream simply ends; make sure that is never mistaken for the end of the clip.
         try Task.checkCancellation()
@@ -107,6 +103,26 @@ public struct PoseTrackBuilder: Sendable {
                               hasFootKeypoints: hasFeet, source: configuration.source ?? (sawImage ? .vision : .synthetic))
         reporter.finish()
         return track
+    }
+
+    /// Everyone in one frame who counts as a person, stamped with the video frame's index and timestamp, with
+    /// heel/toe joints from the foot provider when they are in use.
+    private func people(in frame: VideoFrame, mergingFeet: Bool) async throws -> [PoseFrame] {
+        var people: [PoseFrame] = []
+        for detected in try await poseProvider.poses(in: frame) {
+            var person = PoseFrame(index: frame.index, timestamp: frame.timestamp, joints: Self.bodyJoints(of: detected))
+            guard RunnerTracker.isPerson(person, configuration: configuration.tracker) else { continue }
+            if mergingFeet {
+                // The runner is only known once the whole clip has been seen, and frames cannot be kept
+                // until then, so feet are looked up for everyone who could still turn out to be the runner.
+                let feet = try await footProvider.footKeypoints(in: frame, body: person)
+                for (joint, keypoint) in feet where joint.isFootModelJoint && Self.isUsable(keypoint) {
+                    person.joints[joint] = keypoint
+                }
+            }
+            people.append(person)
+        }
+        return people
     }
 
     /// The body detector's joints without heel/toe joints and without unusable values.

@@ -26,7 +26,9 @@ import Foundation
 ///
 /// Known limits: two people of similar size who both move (another runner, a close passer-by) cannot be told
 /// apart; whole clips take the one who was largest for longest, live tracking stays with whoever it followed
-/// first. People are told apart by position and size only, not by appearance.
+/// first. A person who is clearly LARGER than the runner and whose legs move for a good part of the clip (someone
+/// walking past close to the camera, a bystander who stands and then walks off) is taken for the runner.
+/// People are told apart by position and size only, not by appearance.
 public struct RunnerTracker: Sendable {
     /// Everyone the pose detector found in one video frame.
     public struct Observation: Sendable, Equatable {
@@ -116,9 +118,12 @@ public struct RunnerTracker: Sendable {
     /// passed in (joints, index and timestamp untouched). Frames without the runner are left out.
     ///
     /// Rule: follow everyone through the clip; if anyone's legs moved, only those people are considered
-    /// (`prefersMovingPerson`); the main pass is the person who was largest for longest (height × time in view);
-    /// every other stretch that does not overlap it in time, shows a person of similar height
-    /// (`minimumPassHeightRatio`) and lasts at least `minimumAdditionalPassSeconds` is a further pass.
+    /// (`prefersMovingPerson`). Among people of similar size the main pass is the one who was largest for longest
+    /// (height × time in view); a clearly larger person (the other under `minimumPassHeightRatio` of their height)
+    /// takes precedence however long the smaller one was in view, as long as their own passes add up to
+    /// `minimumLargerPersonTimeShare` of the smaller one's time. Every other stretch that does not overlap the
+    /// main pass in time, shows a person of similar height (`minimumPassHeightRatio`) and lasts at least
+    /// `minimumAdditionalPassSeconds` is a further pass.
     public static func runnerFrames(in observations: [Observation], configuration: Configuration = Configuration()) -> [PoseFrame] {
         var associator = TrackletAssociator(configuration: configuration, retainsRetired: true)
         var followed: [(trackletID: Int, pose: PoseFrame)] = []

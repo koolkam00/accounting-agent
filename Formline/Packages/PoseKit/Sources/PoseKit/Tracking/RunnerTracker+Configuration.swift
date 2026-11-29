@@ -35,13 +35,20 @@ extension RunnerTracker {
         public var minimumPassHeightRatio: Double
         /// Whole clips: a further pass is kept only if it lasts at least this long (shorter ones hold no step).
         public var minimumAdditionalPassSeconds: TimeInterval
+        /// Whole clips: a person clearly larger than the one who was largest for longest (that one is under
+        /// `minimumPassHeightRatio` of their height) is the runner instead, provided their passes add up to at least
+        /// this share of the other's time in view. It keeps someone small who is in the background for the whole
+        /// clip from outranking a runner who crosses the picture in a few seconds, while a clearly larger person
+        /// seen only briefly (a passer-by near the camera, a detector ghost) still cannot take the clip.
+        public var minimumLargerPersonTimeShare: Double
 
         public init(minimumJointConfidence: Double = 0.3, minimumConfidentJoints: Int = 6,
                     maximumGapSeconds: TimeInterval = 0.5, matchRadiusBodyHeights: Double = 0.5,
                     maximumSpeedBodyHeightsPerSecond: Double = 6, minimumHeightRatio: Double = 0.5,
                     prefersMovingPerson: Bool = true, minimumLimbSpread: Double = 0.07,
                     stillnessEvidenceSeconds: TimeInterval = 0.4, recentMovementSeconds: TimeInterval = 1,
-                    minimumPassHeightRatio: Double = 0.6, minimumAdditionalPassSeconds: TimeInterval = 0.2) {
+                    minimumPassHeightRatio: Double = 0.6, minimumAdditionalPassSeconds: TimeInterval = 0.2,
+                    minimumLargerPersonTimeShare: Double = 0.25) {
             self.minimumJointConfidence = minimumJointConfidence
             self.minimumConfidentJoints = minimumConfidentJoints
             self.maximumGapSeconds = maximumGapSeconds
@@ -54,6 +61,7 @@ extension RunnerTracker {
             self.recentMovementSeconds = recentMovementSeconds
             self.minimumPassHeightRatio = minimumPassHeightRatio
             self.minimumAdditionalPassSeconds = minimumAdditionalPassSeconds
+            self.minimumLargerPersonTimeShare = minimumLargerPersonTimeShare
         }
 
         /// For the standing calibration step, where the runner is SUPPOSED to stand still: the largest person is
