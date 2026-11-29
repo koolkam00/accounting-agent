@@ -2,13 +2,16 @@ import Foundation
 
 /// One time the runner marked a drill as done. Drill progress is the log of these.
 public struct DrillCompletion: Codable, Sendable, Equatable, Identifiable, Hashable {
+    /// Identity of this completion; recording the same id again replaces it.
     public var id: UUID
     /// Identifier of the drill in the drill library (drills.json).
     public var drillID: String
+    /// When the runner marked the drill as done.
     public var completedAt: Date
     /// The session whose Focus suggested the drill, when known.
     public var sessionID: UUID?
 
+    /// Creates a completion. `id` defaults to a new random id.
     public init(id: UUID = UUID(), drillID: String, completedAt: Date, sessionID: UUID? = nil) {
         self.id = id
         self.drillID = drillID
@@ -25,16 +28,21 @@ public struct DrillCompletion: Codable, Sendable, Equatable, Identifiable, Hasha
 
 /// Summary of the completions of one drill.
 public struct DrillProgress: Sendable, Equatable, Identifiable {
+    /// Identifier of the drill in the drill library (drills.json).
     public var drillID: String
+    /// How many times the drill was marked as done.
     public var completionCount: Int
+    /// The most recent of those times.
     public var lastCompletedAt: Date
 
+    /// Creates a summary; normally built by `summarize(_:)`.
     public init(drillID: String, completionCount: Int, lastCompletedAt: Date) {
         self.drillID = drillID
         self.completionCount = completionCount
         self.lastCompletedAt = lastCompletedAt
     }
 
+    /// The drill id: there is one summary per drill.
     public var id: String { drillID }
 
     /// One entry per drill, ordered by drill id.

@@ -6,14 +6,17 @@ import Foundation
 public protocol ProfileRepository: RecordHolding {
     /// The saved profile, or an empty `RunnerProfile()` when nothing was saved yet.
     func runnerProfile() async throws -> RunnerProfile
+    /// Stores the profile, replacing the saved one.
     func saveRunnerProfile(_ profile: RunnerProfile) async throws
 
     /// The saved preferences, or the defaults.
     func displayPreferences() async throws -> DisplayPreferences
+    /// Stores the preferences, replacing the saved ones.
     func saveDisplayPreferences(_ preferences: DisplayPreferences) async throws
 
     /// The saved introduction progress, or `.notStarted`.
     func onboardingState() async throws -> OnboardingState
+    /// Stores the introduction progress, replacing the saved one.
     func saveOnboardingState(_ state: OnboardingState) async throws
 
     /// False until `markFirstResultSeen()` is called. The paywall rule depends on it: the paywall never appears
@@ -24,6 +27,7 @@ public protocol ProfileRepository: RecordHolding {
 }
 
 extension ProfileRepository {
+    /// Profile and preferences are held by the `.profile` repository.
     public static var repositoryKind: RepositoryKind { .profile }
 
     /// `hasSeenFirstResult()` for the paywall rule: when the stored value cannot be read the answer is `false`,

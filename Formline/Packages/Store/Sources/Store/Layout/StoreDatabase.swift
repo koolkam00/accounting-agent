@@ -10,6 +10,7 @@ public enum StoreDatabase: String, Codable, Sendable, CaseIterable {
     /// Pain journal. Device-only.
     case pain
 
+    /// The storage location (and so the folder) this store lives in.
     public var location: StorageLocation {
         switch self {
         case .main: .mainStore

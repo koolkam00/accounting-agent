@@ -15,6 +15,8 @@ public protocol RecordHolding: Sendable {
 }
 
 extension RecordHolding {
+    /// By default exactly the kinds `RepositoryKind.holder(of:)` assigns to this repository.
     public static var recordKinds: [RecordKind] { repositoryKind.recordKinds }
+    /// Where this holder keeps its records on the device.
     public static var location: StorageLocation { repositoryKind.location }
 }

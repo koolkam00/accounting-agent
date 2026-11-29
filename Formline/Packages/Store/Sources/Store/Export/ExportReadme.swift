@@ -6,6 +6,7 @@ public enum ExportReadme {
     public static let painNote = "Formline describes how you move. It can't tell you why something hurts. "
         + "If pain is new, sharp, or not settling, see a physiotherapist or doctor."
 
+    /// The whole README for one export: what the folder is, what each file holds, and how to read the values.
     public static func text(for manifest: ExportManifest) -> String {
         var lines: [String] = [
             "Formline data export",

@@ -5,6 +5,7 @@ import Foundation
 public actor InMemorySessionRepository: SessionRepository {
     private var storage: [UUID: StoredSession]
 
+    /// Starts with `sessions`; when two share an id the later one wins.
     public init(sessions: [StoredSession] = []) {
         storage = Dictionary(sessions.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })
     }

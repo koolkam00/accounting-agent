@@ -5,6 +5,7 @@ import Foundation
 public actor InMemoryDrillProgressRepository: DrillProgressRepository {
     private var storage: [UUID: DrillCompletion]
 
+    /// Starts with `completions`; when two share an id the later one wins.
     public init(completions: [DrillCompletion] = []) {
         storage = Dictionary(completions.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })
     }

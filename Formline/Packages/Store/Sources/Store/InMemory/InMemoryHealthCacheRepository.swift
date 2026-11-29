@@ -7,6 +7,7 @@ public actor InMemoryHealthCacheRepository: HealthCacheRepository {
     private var shoeByWorkout: [UUID: UUID] = [:]
     private var series: [String: WatchMetricSeries] = [:]
 
+    /// Starts empty.
     public init() {}
 
     // MARK: Drift reports

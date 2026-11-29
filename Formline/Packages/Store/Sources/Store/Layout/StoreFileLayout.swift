@@ -9,12 +9,15 @@ import Foundation
 ///
 /// Each store has its own folder so its SQLite side files stay with it and a whole folder can be kept out of backups.
 public struct StoreFileLayout: Sendable, Equatable {
+    /// The folder everything lives under. Give Formline a folder of its own: `removeEverything()` deletes it whole.
     public let root: URL
 
+    /// - Parameter root: A folder used for nothing but Formline's stores and media.
     public init(root: URL) {
         self.root = root
     }
 
+    /// The folder of one storage location, directly under `root`.
     public func directory(for location: StorageLocation) -> URL {
         root.appendingPathComponent(location.directoryName, isDirectory: true)
     }

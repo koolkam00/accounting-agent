@@ -10,6 +10,7 @@ public protocol HealthCacheRepository: RecordHolding {
     // Form Drift reports, one per workout.
     /// Stores the report, replacing the one cached for the same workout.
     func saveDriftReport(_ cached: CachedDriftReport) async throws
+    /// The report cached for a workout, whatever version produced it; `nil` when none is cached.
     func driftReport(workoutID: UUID) async throws -> CachedDriftReport?
     /// Most recent workout first.
     func driftReports() async throws -> [CachedDriftReport]
@@ -23,6 +24,7 @@ public protocol HealthCacheRepository: RecordHolding {
     // Workout → shoe tags, one per workout.
     /// Tags the workout with a shoe; `nil` removes the tag.
     func setShoe(_ shoeID: UUID?, forWorkout workoutID: UUID) async throws
+    /// The shoe the workout is tagged with; `nil` when it has no tag.
     func shoeID(forWorkout workoutID: UUID) async throws -> UUID?
     /// Ordered by workout id.
     func workoutShoeTags() async throws -> [WorkoutShoeTag]
@@ -33,6 +35,7 @@ public protocol HealthCacheRepository: RecordHolding {
     // Cached Watch metric series, one per workout and metric.
     /// Stores the series, replacing the one cached for the same workout and metric.
     func saveWatchMetricSeries(_ series: WatchMetricSeries) async throws
+    /// The series cached for a workout and metric; `nil` when none is cached.
     func watchMetricSeries(workoutID: UUID, metric: MetricID) async throws -> WatchMetricSeries?
     /// Ordered by workout id, then metric.
     func allWatchMetricSeries() async throws -> [WatchMetricSeries]
@@ -42,6 +45,7 @@ public protocol HealthCacheRepository: RecordHolding {
 }
 
 extension HealthCacheRepository {
+    /// HealthKit-derived records are held by the `.healthCache` repository.
     public static var repositoryKind: RepositoryKind { .healthCache }
 
     /// The cached report for a workout, but only when it came from the current drift analysis.

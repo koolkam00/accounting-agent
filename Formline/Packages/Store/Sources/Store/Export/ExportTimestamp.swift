@@ -7,6 +7,8 @@ public enum ExportTimestamp {
     /// 0001-01-01T00:00:00.000Z … 9999-12-31T23:59:59.999Z, in milliseconds since 1970. Dates outside are clamped.
     private static let supportedRange: ClosedRange<Int64> = -62_135_596_800_000...253_402_300_799_999
 
+    /// The date as `yyyy-MM-ddTHH:mm:ss.SSSZ` in UTC, rounded to the nearest millisecond. Dates outside the
+    /// years 1 to 9999 are clamped to that range.
     public static func string(from date: Date) -> String {
         let total = milliseconds(from: date)
         var days = total / millisecondsPerDay

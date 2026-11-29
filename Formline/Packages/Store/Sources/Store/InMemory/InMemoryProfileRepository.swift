@@ -8,6 +8,7 @@ public actor InMemoryProfileRepository: ProfileRepository {
     private var onboarding: OnboardingState?
     private var firstResultSeen: Bool
 
+    /// Starts with the given records; `nil` means "nothing saved yet", which reads back as the default.
     public init(profile: RunnerProfile? = nil, preferences: DisplayPreferences? = nil,
                 onboarding: OnboardingState? = nil, hasSeenFirstResult: Bool = false) {
         self.profile = profile

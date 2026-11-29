@@ -27,6 +27,7 @@ public protocol SessionRepository: RecordHolding {
 }
 
 extension SessionRepository {
+    /// Sessions are held by the `.sessions` repository.
     public static var repositoryKind: RepositoryKind { .sessions }
 
     /// Every stored session, archived ones included, newest first.

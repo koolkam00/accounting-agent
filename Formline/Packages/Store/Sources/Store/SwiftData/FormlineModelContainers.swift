@@ -13,8 +13,11 @@ import SwiftData
 /// entitlements the app has. Personal health information is not only unsynced, it is in different files from the
 /// rest, and those files' folders are kept out of device backups (`StoreFileLayout.prepare()`).
 public struct FormlineModelContainers: Sendable {
+    /// Camera-derived results and things the runner typed in.
     public let main: ModelContainer
+    /// The HealthKit-derived cache. Device-only.
     public let health: ModelContainer
+    /// The pain journal. Device-only.
     public let pain: ModelContainer
 
     /// On-disk stores under `directory` (see `StoreFileLayout` for the folder layout).

@@ -12,6 +12,10 @@ public struct DataExporter: Sendable {
     private let media: MediaStore
     private let clock: any DateProviding
 
+    /// - Parameters:
+    ///   - repositories: Every repository to read from. Nothing is changed in them.
+    ///   - media: The media folder to copy from.
+    ///   - clock: Names the export folder and stamps the manifest.
     public init(repositories: RepositorySet, media: MediaStore, clock: any DateProviding) {
         self.repositories = repositories
         self.media = media
@@ -20,9 +24,15 @@ public struct DataExporter: Sendable {
 
     /// Creates `Formline-Export-<UTC date>-<UTC time>` inside `parentDirectory` and fills it.
     /// When anything fails, the partly written folder is removed again and the error is rethrown.
+    ///
+    /// Nothing outside the new folder is written, changed or removed (apart from creating `parentDirectory`
+    /// when it does not exist). On iOS the new folder is flagged as excluded from device backups: it holds
+    /// personal health information, and until the runner hands it on it stays as private as the stores it was
+    /// copied from. Prefer a temporary folder, and delete the export once it has been shared.
     public func export(into parentDirectory: URL, options: ExportOptions = ExportOptions()) async throws -> URL {
         let exportedAt = clock.now()
         let folder = try Self.makeExportFolder(in: parentDirectory, at: exportedAt)
+        Self.keepOutOfBackups(folder)
         do {
             try await fill(folder, exportedAt: exportedAt, options: options)
         } catch {
@@ -42,14 +52,17 @@ public struct DataExporter: Sendable {
     private func fill(_ folder: URL, exportedAt: Date, options: ExportOptions) async throws {
         let encoder = ExportCoding.makeEncoder()
 
-        try Self.write(try await repositories.sessions.allSessions(), to: .sessions, in: folder, using: encoder)
-        try Self.write(try await repositories.shoes.allShoes(), to: .shoes, in: folder, using: encoder)
+        let sessions = try await repositories.sessions.allSessions()
+        try Self.write(sessions, to: .sessions, in: folder, using: encoder)
+        let shoes = try await repositories.shoes.allShoes()
+        try Self.write(shoes, to: .shoes, in: folder, using: encoder)
         try Self.write(try await repositories.profile.runnerProfile(), to: .profile, in: folder, using: encoder)
         let preferences = ExportedPreferences(display: try await repositories.profile.displayPreferences(),
                                               onboarding: try await repositories.profile.onboardingState(),
                                               hasSeenFirstResult: try await repositories.profile.hasSeenFirstResult())
         try Self.write(preferences, to: .preferences, in: folder, using: encoder)
-        try Self.write(try await repositories.drillProgress.allCompletions(), to: .drillProgress, in: folder, using: encoder)
+        let completions = try await repositories.drillProgress.allCompletions()
+        try Self.write(completions, to: .drillProgress, in: folder, using: encoder)
         let healthCache = ExportedHealthCache(driftReports: try await repositories.healthCache.driftReports(),
                                               workoutShoeTags: try await repositories.healthCache.workoutShoeTags(),
                                               watchMetricSeries: try await repositories.healthCache.allWatchMetricSeries())
@@ -60,23 +73,71 @@ public struct DataExporter: Sendable {
 
         let mediaFolder = folder.appendingPathComponent(ExportFile.mediaDirectoryName, isDirectory: true)
         try FileManager.default.createDirectory(at: mediaFolder, withIntermediateDirectories: true, attributes: nil)
-        let copiedMedia = options.includeMedia ? try await media.copyAll(to: mediaFolder) : 0
-
-        // The manifest says what is IN the export: when media was left out, its record kinds count zero.
-        var included = try await StoreInventory.take(repositories: repositories, media: media).recordCounts
-        if !options.includeMedia {
-            for kind in MediaStore.recordKinds { included[kind] = 0 }
+        var copiedMedia: [MediaKind: Int] = [:]
+        if options.includeMedia {
+            try await media.copyAll(to: mediaFolder)
+            for kind in MediaKind.allCases {
+                let copied = mediaFolder.appendingPathComponent(kind.directoryName, isDirectory: true)
+                copiedMedia[kind] = try FileManager.default.contentsOfDirectory(atPath: copied.path).count
+            }
         }
-        let counts = Dictionary(uniqueKeysWithValues: included.map { ($0.key.rawValue, $0.value) })
-        let manifest = ExportManifest(formatVersion: ExportFile.formatVersion, exportedAt: exportedAt,
-                                      includesMedia: options.includeMedia, recordCounts: counts, mediaFileCount: copiedMedia)
+
+        let contents = Contents(sessions: sessions.count, shoes: shoes.count, completions: completions.count, healthCache: healthCache,
+                                painJournal: painJournal, profileRecords: try await repositories.profile.recordCounts(),
+                                copiedMedia: copiedMedia)
+        let counts = Dictionary(uniqueKeysWithValues: RecordKind.allCases.map { ($0.rawValue, contents.count(of: $0)) })
+        let manifest = ExportManifest(formatVersion: ExportFile.formatVersion, exportedAt: exportedAt, includesMedia: options.includeMedia,
+                                      recordCounts: counts, mediaFileCount: copiedMedia.values.reduce(0, +))
         try Self.write(manifest, to: .manifest, in: folder, using: encoder)
         try Data(ExportReadme.text(for: manifest).utf8)
             .write(to: folder.appendingPathComponent(ExportFile.readme.fileName, isDirectory: false), options: .atomic)
     }
 
+    /// What one export holds, so the manifest counts exactly what was written into the folder and nothing else:
+    /// a stored record that could not be read is not in the export and is not counted, and media that was left
+    /// out counts zero.
+    private struct Contents {
+        var sessions: Int
+        var shoes: Int
+        var completions: Int
+        var healthCache: ExportedHealthCache
+        var painJournal: ExportedPainJournal
+        /// The profile repository's own counts: its files are always written, with defaults for anything not
+        /// saved yet, so only the repository knows how many records stand behind them.
+        var profileRecords: [RecordKind: Int]
+        /// Files in the export's media folder, per kind. Empty when media was left out.
+        var copiedMedia: [MediaKind: Int]
+
+        /// Exhaustive on purpose: a new `RecordKind` in Core does not compile until the export accounts for it.
+        func count(of kind: RecordKind) -> Int {
+            switch kind {
+            case .session: sessions
+            case .sessionVideo: copiedMedia[.video] ?? 0
+            case .poseTrack: copiedMedia[.poseTrack] ?? 0
+            case .shoe: shoes
+            case .runnerProfile, .preferences: profileRecords[kind] ?? 0
+            case .drillProgress: completions
+            case .workoutShoeTag: healthCache.workoutShoeTags.count
+            case .driftReport: healthCache.driftReports.count
+            case .watchMetricCache: healthCache.watchMetricSeries.count
+            case .painEntry: painJournal.entries.count
+            case .painPattern: painJournal.patterns.count
+            }
+        }
+    }
+
     private static func write<Value: Encodable>(_ value: Value, to file: ExportFile, in folder: URL, using encoder: JSONEncoder) throws {
         try encoder.encode(value).write(to: folder.appendingPathComponent(file.fileName, isDirectory: false), options: .atomic)
+    }
+
+    /// Best effort (iOS only; a no-op elsewhere): the caller may have chosen a location where the flag cannot
+    /// be set, and that must not make exporting impossible.
+    private static func keepOutOfBackups(_ folder: URL) {
+        do {
+            try FileSecurity.excludeFromBackup(folder)
+        } catch {
+            Log(category: "DataExporter").error("Could not keep an export folder out of device backups: \(error.localizedDescription)")
+        }
     }
 
     /// Creates a new, empty folder; a numeric suffix is added when the name is already taken.

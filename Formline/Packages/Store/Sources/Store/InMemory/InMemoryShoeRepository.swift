@@ -5,6 +5,7 @@ import Foundation
 public actor InMemoryShoeRepository: ShoeRepository {
     private var storage: [UUID: Shoe]
 
+    /// Starts with `shoes`; when two share an id the later one wins.
     public init(shoes: [Shoe] = []) {
         storage = Dictionary(shoes.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })
     }

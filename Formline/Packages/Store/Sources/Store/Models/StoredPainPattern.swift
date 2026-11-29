@@ -5,15 +5,22 @@ import Foundation
 /// with a movement measurement. It records which entries and sessions it was drawn from and nothing else: no
 /// wording, no direction, no strength. Device-only, like the pain journal it comes from.
 public struct StoredPainPattern: Codable, Sendable, Equatable, Identifiable {
+    /// Identity of the pattern.
     public var id: UUID
+    /// When the pattern was worked out.
     public var computedAt: Date
     /// Same free-text region as `PainEntry.region`.
     public var region: String
+    /// Body side of those entries, when they name one.
     public var side: BodySide?
+    /// The movement measurement the entries appeared together with.
     public var metric: MetricID
+    /// The pain entries the pattern was drawn from.
     public var painEntryIDs: [UUID]
+    /// The sessions the pattern was drawn from.
     public var sessionIDs: [UUID]
 
+    /// Creates a pattern. `id` defaults to a new random id.
     public init(id: UUID = UUID(), computedAt: Date, region: String, side: BodySide? = nil, metric: MetricID,
                 painEntryIDs: [UUID], sessionIDs: [UUID]) {
         self.id = id

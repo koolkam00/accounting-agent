@@ -8,8 +8,10 @@ public struct StoreInventory: Sendable, Equatable {
     public var recordCounts: [RecordKind: Int]
     /// Every file in the media folder, thumbnails included.
     public var mediaFileCount: Int
+    /// Bytes used by those files.
     public var mediaBytes: Int64
 
+    /// Creates an inventory. Kinds missing from `recordCounts` are filled in as 0.
     public init(recordCounts: [RecordKind: Int], mediaFileCount: Int, mediaBytes: Int64) {
         var complete = Dictionary(uniqueKeysWithValues: RecordKind.allCases.map { ($0, 0) })
         complete.merge(recordCounts) { _, counted in counted }
@@ -18,10 +20,12 @@ public struct StoreInventory: Sendable, Equatable {
         self.mediaBytes = mediaBytes
     }
 
+    /// Stored records of one kind.
     public func count(of kind: RecordKind) -> Int {
         recordCounts[kind] ?? 0
     }
 
+    /// Stored records of every kind together. Thumbnails are files, not records, so they are not in this sum.
     public var totalRecords: Int {
         recordCounts.values.reduce(0, +)
     }

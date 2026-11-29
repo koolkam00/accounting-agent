@@ -7,13 +7,20 @@ import Foundation
 /// Holds `RecordKind.sessionVideo` and `RecordKind.poseTrack`. Pure `FileManager`. On iOS the folders and files
 /// additionally get a data-protection class and the root is kept out of device backups (`MediaStoreConfiguration`).
 public actor MediaStore: RecordHolding {
+    /// Videos and pose tracks are held by the `.media` repository.
     public static var repositoryKind: RepositoryKind { .media }
 
+    /// The media folder. Give the store a folder of its own: `deleteAll()` deletes it whole.
     public nonisolated let root: URL
+    /// The privacy settings applied to the folders and files (on iOS).
     public nonisolated let configuration: MediaStoreConfiguration
     private var preparedKinds: Set<MediaKind> = []
     private let log = Log(category: "MediaStore")
 
+    /// Nothing is created on disk until the first file is stored.
+    /// - Parameters:
+    ///   - root: A folder used for nothing but this store's media (`StoreFileLayout.mediaRoot` on device).
+    ///   - configuration: Data protection and backup exclusion; the defaults are the private choice.
     public init(root: URL, configuration: MediaStoreConfiguration = MediaStoreConfiguration()) {
         self.root = root
         self.configuration = configuration
@@ -28,14 +35,17 @@ public actor MediaStore: RecordHolding {
         return directory(for: kind).appendingPathComponent(name, isDirectory: false)
     }
 
+    /// Where a media file lives; see `url(for:kind:)`.
     public nonisolated func url(for file: MediaFile) throws -> URL {
         try url(for: file.name, kind: file.kind)
     }
 
+    /// The folder of one kind of media, directly under `root`.
     public nonisolated func directory(for kind: MediaKind) -> URL {
         root.appendingPathComponent(kind.directoryName, isDirectory: true)
     }
 
+    /// True when the file is stored. False for a name the store would reject.
     public nonisolated func exists(_ file: MediaFile) -> Bool {
         guard let url = try? url(for: file) else { return false }
         return FileManager.default.fileExists(atPath: url.path)
@@ -57,7 +67,8 @@ public actor MediaStore: RecordHolding {
         }
         let name = MediaFileNaming.fileName(sessionID: sessionID, kind: kind, sourceName: source.lastPathComponent)
         let destination = try prepareDirectory(for: kind).appendingPathComponent(name, isDirectory: false)
-        if file.path == destination.resolvingSymlinksInPath().path { return name }
+        // Importing a stored file onto itself must change nothing; removing the "old" copy first would lose the clip.
+        if file.path == destination.resolvingSymlinksInPath().path || Self.isSameFile(file, destination) { return name }
         if fileManager.fileExists(atPath: destination.path) {
             try fileManager.removeItem(at: destination)
         }
@@ -87,12 +98,15 @@ public actor MediaStore: RecordHolding {
 
     // MARK: Reading
 
+    /// The contents of a stored file. Throws `StoreError.fileNotFound` when it is not stored.
     public func data(for file: MediaFile) throws -> Data {
         let url = try url(for: file)
         guard FileManager.default.fileExists(atPath: url.path) else { throw StoreError.fileNotFound(file.name) }
         return try Data(contentsOf: url)
     }
 
+    /// Reads a pose-track sidecar written by `savePoseTrack`. Throws `StoreError.fileNotFound` when it is
+    /// not stored, or a decoding error when the file is not a pose track.
     public func loadPoseTrack(named name: String) throws -> PoseTrack {
         try JSONDecoder().decode(PoseTrack.self, from: try data(for: MediaFile(kind: .poseTrack, name: name)))
     }
@@ -154,6 +168,8 @@ public actor MediaStore: RecordHolding {
         try FileManager.default.removeItem(at: root)
     }
 
+    /// Videos count as `sessionVideo` and sidecars as `poseTrack`. Thumbnails have no record kind of their
+    /// own; `StoreInventory.mediaFileCount` includes them.
     public func recordCounts() throws -> [RecordKind: Int] {
         [.sessionVideo: try files(of: .video).count, .poseTrack: try files(of: .poseTrack).count]
     }
@@ -183,6 +199,19 @@ public actor MediaStore: RecordHolding {
     private static func isRegularFile(_ url: URL) -> Bool {
         let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
         return (attributes?[.type] as? FileAttributeType) == .typeRegular
+    }
+
+    /// True when both URLs name the same file on disk (same volume, same file number), however the paths are
+    /// spelled. False when either does not exist.
+    private static func isSameFile(_ first: URL, _ second: URL) -> Bool {
+        func identity(_ url: URL) -> [NSNumber]? {
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+                  let volume = attributes[.systemNumber] as? NSNumber,
+                  let file = attributes[.systemFileNumber] as? NSNumber else { return nil }
+            return [volume, file]
+        }
+        guard let firstIdentity = identity(first), let secondIdentity = identity(second) else { return false }
+        return firstIdentity == secondIdentity
     }
 
     // MARK: Folders and iOS file attributes

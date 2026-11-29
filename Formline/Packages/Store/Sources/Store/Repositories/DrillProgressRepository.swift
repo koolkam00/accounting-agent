@@ -13,8 +13,10 @@ public protocol DrillProgressRepository: RecordHolding {
 }
 
 extension DrillProgressRepository {
+    /// Drill completions are held by the `.drillProgress` repository.
     public static var repositoryKind: RepositoryKind { .drillProgress }
 
+    /// Every completion of every drill, newest first.
     public func allCompletions() async throws -> [DrillCompletion] {
         try await completions(forDrill: nil)
     }

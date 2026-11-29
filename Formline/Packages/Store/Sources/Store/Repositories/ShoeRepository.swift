@@ -5,6 +5,7 @@ import Foundation
 public protocol ShoeRepository: RecordHolding {
     /// Stores the shoe, replacing any stored shoe with the same `id`.
     func save(_ shoe: Shoe) async throws
+    /// The stored shoe, or `nil` when none has this id.
     func shoe(id: UUID) async throws -> Shoe?
     /// Most recently added first. Retired shoes are left out unless asked for.
     func shoes(includingRetired: Bool) async throws -> [Shoe]
@@ -15,6 +16,7 @@ public protocol ShoeRepository: RecordHolding {
 }
 
 extension ShoeRepository {
+    /// Shoes are held by the `.shoes` repository.
     public static var repositoryKind: RepositoryKind { .shoes }
 
     /// Every shoe, retired ones included.

@@ -12,6 +12,7 @@ public enum ExportFile: String, Sendable, CaseIterable {
     case manifest = "manifest.json"
     case readme = "README.txt"
 
+    /// Name of the file inside the export folder.
     public var fileName: String { rawValue }
 
     /// Folder inside the export that holds the media, with one sub-folder per `MediaKind`.

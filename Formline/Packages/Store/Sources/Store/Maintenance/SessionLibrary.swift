@@ -31,7 +31,9 @@ public struct SessionLibrary: Sendable {
             files = try await media.allFiles().filter { MediaFileNaming.sessionID(ofFileNamed: $0.name) == sessionID }
         }
         try await sessions.delete(id: sessionID)
-        try await media.delete(files)
+        // A name the media store rejects cannot name a file inside it, so there is nothing to delete for it,
+        // and it must not stop the session's other files from being deleted.
+        try await media.delete(files.filter { (try? media.url(for: $0)) != nil })
         return true
     }
 

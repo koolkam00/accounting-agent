@@ -6,6 +6,7 @@ public actor InMemoryPainJournalRepository: PainJournalRepository {
     private var entriesByID: [UUID: PainEntry] = [:]
     private var savedPatterns: [StoredPainPattern] = []
 
+    /// Starts empty.
     public init() {}
 
     public func save(_ entry: PainEntry) {

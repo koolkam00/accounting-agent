@@ -3,9 +3,12 @@ import Foundation
 
 /// A repository that could not be emptied.
 public struct ErasureFailure: Sendable, Equatable {
+    /// Which repository failed.
     public var area: RepositoryKind
+    /// The error it gave, for the local log. Not user-facing copy.
     public var reason: String
 
+    /// Records that `area` could not be emptied.
     public init(area: RepositoryKind, reason: String) {
         self.area = area
         self.reason = reason
@@ -18,8 +21,10 @@ public struct ErasureReport: Sendable, Equatable {
     public var before: StoreInventory?
     /// What is still stored afterwards. `nil` when it could not be counted, which also means "not verified".
     public var remaining: StoreInventory?
+    /// Every repository whose `deleteAll` threw. Empty when all of them reported success.
     public var failures: [ErasureFailure]
 
+    /// Creates a report; `DataEraser.eraseEverything()` is what normally does.
     public init(before: StoreInventory?, remaining: StoreInventory?, failures: [ErasureFailure]) {
         self.before = before
         self.remaining = remaining
@@ -38,6 +43,9 @@ public struct DataEraser: Sendable {
     private let repositories: RepositorySet
     private let media: MediaStore
 
+    /// - Parameters:
+    ///   - repositories: Every repository to empty.
+    ///   - media: The media folder to delete. Nothing outside its `root` is touched.
     public init(repositories: RepositorySet, media: MediaStore) {
         self.repositories = repositories
         self.media = media

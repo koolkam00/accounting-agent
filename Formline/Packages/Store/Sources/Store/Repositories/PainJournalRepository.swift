@@ -8,6 +8,7 @@ import Foundation
 public protocol PainJournalRepository: RecordHolding {
     /// Stores the entry, replacing any stored entry with the same `id`.
     func save(_ entry: PainEntry) async throws
+    /// The stored entry, or `nil` when none has this id.
     func entry(id: UUID) async throws -> PainEntry?
     /// Newest first.
     func entries() async throws -> [PainEntry]
@@ -22,5 +23,6 @@ public protocol PainJournalRepository: RecordHolding {
 }
 
 extension PainJournalRepository {
+    /// Pain entries and patterns are held by the `.painJournal` repository.
     public static var repositoryKind: RepositoryKind { .painJournal }
 }

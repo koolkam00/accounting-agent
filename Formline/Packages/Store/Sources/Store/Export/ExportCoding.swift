@@ -3,6 +3,7 @@ import Foundation
 /// The JSON dialect of an export: pretty-printed, keys sorted, dates as `ExportTimestamp` text.
 /// Use `makeDecoder()` to read an export back.
 public enum ExportCoding {
+    /// The encoder every file of an export is written with.
     public static func makeEncoder() -> JSONEncoder {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
@@ -14,6 +15,7 @@ public enum ExportCoding {
         return encoder
     }
 
+    /// Reads what `makeEncoder()` wrote. A date that is not `ExportTimestamp` text fails to decode.
     public static func makeDecoder() -> JSONDecoder {
         let decoder = JSONDecoder()
         decoder.nonConformingFloatDecodingStrategy = .convertFromString(positiveInfinity: "Infinity", negativeInfinity: "-Infinity", nan: "NaN")

@@ -10,6 +10,7 @@ public enum MediaKind: String, Codable, Sendable, CaseIterable {
     /// Small preview image taken from the clip.
     case thumbnail
 
+    /// Name of the kind's folder under the media root.
     public var directoryName: String {
         switch self {
         case .video: "Videos"
@@ -38,9 +39,12 @@ public enum MediaKind: String, Codable, Sendable, CaseIterable {
 
 /// One file in the media folder: its kind (folder) and its name.
 public struct MediaFile: Codable, Sendable, Hashable, Comparable {
+    /// Which folder the file is in.
     public var kind: MediaKind
+    /// The file name alone, never a path.
     public var name: String
 
+    /// Names a file. Nothing is checked here; `MediaStore` rejects a name that would leave its folder.
     public init(kind: MediaKind, name: String) {
         self.kind = kind
         self.name = name
@@ -76,6 +80,7 @@ public struct MediaStoreConfiguration: Sendable, Equatable {
     /// Keep the media folder out of device backups. Videos never leave the phone unless the runner shares them.
     public var excludesFromBackup: Bool
 
+    /// The defaults are the privacy-preserving choice: protected, and out of backups.
     public init(protection: MediaFileProtection = .completeUnlessOpen, excludesFromBackup: Bool = true) {
         self.protection = protection
         self.excludesFromBackup = excludesFromBackup

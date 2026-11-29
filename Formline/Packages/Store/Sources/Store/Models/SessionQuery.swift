@@ -14,6 +14,7 @@ public struct SessionQuery: Sendable, Equatable {
     /// Keep at most this many (the newest); `nil` = all.
     public var limit: Int?
 
+    /// Creates a query. With no arguments it matches every session that is not archived.
     public init(view: CameraView? = nil, environment: CaptureEnvironment? = nil, shoeID: UUID? = nil,
                 includeArchived: Bool = false, limit: Int? = nil) {
         self.view = view
@@ -28,6 +29,7 @@ public struct SessionQuery: Sendable, Equatable {
     /// Every stored session, archived ones included (export, erase, orphan checks).
     public static let everything = SessionQuery(includeArchived: true)
 
+    /// True when the session passes every filter of the query (the limit is not a filter).
     public func matches(_ session: StoredSession) -> Bool {
         if let view, session.view != view { return false }
         if let environment, session.environment != environment { return false }
