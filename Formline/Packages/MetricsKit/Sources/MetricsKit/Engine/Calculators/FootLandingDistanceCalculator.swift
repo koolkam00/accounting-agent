@@ -5,8 +5,8 @@ import Foundation
 /// near-side steps."
 ///
 /// - "Along travel" is the pass's forward axis (perpendicular to gravity), never the image x-axis.
-/// - Positions are the 1-€-smoothed keypoints (no extra low-pass: this is a position, not an angle curve),
-///   interpolated to the exact contact time.
+/// - Positions are the 1-€-smoothed keypoints with the event window (`EventWindow`; this is a position read at
+///   an event, not an angle curve), interpolated to the exact contact time.
 /// - Canonical value is %LL (leg length = override or 0.53 × height); centimetres go in `secondaryValue`.
 /// - Without FootPose keypoints the ankle stands in for the heel: annotated `.ankleFallback`, and the catalog
 ///   caps the tier at `low` with reason `.noFootModel`. Heel and ankle are never mixed within a clip.
@@ -21,7 +21,7 @@ struct FootLandingDistanceCalculator: MetricCalculator {
         let useHeel = context.conditions.footModelAvailable
         let series = context.series
         func footJoint(_ side: BodySide) -> JointName { useHeel ? .heel(side) : .ankle(side) }
-        let curves = context.curves(lowPass: false) { pass, index in
+        let curves = context.curves(smoothing: .eventWindow) { pass, index in
             guard let side = pass.nearSide, let foot = series.position(footJoint(side), at: index),
                   let hipMid = series.hipMid(at: index) else { return nil }
             return pass.along(foot) - pass.along(hipMid)

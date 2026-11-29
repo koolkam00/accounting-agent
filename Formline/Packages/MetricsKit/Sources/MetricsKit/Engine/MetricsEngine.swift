@@ -29,18 +29,28 @@ public struct MetricsEngine: Sendable {
         public var bootstrapSeed: UInt64
         /// Apply the angle low-pass to the hip-height curve of S7.
         public var lowPassesHipHeight: Bool
-        /// Apply the angle low-pass to the foot-angle curve of S9.
-        public var lowPassesFootAngle: Bool
+        /// How angles read at initial contact (S3, S4, S9) are smoothed on top of the 1-€ filter.
+        public var contactAngleSmoothing: ContactAngleSmoothing
 
         public init(minimumCriticalConfidence: Double = 0.3, minimumStepsForInterval: Int = 5, bootstrapResamples: Int = 1000,
-                    bootstrapSeed: UInt64 = 0x466F_726D_6C69_6E65, lowPassesHipHeight: Bool = true, lowPassesFootAngle: Bool = false) {
+                    bootstrapSeed: UInt64 = 0x466F_726D_6C69_6E65, lowPassesHipHeight: Bool = true,
+                    contactAngleSmoothing: ContactAngleSmoothing = .eventWindow) {
             self.minimumCriticalConfidence = minimumCriticalConfidence
             self.minimumStepsForInterval = minimumStepsForInterval
             self.bootstrapResamples = bootstrapResamples
             self.bootstrapSeed = bootstrapSeed
             self.lowPassesHipHeight = lowPassesHipHeight
-            self.lowPassesFootAngle = lowPassesFootAngle
+            self.contactAngleSmoothing = contactAngleSmoothing
         }
+    }
+
+    /// The two ways an angle AT initial contact can be smoothed.
+    public enum ContactAngleSmoothing: Sendable, Equatable, CaseIterable {
+        /// A small Savitzky–Golay window around the event (the default; spec §4.6.1 treats events this way).
+        case eventWindow
+        /// The same 8 Hz zero-phase Butterworth low-pass as the stance-phase curves. Reads knee flexion at contact
+        /// up to 3.6–4.6° high on the synthetic runner; kept so the choice can be re-examined on real footage.
+        case lowPass
     }
 
     public let bands: BandsCatalog

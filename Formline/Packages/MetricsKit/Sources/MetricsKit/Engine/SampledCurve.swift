@@ -7,8 +7,11 @@ import Foundation
 /// grid rather than a shift of everything after it. Short holes are bridged by linear interpolation (and marked
 /// as not measured); longer ones split the curve, and each piece is filtered on its own.
 struct SampledCurve: Sendable, Equatable {
-    /// Holes up to this long are bridged.
+    /// Holes up to this long are bridged (good enough for a maximum or a mean over a stance).
     static let maximumBridgedGapSeconds = 0.05
+    /// A value AT an instant (an initial contact) is only read from a bridge when the measured samples on either
+    /// side of it are no further apart than this: one dropped frame at 60 fps, a few at 240 fps.
+    static let maximumGapAtAnInstantSeconds = 0.035
 
     let startTime: TimeInterval
     /// Seconds between grid samples.
@@ -16,6 +19,8 @@ struct SampledCurve: Sendable, Equatable {
     private(set) var values: [Double?]
     /// False where the value was bridged across a hole.
     private(set) var measured: [Bool]
+    /// For a bridged sample, the time between the measured samples on either side of it; 0 for a measured one.
+    private(set) var bridgedSpan: [TimeInterval]
 
     var isEmpty: Bool { values.isEmpty }
 
@@ -29,6 +34,7 @@ struct SampledCurve: Sendable, Equatable {
             interval = nominalFPS > 0 ? 1 / nominalFPS : 1
             values = []
             measured = []
+            bridgedSpan = []
             return
         }
         var gaps: [Double] = []
@@ -47,25 +53,24 @@ struct SampledCurve: Sendable, Equatable {
             let slot = min(count - 1, max(0, Int(((time - first) / interval).rounded())))
             grid[slot] = sample
         }
-        var isMeasured = grid.map { $0 != nil }
-        Self.bridgeShortGaps(&grid, maximumSlots: Int((Self.maximumBridgedGapSeconds / interval).rounded(.down)))
-        for index in isMeasured.indices where grid[index] == nil { isMeasured[index] = false }
-        values = grid
-        measured = isMeasured
-    }
-
-    private static func bridgeShortGaps(_ grid: inout [Double?], maximumSlots: Int) {
+        measured = grid.map { $0 != nil }
+        var spans = [TimeInterval](repeating: 0, count: count)
+        // Bridge holes whose two measured neighbours are close enough together.
+        let longestBridge = Int((Self.maximumBridgedGapSeconds / interval + 1e-9).rounded(.down))
         var previous: Int?
         for index in grid.indices {
             guard let value = grid[index] else { continue }
-            if let start = previous, index - start > 1, index - start - 1 <= maximumSlots, let startValue = grid[start] {
+            if let start = previous, index - start > 1, index - start <= longestBridge, let startValue = grid[start] {
                 for hole in (start + 1)..<index {
                     let t = Double(hole - start) / Double(index - start)
                     grid[hole] = startValue + t * (value - startValue)
+                    spans[hole] = Double(index - start) * interval
                 }
             }
             previous = index
         }
+        values = grid
+        bridgedSpan = spans
     }
 
     // MARK: - Filtering
@@ -94,6 +99,30 @@ struct SampledCurve: Sendable, Equatable {
         return copy
     }
 
+    /// Savitzky–Golay smoothing of every unbroken stretch (no phase shift; a polynomial of degree
+    /// `polynomialOrder` passes through unchanged). Stretches shorter than the window are left as they are.
+    func savitzkyGolaySmoothed(window: Int, polynomialOrder: Int) -> SampledCurve {
+        guard window > polynomialOrder, window % 2 == 1, window >= 3 else { return self }
+        var copy = self
+        var index = 0
+        while index < values.count {
+            guard values[index] != nil else {
+                index += 1
+                continue
+            }
+            var end = index
+            var stretch: [Double] = []
+            while end < values.count, let value = values[end] {
+                stretch.append(value)
+                end += 1
+            }
+            let smoothed = SignalProcessing.savitzkyGolay(stretch, window: window, polynomialOrder: polynomialOrder)
+            for offset in smoothed.indices { copy.values[index + offset] = smoothed[offset] }
+            index = end
+        }
+        return copy
+    }
+
     /// Subtracts `slope · (t − startTime)` from every sample (removes a linear drift).
     func detrended(slopePerSecond slope: Double) -> SampledCurve {
         guard slope.isFinite, slope != 0 else { return self }
@@ -116,23 +145,28 @@ struct SampledCurve: Sendable, Equatable {
     }
 
     /// The quantity at an exact time, linearly interpolated between the two neighbouring samples.
-    /// `nil` when a neighbour is missing, or when both neighbours were only bridged across a hole.
+    /// `nil` when a neighbour is missing, or when the time falls in a bridged hole longer than
+    /// `maximumGapAtAnInstantSeconds`.
     func value(at time: TimeInterval) -> Double? {
+        value(at: time, maximumGap: Self.maximumGapAtAnInstantSeconds)
+    }
+
+    private func value(at time: TimeInterval, maximumGap: TimeInterval) -> Double? {
         guard let position = gridPosition(of: time) else { return nil }
         let lower = Int(position.rounded(.down))
         let fraction = position - Double(lower)
-        guard let lowerValue = values[lower] else { return nil }
-        if fraction < 1e-9 || lower + 1 >= values.count {
-            return measured[lower] ? lowerValue : nil
-        }
-        guard let upperValue = values[lower + 1], measured[lower] || measured[lower + 1] else { return nil }
+        let limit = maximumGap + 1e-9
+        guard let lowerValue = values[lower], bridgedSpan[lower] <= limit else { return nil }
+        if fraction < 1e-9 || lower + 1 >= values.count { return lowerValue }
+        guard let upperValue = values[lower + 1], bridgedSpan[lower + 1] <= limit else { return nil }
         return lowerValue + fraction * (upperValue - lowerValue)
     }
 
     /// The curve between two times as a polyline: the interpolated end points and every grid sample in between.
     /// `nil` when any of it is missing.
     func polyline(from start: TimeInterval, to end: TimeInterval) -> [(time: TimeInterval, value: Double)]? {
-        guard end >= start, let first = value(at: start), let last = value(at: end),
+        let anyBridge = Self.maximumBridgedGapSeconds
+        guard end >= start, let first = value(at: start, maximumGap: anyBridge), let last = value(at: end, maximumGap: anyBridge),
               let startPosition = gridPosition(of: start), let endPosition = gridPosition(of: end) else { return nil }
         var points: [(time: TimeInterval, value: Double)] = [(start, first)]
         let firstInterior = Int(startPosition.rounded(.down)) + 1

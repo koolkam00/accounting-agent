@@ -7,7 +7,7 @@ struct PeakStanceKneeFlexionCalculator: MetricCalculator {
     let metrics: [MetricID] = [.peakStanceKneeFlexion]
 
     func measure(in context: MeasurementContext) -> [RawMeasurement] {
-        let curves = KneeFlexionCurves.build(context)
+        let curves = KneeFlexionCurves.build(context, smoothing: .lowPass)
         var peaks = StepAccumulator()
         for placed in context.nearSideSteps {
             let step = placed.step

@@ -120,19 +120,21 @@ final class LoopbackWatchTransportAccountingTests: XCTestCase {
         XCTAssertEqual(result.phoneTallies.flatMap(\.refused).count, Self.sendersPerEnd * Self.perSender - 64)
     }
 
-    /// The link closing in the middle of the traffic: whatever was accepted before the close is still read
-    /// after it, and everything after is refused as `closed`.
+    /// The link closing in the middle of the traffic, early or late: whatever was accepted before the close is
+    /// still read after it, and everything after is refused as `closed`.
     func testAClosePartWayThroughLosesNothingThatWasAccepted() async {
-        let result = await exchange(bufferLimit: 10_000) { phone in
-            for _ in 0..<40 { await Task.yield() }
-            phone.close()
-        }
-        assertBooksBalance(received: result.atWatch, tallies: result.phoneTallies, allowed: [.closed], "to the Watch")
-        assertBooksBalance(received: result.atPhone, tallies: result.watchTallies, allowed: [.closed], "to the iPhone")
-        for tally in result.phoneTallies + result.watchTallies {
-            // "For good": once a sender has been told `closed`, none of its later envelopes was accepted.
-            let firstRefusal = tally.outcomes.firstIndex { $0 != nil } ?? tally.outcomes.count
-            XCTAssertTrue(tally.outcomes[firstRefusal...].allSatisfy { $0 == .closed }, "\(tally.outcomes[firstRefusal...].prefix(5))")
+        for yieldsBeforeClosing in [0, 3, 12, 40] {
+            let result = await exchange(bufferLimit: 10_000) { phone in
+                for _ in 0..<yieldsBeforeClosing { await Task.yield() }
+                phone.close()
+            }
+            assertBooksBalance(received: result.atWatch, tallies: result.phoneTallies, allowed: [.closed], "to the Watch")
+            assertBooksBalance(received: result.atPhone, tallies: result.watchTallies, allowed: [.closed], "to the iPhone")
+            for tally in result.phoneTallies + result.watchTallies {
+                // "For good": once a sender has been told `closed`, none of its later envelopes was accepted.
+                let firstRefusal = tally.outcomes.firstIndex { $0 != nil } ?? tally.outcomes.count
+                XCTAssertTrue(tally.outcomes[firstRefusal...].allSatisfy { $0 == .closed }, "\(tally.outcomes[firstRefusal...].prefix(5))")
+            }
         }
     }
 

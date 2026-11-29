@@ -22,7 +22,7 @@ struct VerticalOscillationCalculator: MetricCalculator {
                     .unavailable(.verticalRatio, reasons: [.scaleUncertain])]
         }
         let series = context.series
-        var curves = context.curves(lowPass: context.settings.lowPassesHipHeight) { pass, index in
+        var curves = context.curves(smoothing: context.settings.lowPassesHipHeight ? .lowPass : .none) { pass, index in
             series.hipMid(at: index).map { pass.height($0) }
         }
         for pass in context.passes {

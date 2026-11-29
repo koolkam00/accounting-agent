@@ -208,7 +208,7 @@ final class MetricPresenterTests: XCTestCase {
 
     func testSpokenSummaryReadsAsSentences() {
         let value = Samples.metricValue(.cadence, value: 172, interval95HalfWidth: 2)
-        XCTAssertEqual(presenter().present(value).spokenSummary, "Cadence: 172 spm. plus or minus 2 spm. Typical for your pace. High confidence.")
+        XCTAssertEqual(presenter().present(value).spokenSummary, "Cadence: 172 spm. Plus or minus 2 spm. Typical for your pace. High confidence.")
     }
 
     // MARK: - Comparison

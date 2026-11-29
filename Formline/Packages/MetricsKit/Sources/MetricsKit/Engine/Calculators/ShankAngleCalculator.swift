@@ -1,14 +1,14 @@
 import Core
 import Foundation
 
-/// **S3 Shank angle at IC** — "knee→ankle vs gravity; + = ankle ahead". Near-side steps, angle curve
-/// (1-€ + zero-phase low-pass) read at the exact contact time.
+/// **S3 Shank angle at IC** — "knee→ankle vs gravity; + = ankle ahead". Near-side steps; the angle is read at
+/// the exact contact time from the 1-€-smoothed keypoints with the event window (`EventWindow`).
 struct ShankAngleCalculator: MetricCalculator {
     let metrics: [MetricID] = [.shankAngleAtIC]
 
     func measure(in context: MeasurementContext) -> [RawMeasurement] {
         let series = context.series
-        let curves = context.curves(lowPass: true) { pass, index in
+        let curves = context.curves(smoothing: context.contactAngleSmoothing) { pass, index in
             guard let side = pass.nearSide,
                   let knee = series.position(.knee(side), at: index),
                   let ankle = series.position(.ankle(side), at: index) else { return nil }

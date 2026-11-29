@@ -40,9 +40,13 @@ extension WatchEnvelope: Codable {
     }
 
     /// Writes the four fields. The time is written as a plain number, so the encoder's date setting has no say.
+    ///
+    /// The version written is always `currentSchemaVersion`, the layout this function writes, not the layout
+    /// the envelope was read from. Today the two are the same. Once a build reads more than one layout, an
+    /// envelope read in an older one and passed on must still be labelled with the layout it is written in.
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(schemaVersion, forKey: .schemaVersion)
+        try container.encode(Self.currentSchemaVersion, forKey: .schemaVersion)
         try container.encode(id.uuidString, forKey: .id)
         // Equal envelopes must give equal bytes, and the two zeros are equal times: both are written as 0.
         let seconds = sentAt.timeIntervalSinceReferenceDate

@@ -1,6 +1,17 @@
 import Core
 import Foundation
 
+/// What is applied to a curve on top of the 1-€-smoothed keypoints.
+enum CurveSmoothing: Sendable, Equatable {
+    /// Nothing more.
+    case none
+    /// The zero-phase Butterworth low-pass of `AngleFilter`: for quantities measured OVER a stretch of the curve
+    /// (a maximum, a mean, a range).
+    case lowPass
+    /// The small Savitzky–Golay window of `EventWindow`: for quantities read AT an event.
+    case eventWindow
+}
+
 /// A step together with the reference axes of its pass.
 struct PlacedStep: Sendable {
     let step: Step
@@ -66,10 +77,9 @@ struct MeasurementContext: Sendable {
 
     // MARK: - Curves
 
-    /// One quantity sampled over every frame of every pass, keyed by pass index.
-    /// - Parameter lowPass: add the zero-phase Butterworth low-pass (angle curves); otherwise the values are the
-    ///   1-€-smoothed track's, untouched.
-    func curves(lowPass: Bool, quantity: (PassGeometry, Int) -> Double?) -> [Int: SampledCurve] {
+    /// One quantity sampled over every frame of every pass, keyed by pass index. Positions come from the
+    /// 1-€-smoothed track; `smoothing` says what is added on top.
+    func curves(smoothing: CurveSmoothing, quantity: (PassGeometry, Int) -> Double?) -> [Int: SampledCurve] {
         var result: [Int: SampledCurve] = [:]
         for pass in passes {
             guard let frames = pass.frames(in: series.count) else { continue }
@@ -83,12 +93,27 @@ struct MeasurementContext: Sendable {
                 samples.append(quantity(pass, index))
             }
             var curve = SampledCurve(times: times, samples: samples, nominalFPS: series.nominalFPS)
-            if lowPass {
+            switch smoothing {
+            case .none:
+                break
+            case .lowPass:
                 curve = curve.lowPassed(designCutoffHz: AngleFilter.designCutoffHz(for: conditions.fpsTier), order: AngleFilter.order)
+            case .eventWindow:
+                if let window = EventWindow.samples(for: conditions.fpsTier) {
+                    curve = curve.savitzkyGolaySmoothed(window: window, polynomialOrder: EventWindow.polynomialOrder)
+                }
             }
             result[pass.index] = curve
         }
         return result
+    }
+
+    /// Smoothing for an angle read at initial contact (S3, S4, S9), as chosen in the settings.
+    var contactAngleSmoothing: CurveSmoothing {
+        switch settings.contactAngleSmoothing {
+        case .eventWindow: .eventWindow
+        case .lowPass: .lowPass
+        }
     }
 
     // MARK: - Confidence helpers

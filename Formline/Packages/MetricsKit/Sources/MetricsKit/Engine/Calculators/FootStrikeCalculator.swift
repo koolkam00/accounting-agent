@@ -11,9 +11,9 @@ import Foundation
 ///   subtracted and the value is downgraded with reason `.noStandingCalibration`.
 /// - The pattern is descriptive. No pattern is correct; the status is always `typical` and nothing in the app
 ///   recommends switching.
-/// - Read from the 1-€-smoothed keypoints WITHOUT the extra low-pass (`MetricsEngine.Settings.lowPassesFootAngle`):
-///   the foot goes flat within a few hundredths of a second of landing, far above an 8 Hz cutoff, so a low-pass
-///   would pull every strike angle toward flat.
+/// - Read at the exact contact time with the event window (`EventWindow`), not the 8 Hz low-pass: the foot goes
+///   flat within a few hundredths of a second of landing, so a low-pass pulls every strike angle toward flat
+///   (by up to 2.8° on the synthetic runner).
 struct FootStrikeCalculator: MetricCalculator {
     let metrics: [MetricID] = [.footStrikeAngle]
 
@@ -22,7 +22,7 @@ struct FootStrikeCalculator: MetricCalculator {
             return [.unavailable(.footStrikeAngle, reasons: [.noFootModel])]
         }
         let series = context.series
-        let curves = context.curves(lowPass: context.settings.lowPassesFootAngle) { pass, index in
+        let curves = context.curves(smoothing: context.contactAngleSmoothing) { pass, index in
             guard let side = pass.nearSide,
                   let heel = series.position(.heel(side), at: index),
                   let toe = series.position(.bigToe(side), at: index) else { return nil }

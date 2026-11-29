@@ -1,12 +1,12 @@
 import Core
 import Foundation
 
-/// The near-side knee flexion curve of every pass: `180° − ∠(hip, knee, ankle)`, 1-€-smoothed keypoints plus the
-/// zero-phase low-pass. Shared by S4 (value at IC) and S5 (maximum over stance).
+/// The near-side knee flexion curve of every pass: `180° − ∠(hip, knee, ankle)` from the 1-€-smoothed keypoints.
+/// Shared by S4 (value at IC, event window) and S5 (maximum over stance, zero-phase low-pass).
 enum KneeFlexionCurves {
-    static func build(_ context: MeasurementContext) -> [Int: SampledCurve] {
+    static func build(_ context: MeasurementContext, smoothing: CurveSmoothing) -> [Int: SampledCurve] {
         let series = context.series
-        return context.curves(lowPass: true) { pass, index in
+        return context.curves(smoothing: smoothing) { pass, index in
             guard let side = pass.nearSide,
                   let hip = series.position(.hip(side), at: index),
                   let knee = series.position(.knee(side), at: index),

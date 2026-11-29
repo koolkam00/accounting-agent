@@ -14,7 +14,7 @@ struct TrunkLeanCalculator: MetricCalculator {
 
     func measure(in context: MeasurementContext) -> [RawMeasurement] {
         let series = context.series
-        let curves = context.curves(lowPass: true) { pass, index in
+        let curves = context.curves(smoothing: .lowPass) { pass, index in
             guard let hipMid = series.hipMid(at: index), let shoulderMid = series.shoulderMid(at: index) else { return nil }
             return Angles.angleFromVertical(segment: shoulderMid - hipMid, gravityDown: pass.down, forward: pass.forward)
         }

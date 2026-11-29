@@ -14,6 +14,7 @@ public enum WatchCodingError: Error, Equatable, Sendable, Hashable {
     /// it is empty when the payload as a whole could not be read.
     case malformed(path: String)
     /// The payload is larger than `WatchEnvelope.maximumEncodedBytes`. Carries its size in bytes.
+    /// Thrown when reading, and when writing an envelope that the other side would then refuse to read.
     case payloadTooLarge(Int)
     /// The dictionary holds a value the wire form never uses: a date, raw bytes, a number that is not finite,
     /// or an object that is not a property-list type. It was not examined any further.

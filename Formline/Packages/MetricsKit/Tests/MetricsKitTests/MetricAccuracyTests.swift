@@ -128,4 +128,54 @@ final class MetricAccuracyTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - With detector noise
+
+    /// Looser limits for clips seen by a realistic detector: 2.5 px keypoint noise (more on the far side), jittering
+    /// confidences, 2 % of joints and 1 % of frames missing. Still with exact events, so this is the calculators'
+    /// share of the noise only. Each limit is at or below the metric's MDC.
+    static func noisyTolerance(_ metric: MetricID) -> Double? {
+        switch metric {
+        case .cadence: return 0.05
+        case .footLandingDistance: return 2.0
+        case .shankAngleAtIC: return 2.5
+        case .kneeFlexionAtIC: return 3.0
+        case .peakStanceKneeFlexion: return 2.5
+        case .trunkLean: return 0.5
+        case .verticalOscillation: return 0.8
+        case .verticalRatio: return 0.7
+        case .groundContactTime: return 0.5
+        case .dutyFactor: return 0.1
+        case .footStrikeAngle: return 2.5
+        case .speed: return 0.03
+        case .stepLength: return 1.0
+        default: return nil
+        }
+    }
+
+    func testNoisyClipsStayWithinTheirLimits() throws {
+        let catalog = try Fixtures.catalog()
+        var worst: [MetricID: Double] = [:]
+        for fps in [120.0, 240] {
+            for environment in CaptureEnvironment.allCases {
+                for seed in [UInt64(11), 12, 13] {
+                    var config = Self.config(preset: .noisy, fps: fps, environment: environment, foot: true,
+                                             direction: seed % 2 == 0 ? .rightToLeft : .leftToRight, rollDegrees: Double(seed) - 12)
+                    config.seed = seed
+                    if environment == .treadmill { config.durationSeconds = 8 }
+                    let scenario = try Scenario(config, catalog: catalog)
+                    for metric in MetricID.mvpSideMetrics {
+                        guard let tolerance = Self.noisyTolerance(metric) else { continue }
+                        let error = abs(try XCTUnwrap(scenario.error(metric), "\(metric.rawValue) \(environment) \(fps) seed \(seed)"))
+                        XCTAssertLessThanOrEqual(error, tolerance, "\(metric.rawValue) \(environment.rawValue) \(Int(fps)) fps seed \(seed)")
+                        worst[metric] = max(worst[metric] ?? 0, error)
+                        // Noise never upgrades confidence above the table ceiling.
+                        XCTAssertNotEqual(scenario.tier(metric), .notReported, metric.rawValue)
+                    }
+                }
+            }
+        }
+        print("Largest |measured − true| over 12 noisy synthetic clips (120 and 240 fps, treadmill and outdoor, exact events):")
+        print("  " + MetricID.mvpSideMetrics.map { "\($0.rawValue) \(NumberText.fixed(worst[$0] ?? .nan, decimals: 2))" }.joined(separator: "; "))
+    }
 }

@@ -79,7 +79,7 @@ public struct MetricPresenter: Sendable {
         var spoken: [String] = []
         if let valueText {
             spoken.append("\(MetricCopy.title(for: metric)): \(valueText)")
-            if let intervalText { spoken.append(intervalText.replacingOccurrences(of: "±", with: "plus or minus ")) }
+            if let intervalText { spoken.append(Self.spoken(interval: intervalText)) }
             if let secondaryText { spoken.append(secondaryText) }
             if let statusText { spoken.append(statusText) }
             spoken.append(contentsOf: annotationTexts)
@@ -185,6 +185,12 @@ public struct MetricPresenter: Sendable {
         if usesDefaultSpeed { return "Typical at an easy pace (your speed is unknown): " }
         if bands?.isSpeedAware(metric) == true { return "Typical for runners at your pace: " }
         return "Typical range: "
+    }
+
+    /// "±2 spm" → "Plus or minus 2 spm"; "Estimate ±17 ms" → "Estimate plus or minus 17 ms".
+    private static func spoken(interval text: String) -> String {
+        if text.hasPrefix("±") { return "Plus or minus " + text.dropFirst() }
+        return text.replacingOccurrences(of: "±", with: "plus or minus ")
     }
 
     private static func sentences(_ fragments: [String]) -> String {
