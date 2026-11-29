@@ -143,7 +143,8 @@ public struct MetricValue: Codable, Sendable, Equatable, Identifiable {
     public var value: Double?
     /// S2 only: the same distance in centimetres (canonical is %LL).
     public var secondaryValue: Double?
-    /// Bootstrap 95 % interval over steps, when ≥ 3 steps support one.
+    /// Bootstrap 95 % interval over steps. Only given with ≥ 5 valid steps: with fewer, a percentile bootstrap of
+    /// the median covers far less than 95 % (about 76 % at 3 steps, 87 % at 4), so showing it would overstate certainty.
     public var interval95: ValueInterval?
     public var iqr: Double?
     public var validStepCount: Int

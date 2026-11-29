@@ -9,9 +9,18 @@ public protocol SessionRepository: RecordHolding {
     /// Replaces a session that is already stored. Throws `StoreError.recordNotFound` when it is not, so an edit
     /// can never bring back a session that was deleted in the meantime.
     func update(_ session: StoredSession) async throws
+    /// The stored session, or `nil` when none has this id. Throws `StoreError.corruptPayload` when the session
+    /// is stored but its analysis cannot be decoded.
     func session(id: UUID) async throws -> StoredSession?
-    /// Sessions matching `query`, newest first (see `SessionQuery.apply(to:)`).
+    /// Sessions matching `query`, newest first (see `SessionQuery.apply(to:)`). A stored session whose analysis
+    /// cannot be decoded is left out of the list; it is still counted, erased and covered by
+    /// `referencedMediaFiles()`.
     func sessions(matching query: SessionQuery) async throws -> [StoredSession]
+    /// Every media file any stored session refers to, archived sessions included.
+    ///
+    /// Read from the stored records themselves, never from the decoded analyses: a session whose analysis can no
+    /// longer be decoded still owns its video, pose track and thumbnail, so they must never be taken for orphans.
+    func referencedMediaFiles() async throws -> Set<MediaFile>
     /// Removes the record only; its media files are removed by `SessionLibrary`. Returns false when nothing was stored.
     @discardableResult
     func delete(id: UUID) async throws -> Bool

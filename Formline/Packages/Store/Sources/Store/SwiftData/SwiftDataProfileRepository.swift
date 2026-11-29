@@ -51,7 +51,7 @@ actor SwiftDataProfileRepository: ProfileRepository {
         for entity in try modelContext.fetch(FetchDescriptor<SettingEntity>()) {
             modelContext.delete(entity)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     private func value<Value: Decodable>(_ type: Value.Type, for key: ProfileSettingKey) throws -> Value? {
@@ -66,7 +66,7 @@ actor SwiftDataProfileRepository: ProfileRepository {
         } else {
             modelContext.insert(SettingEntity(settingKey: key.rawValue, payload: payload))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     private func entity(for key: ProfileSettingKey) throws -> SettingEntity? {

@@ -68,7 +68,10 @@ public struct Shoe: Codable, Sendable, Equatable, Identifiable, Hashable {
         self.startingKilometers = startingKilometers
     }
 
-    public var displayName: String { nickname?.isEmpty == false ? nickname! : "\(brand) \(model)" }
+    public var displayName: String {
+        if let nickname, !nickname.isEmpty { return nickname }
+        return "\(brand) \(model)"
+    }
 }
 
 /// Whether the runner was fresh or tired when the clip was filmed (Fresh-vs-Tired comparisons).

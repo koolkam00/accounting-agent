@@ -21,7 +21,7 @@ actor SwiftDataHealthCacheRepository: HealthCacheRepository {
             modelContext.insert(DriftReportEntity(workoutID: cached.workoutID, workoutStart: cached.report.workout.start,
                                                   algorithmVersion: cached.algorithmVersion, payload: payload))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     func driftReport(workoutID: UUID) throws -> CachedDriftReport? {
@@ -45,7 +45,7 @@ actor SwiftDataHealthCacheRepository: HealthCacheRepository {
     func deleteDriftReport(workoutID: UUID) throws -> Bool {
         guard let existing = try reportEntity(workoutID: workoutID) else { return false }
         modelContext.delete(existing)
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
         return true
     }
 
@@ -55,7 +55,7 @@ actor SwiftDataHealthCacheRepository: HealthCacheRepository {
         for entity in stale {
             modelContext.delete(entity)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
         return stale.count
     }
 
@@ -72,7 +72,7 @@ actor SwiftDataHealthCacheRepository: HealthCacheRepository {
         } else if let existing {
             modelContext.delete(existing)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     func shoeID(forWorkout workoutID: UUID) throws -> UUID? {
@@ -91,7 +91,7 @@ actor SwiftDataHealthCacheRepository: HealthCacheRepository {
         for entity in tagged {
             modelContext.delete(entity)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
         return tagged.count
     }
 
@@ -105,7 +105,7 @@ actor SwiftDataHealthCacheRepository: HealthCacheRepository {
             modelContext.insert(WatchMetricSeriesEntity(seriesKey: series.id, workoutID: series.workoutID,
                                                         metricRaw: series.metric.rawValue, payload: payload))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     func watchMetricSeries(workoutID: UUID, metric: MetricID) throws -> WatchMetricSeries? {
@@ -130,7 +130,7 @@ actor SwiftDataHealthCacheRepository: HealthCacheRepository {
         for entity in cached {
             modelContext.delete(entity)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
         return cached.count
     }
 
@@ -154,7 +154,7 @@ actor SwiftDataHealthCacheRepository: HealthCacheRepository {
         for entity in try modelContext.fetch(FetchDescriptor<WatchMetricSeriesEntity>()) {
             modelContext.delete(entity)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     // MARK: Lookups

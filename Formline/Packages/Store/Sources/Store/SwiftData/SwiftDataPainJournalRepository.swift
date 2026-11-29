@@ -17,7 +17,7 @@ actor SwiftDataPainJournalRepository: PainJournalRepository {
         } else {
             modelContext.insert(PainEntryEntity(entryID: entry.id, entryDate: entry.date, payload: payload))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     func entry(id: UUID) throws -> PainEntry? {
@@ -41,21 +41,36 @@ actor SwiftDataPainJournalRepository: PainJournalRepository {
     func delete(id: UUID) throws -> Bool {
         guard let existing = try entryEntity(id: id) else { return false }
         modelContext.delete(existing)
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
         return true
     }
 
+    /// One save for the whole replacement, so it is all or nothing: a failure leaves the saved patterns as they
+    /// were. A pattern whose id is already stored is updated in place rather than deleted and inserted again,
+    /// so a re-used id never meets its old row under the unique constraint.
     func replacePatterns(_ patterns: [StoredPainPattern]) throws {
-        for entity in try modelContext.fetch(FetchDescriptor<PainPatternEntity>()) {
-            modelContext.delete(entity)
-        }
-        // Save the deletions first so a re-used id never meets its old row.
-        try modelContext.save()
+        // Encode before touching the store: a pattern that cannot be encoded must not cost the saved ones.
+        var replacements: [(pattern: StoredPainPattern, payload: Data)] = []
         for pattern in StoredPainPattern.deduplicated(patterns) {
-            modelContext.insert(PainPatternEntity(patternID: pattern.id, computedAt: pattern.computedAt,
-                                                  payload: try PayloadCoding.encode(pattern)))
+            replacements.append((pattern, try PayloadCoding.encode(pattern)))
         }
-        try modelContext.save()
+        var stored: [UUID: PainPatternEntity] = [:]
+        for entity in try modelContext.fetch(FetchDescriptor<PainPatternEntity>()) {
+            stored[entity.patternID] = entity
+        }
+        for replacement in replacements {
+            if let existing = stored.removeValue(forKey: replacement.pattern.id) {
+                existing.computedAt = replacement.pattern.computedAt
+                existing.payload = replacement.payload
+            } else {
+                modelContext.insert(PainPatternEntity(patternID: replacement.pattern.id, computedAt: replacement.pattern.computedAt,
+                                                      payload: replacement.payload))
+            }
+        }
+        for leftover in stored.values {
+            modelContext.delete(leftover)
+        }
+        try modelContext.saveOrRollBack()
     }
 
     func patterns() throws -> [StoredPainPattern] {
@@ -85,7 +100,7 @@ actor SwiftDataPainJournalRepository: PainJournalRepository {
         for entity in try modelContext.fetch(FetchDescriptor<PainPatternEntity>()) {
             modelContext.delete(entity)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     private func entryEntity(id: UUID) throws -> PainEntryEntity? {

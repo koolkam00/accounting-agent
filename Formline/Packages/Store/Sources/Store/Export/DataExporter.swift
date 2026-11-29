@@ -62,8 +62,12 @@ public struct DataExporter: Sendable {
         try FileManager.default.createDirectory(at: mediaFolder, withIntermediateDirectories: true, attributes: nil)
         let copiedMedia = options.includeMedia ? try await media.copyAll(to: mediaFolder) : 0
 
-        let inventory = try await StoreInventory.take(repositories: repositories, media: media)
-        let counts = Dictionary(uniqueKeysWithValues: inventory.recordCounts.map { ($0.key.rawValue, $0.value) })
+        // The manifest says what is IN the export: when media was left out, its record kinds count zero.
+        var included = try await StoreInventory.take(repositories: repositories, media: media).recordCounts
+        if !options.includeMedia {
+            for kind in MediaStore.recordKinds { included[kind] = 0 }
+        }
+        let counts = Dictionary(uniqueKeysWithValues: included.map { ($0.key.rawValue, $0.value) })
         let manifest = ExportManifest(formatVersion: ExportFile.formatVersion, exportedAt: exportedAt,
                                       includesMedia: options.includeMedia, recordCounts: counts, mediaFileCount: copiedMedia)
         try Self.write(manifest, to: .manifest, in: folder, using: encoder)

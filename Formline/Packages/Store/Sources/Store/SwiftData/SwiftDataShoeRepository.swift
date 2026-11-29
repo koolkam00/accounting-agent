@@ -17,7 +17,7 @@ actor SwiftDataShoeRepository: ShoeRepository {
         } else {
             modelContext.insert(ShoeEntity(shoeID: shoe.id, addedAt: shoe.addedAt, isRetired: shoe.retiredAt != nil, payload: payload))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     func shoe(id: UUID) throws -> Shoe? {
@@ -44,7 +44,7 @@ actor SwiftDataShoeRepository: ShoeRepository {
     func delete(id: UUID) throws -> Bool {
         guard let existing = try entity(id: id) else { return false }
         modelContext.delete(existing)
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
         return true
     }
 
@@ -56,7 +56,7 @@ actor SwiftDataShoeRepository: ShoeRepository {
         for entity in try modelContext.fetch(FetchDescriptor<ShoeEntity>()) {
             modelContext.delete(entity)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     private func entity(id: UUID) throws -> ShoeEntity? {

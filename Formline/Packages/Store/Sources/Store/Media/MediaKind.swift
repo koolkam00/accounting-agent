@@ -46,9 +46,20 @@ public struct MediaFile: Codable, Sendable, Hashable, Comparable {
         self.name = name
     }
 
+    /// Orders by folder, then by name, so a list of files reads like a directory listing.
     public static func < (lhs: MediaFile, rhs: MediaFile) -> Bool {
         if lhs.kind != rhs.kind { return lhs.kind.directoryName < rhs.kind.directoryName }
         return lhs.name < rhs.name
+    }
+
+    /// The files behind the three name columns of a session, in video, pose track, thumbnail order.
+    /// One place for the rule, so a decoded `StoredSession` and an undecoded stored row cannot disagree.
+    static func files(videoFileName: String?, poseTrackFileName: String?, thumbnailFileName: String?) -> [MediaFile] {
+        var files: [MediaFile] = []
+        if let videoFileName { files.append(MediaFile(kind: .video, name: videoFileName)) }
+        if let poseTrackFileName { files.append(MediaFile(kind: .poseTrack, name: poseTrackFileName)) }
+        if let thumbnailFileName { files.append(MediaFile(kind: .thumbnail, name: thumbnailFileName)) }
+        return files
     }
 }
 

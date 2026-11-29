@@ -40,17 +40,5 @@ extension MetricID {
     }
 
     /// Unit suffix for display in metric units, e.g. "spm". Imperial conversion happens in the formatters.
-    public var unitSymbol: String {
-        switch unit {
-        case .stepsPerMinute: "spm"
-        case .percentLegLength: "% leg length"
-        case .centimeters: "cm"
-        case .degrees: "°"
-        case .milliseconds: "ms"
-        case .percent: "%"
-        case .metersPerSecond: "m/s"
-        case .watts: "W"
-        case .beatsPerMinute: "bpm"
-        }
-    }
+    public var unitSymbol: String { unit.symbol }
 }

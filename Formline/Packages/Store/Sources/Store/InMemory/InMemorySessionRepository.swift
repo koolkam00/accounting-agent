@@ -28,6 +28,10 @@ public actor InMemorySessionRepository: SessionRepository {
         query.apply(to: Array(storage.values))
     }
 
+    public func referencedMediaFiles() -> Set<MediaFile> {
+        Set(storage.values.flatMap(\.mediaFiles))
+    }
+
     @discardableResult
     public func delete(id: UUID) -> Bool {
         storage.removeValue(forKey: id) != nil

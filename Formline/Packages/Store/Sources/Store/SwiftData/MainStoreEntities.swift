@@ -46,6 +46,11 @@ final class SessionEntity {
         analysisPayload = row.analysisPayload
     }
 
+    /// The media files the session refers to, from the three name columns only (the payload is not decoded).
+    var mediaFiles: [MediaFile] {
+        MediaFile.files(videoFileName: videoFileName, poseTrackFileName: poseTrackFileName, thumbnailFileName: thumbnailFileName)
+    }
+
     var row: SessionRow {
         SessionRow(sessionID: sessionID, capturedAt: capturedAt, viewRaw: viewRaw, environmentRaw: environmentRaw,
                    isArchived: isArchived, videoFileName: videoFileName, poseTrackFileName: poseTrackFileName,

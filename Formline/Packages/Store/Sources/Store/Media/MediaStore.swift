@@ -45,21 +45,25 @@ public actor MediaStore: RecordHolding {
 
     /// Moves or copies a file into the store and returns its new name, `<session id>.<extension>`.
     /// A file already stored for the same session and kind under that name is replaced.
+    /// Throws `StoreError.fileNotFound` when `source` does not exist or is not a plain file.
     @discardableResult
     public func importFile(at source: URL, as kind: MediaKind, sessionID: UUID, mode: MediaImportMode = .move) throws -> String {
         let fileManager = FileManager.default
-        guard fileManager.fileExists(atPath: source.path) else {
+        // A clip is one plain file. A missing source, a folder or a dangling link is refused before anything is
+        // created or replaced. A link to a file is followed first, so the file itself is stored, never a link.
+        let file = source.resolvingSymlinksInPath()
+        guard fileManager.fileExists(atPath: file.path), Self.isRegularFile(file) else {
             throw StoreError.fileNotFound(source.lastPathComponent)
         }
         let name = MediaFileNaming.fileName(sessionID: sessionID, kind: kind, sourceName: source.lastPathComponent)
         let destination = try prepareDirectory(for: kind).appendingPathComponent(name, isDirectory: false)
-        if source.standardizedFileURL.path == destination.standardizedFileURL.path { return name }
+        if file.path == destination.resolvingSymlinksInPath().path { return name }
         if fileManager.fileExists(atPath: destination.path) {
             try fileManager.removeItem(at: destination)
         }
         switch mode {
-        case .move: try fileManager.moveItem(at: source, to: destination)
-        case .copy: try fileManager.copyItem(at: source, to: destination)
+        case .move: try fileManager.moveItem(at: file, to: destination)
+        case .copy: try fileManager.copyItem(at: file, to: destination)
         }
         applyProtection(to: destination)
         return name
@@ -95,16 +99,19 @@ public actor MediaStore: RecordHolding {
 
     // MARK: Listing
 
-    /// Files of one kind, ordered by name. Hidden files are ignored.
+    /// Files of one kind, ordered by name. Only regular files count as media: hidden files, sub-folders and
+    /// symbolic links are ignored, so listing, counting, exporting and the orphan sweep never follow a link
+    /// out of the media folder.
     public func files(of kind: MediaKind) throws -> [MediaFile] {
         let directory = directory(for: kind)
         guard FileManager.default.fileExists(atPath: directory.path) else { return [] }
         return try FileManager.default.contentsOfDirectory(atPath: directory.path)
-            .filter(MediaFileNaming.isValid)
+            .filter { MediaFileNaming.isValid($0) && Self.isRegularFile(directory.appendingPathComponent($0, isDirectory: false)) }
             .sorted()
             .map { MediaFile(kind: kind, name: $0) }
     }
 
+    /// Every media file of every kind, ordered by folder and then by name.
     public func allFiles() throws -> [MediaFile] {
         try MediaKind.allCases.flatMap { try files(of: $0) }.sorted()
     }
@@ -168,6 +175,14 @@ public actor MediaStore: RecordHolding {
             }
         }
         return copied
+    }
+
+    // MARK: File kinds
+
+    /// True for a plain file. The item itself is examined: a symbolic link is a link, whatever it points at.
+    private static func isRegularFile(_ url: URL) -> Bool {
+        let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
+        return (attributes?[.type] as? FileAttributeType) == .typeRegular
     }
 
     // MARK: Folders and iOS file attributes

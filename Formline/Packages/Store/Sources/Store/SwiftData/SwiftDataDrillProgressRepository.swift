@@ -18,7 +18,7 @@ actor SwiftDataDrillProgressRepository: DrillProgressRepository {
             modelContext.insert(DrillCompletionEntity(completionID: completion.id, drillID: completion.drillID,
                                                       completedAt: completion.completedAt, payload: payload))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     func completions(forDrill drillID: String?) throws -> [DrillCompletion] {
@@ -42,7 +42,7 @@ actor SwiftDataDrillProgressRepository: DrillProgressRepository {
     func delete(id: UUID) throws -> Bool {
         guard let existing = try entity(id: id) else { return false }
         modelContext.delete(existing)
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
         return true
     }
 
@@ -54,7 +54,7 @@ actor SwiftDataDrillProgressRepository: DrillProgressRepository {
         for entity in try modelContext.fetch(FetchDescriptor<DrillCompletionEntity>()) {
             modelContext.delete(entity)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     private func entity(id: UUID) throws -> DrillCompletionEntity? {

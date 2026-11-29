@@ -35,11 +35,7 @@ public struct StoredSession: Codable, Sendable, Equatable, Identifiable {
 
     /// The media files this session refers to.
     public var mediaFiles: [MediaFile] {
-        var files: [MediaFile] = []
-        if let videoFileName { files.append(MediaFile(kind: .video, name: videoFileName)) }
-        if let poseTrackFileName { files.append(MediaFile(kind: .poseTrack, name: poseTrackFileName)) }
-        if let thumbnailFileName { files.append(MediaFile(kind: .thumbnail, name: thumbnailFileName)) }
-        return files
+        MediaFile.files(videoFileName: videoFileName, poseTrackFileName: poseTrackFileName, thumbnailFileName: thumbnailFileName)
     }
 
     /// History order: newest capture first; ties broken by newest analysis, then by id so the order is stable.

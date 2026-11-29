@@ -43,7 +43,8 @@ public struct ExportManifest: Codable, Sendable, Equatable {
     public var formatVersion: Int
     public var exportedAt: Date
     public var includesMedia: Bool
-    /// Records per `RecordKind.rawValue`.
+    /// Records in the export per `RecordKind.rawValue`, with an entry for every kind. `sessionVideo` and
+    /// `poseTrack` are 0 when media was left out.
     public var recordCounts: [String: Int]
     /// Media files copied into the export (0 when media was left out).
     public var mediaFileCount: Int

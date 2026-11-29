@@ -15,7 +15,7 @@ actor SwiftDataSessionRepository: SessionRepository {
         } else {
             modelContext.insert(SessionEntity(row))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     func update(_ session: StoredSession) throws {
@@ -23,7 +23,7 @@ actor SwiftDataSessionRepository: SessionRepository {
             throw StoreError.recordNotFound(.session, id: session.id.uuidString)
         }
         existing.apply(try SessionRow(session))
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     func session(id: UUID) throws -> StoredSession? {
@@ -49,11 +49,21 @@ actor SwiftDataSessionRepository: SessionRepository {
         return query.apply(to: stored)
     }
 
+    /// Reads the name columns of every row. Nothing is decoded, so a session with an unreadable payload keeps
+    /// its files out of the orphan sweep.
+    func referencedMediaFiles() throws -> Set<MediaFile> {
+        var files: Set<MediaFile> = []
+        for entity in try modelContext.fetch(FetchDescriptor<SessionEntity>()) {
+            files.formUnion(entity.mediaFiles)
+        }
+        return files
+    }
+
     @discardableResult
     func delete(id: UUID) throws -> Bool {
         guard let existing = try entity(id: id) else { return false }
         modelContext.delete(existing)
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
         return true
     }
 
@@ -65,7 +75,7 @@ actor SwiftDataSessionRepository: SessionRepository {
         for entity in try modelContext.fetch(FetchDescriptor<SessionEntity>()) {
             modelContext.delete(entity)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollBack()
     }
 
     private func entity(id: UUID) throws -> SessionEntity? {

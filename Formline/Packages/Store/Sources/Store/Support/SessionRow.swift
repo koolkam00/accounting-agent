@@ -42,6 +42,12 @@ struct SessionRow: Equatable, Sendable {
                   analysisPayload: try PayloadCoding.encode(session.analysis))
     }
 
+    /// The media files the row refers to. Read from the name columns only, so it also works for a row whose
+    /// payload can no longer be decoded: such a session still owns its files.
+    var mediaFiles: [MediaFile] {
+        MediaFile.files(videoFileName: videoFileName, poseTrackFileName: poseTrackFileName, thumbnailFileName: thumbnailFileName)
+    }
+
     /// Rebuilds the session. The payload is the source of truth; the copied columns are only an index.
     func storedSession() throws -> StoredSession {
         let analysis = try PayloadCoding.decode(SessionAnalysis.self, from: analysisPayload, kind: .session, id: sessionID.uuidString)
