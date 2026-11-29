@@ -1,0 +1,247 @@
+# Formline — XcodeGen manifest (https://github.com/yonaskolb/XcodeGen, ProjectSpec 2.49).
+#
+#   Scripts/bootstrap.sh        installs XcodeGen if needed and runs `xcodegen generate`
+#
+# The generated Formline.xcodeproj, App/Info.plist and WatchApp/Info.plist are build products of this
+# file and are git-ignored. Edit this file, never the generated ones.
+#
+# No development team is set here. Simulator builds need none; for a device build pick your team in
+# Xcode's Signing & Capabilities tab, or pass DEVELOPMENT_TEAM=<id> to xcodebuild.
+
+name: Formline
+
+options:
+  minimumXcodeGenVersion: 2.47.0   # first release that writes projects Xcode 27.2 can open
+  bundleIdPrefix: app.formline
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "18.0"
+    watchOS: "11.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"           # Swift 6 language mode: complete concurrency checking
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+
+# One local SwiftPM package per module (contract B1/B2), plus the shared data files.
+packages:
+  Core:
+    path: Packages/Core
+  DesignSystem:
+    path: Packages/DesignSystem
+  CaptureKit:
+    path: Packages/CaptureKit
+  PoseKit:
+    path: Packages/PoseKit
+  GaitKit:
+    path: Packages/GaitKit
+  MetricsKit:
+    path: Packages/MetricsKit
+  AnalysisKit:
+    path: Packages/AnalysisKit
+  HealthKitBridge:
+    path: Packages/HealthKitBridge
+  WatchBridge:
+    path: Packages/WatchBridge
+  Store:
+    path: Packages/Store
+  Sync:
+    path: Packages/Sync
+  Coaching:
+    path: Packages/Coaching
+  Entitlements:
+    path: Packages/Entitlements
+  Analytics:
+    path: Packages/Analytics
+  TestSupport:
+    path: Packages/TestSupport
+  FormlineResources:               # the folder is Resources/; its library product is FormlineResources
+    path: Resources
+
+targets:
+  # ---------------------------------------------------------------------------------------------
+  # iOS / iPadOS app. Thin SwiftUI views and the composition root; all logic lives in the packages.
+  # ---------------------------------------------------------------------------------------------
+  Formline:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - ".gitignore"
+    dependencies:
+      - package: Core
+        product: Core
+      - package: DesignSystem
+        product: DesignSystem
+      - package: CaptureKit
+        product: CaptureKit
+      - package: PoseKit
+        product: PoseKit
+      - package: GaitKit
+        product: GaitKit
+      - package: MetricsKit
+        product: MetricsKit
+      - package: AnalysisKit
+        product: AnalysisKit
+      - package: HealthKitBridge
+        product: HealthKitBridge
+      - package: WatchBridge
+        product: WatchBridge
+      - package: Store
+        product: Store
+      - package: Sync
+        product: Sync
+      - package: Coaching
+        product: Coaching
+      - package: Entitlements
+        product: Entitlements
+      - package: Analytics
+        product: Analytics
+      - package: TestSupport      # linked into the app on purpose: it provides simulated mode (contract B4)
+        product: TestSupport
+      - package: FormlineResources
+        product: FormlineResources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.formline.ios
+        PRODUCT_NAME: Formline
+        TARGETED_DEVICE_FAMILY: "1,2"          # iPhone and iPad
+        CODE_SIGN_ENTITLEMENTS: App/Formline.entitlements
+        ENABLE_PREVIEWS: "YES"
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Formline
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIImageRespectsSafeAreaInsets: false   # plain system-background launch screen, no storyboard
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+
+        # Purpose strings: EXACTLY these three, worded as in contract C2. No other usage-description
+        # key may be added here: the hard constraints rule out every other permission, and
+        # Tests/AppTests/BundleConfigurationTests.swift checks the bundled Info.plist for exactly this set.
+        NSCameraUsageDescription: "Formline films your run to measure your running form. Video is analysed on this iPhone and stays here unless you share it."
+        NSMotionUsageDescription: "Formline uses motion sensors to check the phone is level and steady while filming."
+        NSHealthShareUsageDescription: "Formline reads your running workouts to show how your form changes during a run. It never writes to Health, and this data stays on this device."
+
+        # BGContinuedProcessingTask (iOS 26+): every submitted identifier must be permitted here and
+        # start with the bundle identifier. The trailing ".*" is the wildcard form for per-run
+        # identifiers; see App/Composition/BackgroundTaskIdentifiers.swift.
+        BGTaskSchedulerPermittedIdentifiers:
+          - app.formline.ios.analysis.*
+        UIBackgroundModes:
+          - processing
+
+  # ---------------------------------------------------------------------------------------------
+  # Unit tests hosted by the app (xcodebuild only). Package logic is tested in each package.
+  # ---------------------------------------------------------------------------------------------
+  FormlineTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/AppTests
+    dependencies:
+      - target: Formline
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.formline.ios.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+
+  # ---------------------------------------------------------------------------------------------
+  # UI tests. They always launch the app with `-FormlineSimulated YES`.
+  # ---------------------------------------------------------------------------------------------
+  FormlineUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: Formline
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.formline.ios.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+
+  # ---------------------------------------------------------------------------------------------
+  # watchOS app (single-target, SwiftUI life cycle). MVP: an empty app that compiles.
+  # It is NOT embedded in the iOS app yet; the Watch features are v1.1 (flag watchCompanion).
+  # ---------------------------------------------------------------------------------------------
+  FormlineWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: WatchApp
+        excludes:
+          - ".gitignore"
+    settings:
+      base:
+        # A companion watch app's identifier must start with the iOS app's identifier.
+        PRODUCT_BUNDLE_IDENTIFIER: app.formline.ios.watchkitapp
+        PRODUCT_NAME: FormlineWatch
+        ENABLE_PREVIEWS: "YES"
+    info:
+      path: WatchApp/Info.plist
+      properties:
+        CFBundleDisplayName: Formline
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: app.formline.ios
+
+schemes:
+  Formline:
+    build:
+      targets:
+        Formline: all
+        FormlineTests: [test]
+        FormlineUITests: [test]
+    run:
+      config: Debug
+      executable: Formline
+      # Local StoreKit testing: products come from this file instead of App Store Connect. The file
+      # sits in the Resources package folder (visible in the navigator there) and is in no target,
+      # so it never ships in the app bundle.
+      storeKitConfiguration: Resources/Formline.storekit
+      commandLineArguments:
+        "-FormlineSimulated YES": false   # tick in the scheme editor to run a device on simulated data
+    test:
+      config: Debug
+      targets:
+        - FormlineTests
+        - FormlineUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  FormlineWatch:
+    build:
+      targets:
+        FormlineWatch: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
