@@ -28,3 +28,12 @@ reports/*.json
 *.log
 .python-version
 .streamlit/secrets.toml
+
+# Formline (Swift / Xcode)
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcresult
+Formline/Formline.xcodeproj/
+Formline/Packages/*/Package.resolved
