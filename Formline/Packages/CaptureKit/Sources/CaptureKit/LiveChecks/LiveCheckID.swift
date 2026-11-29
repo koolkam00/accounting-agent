@@ -21,8 +21,8 @@ public enum LiveCheckID: String, Codable, Sendable, CaseIterable, Hashable {
     case lensHeight
     case shutterSpeed
 
-    /// What a check looks at. While armed or recording only `.setup` and `.device` checks can stop the capture:
-    /// outdoors the runner is meant to leave the picture.
+    /// What a check looks at. Once the capture is armed only `.setup` and `.device` checks can send it back to
+    /// the start: outdoors the runner is meant to leave the picture then.
     public enum Category: String, Codable, Sendable, CaseIterable {
         /// Things the runner enters before walking away from the phone.
         case setup

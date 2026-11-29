@@ -149,22 +149,25 @@ final class LoopbackWatchTransportAccountingTests: XCTestCase {
         let gaveUp = await withTaskGroup(of: Int.self) { group in
             for sender in 0..<senders {
                 group.addTask {
-                    var abandoned = 0
+                    // Giving way this many times in all without getting anywhere means the reader is not being
+                    // served: the sender stops and the test fails, instead of waiting for ever.
+                    var patience = 5_000_000
                     for sequence in 0..<perSender {
                         let envelope = Fixtures.envelope(.liveForm(.empty), number: sender * 1000 + sequence)
                         var delivered = false
-                        var attempts = 0
-                        while !delivered && attempts < 2_000_000 {
-                            attempts += 1
+                        while !delivered {
                             switch await transportError({ try await phone.send(envelope) }) {
-                            case nil: delivered = true
-                            case .receiverBackedUp?: await Task.yield()
-                            default: attempts = .max
+                            case nil:
+                                delivered = true
+                            case .receiverBackedUp? where patience > 0:
+                                patience -= 1
+                                await Task.yield()
+                            default:
+                                return perSender - sequence
                             }
                         }
-                        if !delivered { abandoned += 1 }
                     }
-                    return abandoned
+                    return 0
                 }
             }
             var total = 0

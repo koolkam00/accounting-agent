@@ -55,7 +55,8 @@ extension CaptureCoordinator {
         let runner = RunnerCandidate.pick(from: people, gravityDown: gravity, minimumConfidence: minimumConfidence)
         let input = LiveCheckInput(
             pose: runner, frameSize: frame.size, motion: motion,
-            selectedFrameRate: conditions.selectedFrameRate ?? description?.nominalFPS,
+            // The rate of the frames actually arriving; the camera's own report is the fallback.
+            selectedFrameRate: description?.nominalFPS ?? conditions.selectedFrameRate,
             exposureDurationSeconds: conditions.exposureDurationSeconds, iso: conditions.iso, peopleCount: people.count,
             freeDiskBytes: conditions.freeDiskBytes, thermalState: conditions.thermalState,
             fieldOfViewDegrees: conditions.fieldOfViewDegrees, view: request.view, environment: request.environment,

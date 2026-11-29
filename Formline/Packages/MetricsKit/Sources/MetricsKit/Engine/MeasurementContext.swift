@@ -1,17 +1,6 @@
 import Core
 import Foundation
 
-/// What is applied to a curve on top of the 1-€-smoothed keypoints.
-enum CurveSmoothing: Sendable, Equatable {
-    /// Nothing more.
-    case none
-    /// The zero-phase Butterworth low-pass of `AngleFilter`: for quantities measured OVER a stretch of the curve
-    /// (a maximum, a mean, a range).
-    case lowPass
-    /// The small Savitzky–Golay window of `EventWindow`: for quantities read AT an event.
-    case eventWindow
-}
-
 /// A step together with the reference axes of its pass.
 struct PlacedStep: Sendable {
     let step: Step
@@ -130,19 +119,4 @@ struct MeasurementContext: Sendable {
         let confidence = series.confidence(of: joints, at: frameIndex)
         return confidence.minimum >= settings.minimumCriticalConfidence ? confidence.mean : nil
     }
-}
-
-/// Running sums for the things every per-step calculator collects.
-struct StepAccumulator: Sendable {
-    private(set) var samples: [Double] = []
-    private(set) var confidences: [Double] = []
-
-    mutating func add(_ sample: Double, confidence: Double) {
-        guard sample.isFinite else { return }
-        samples.append(sample)
-        confidences.append(confidence)
-    }
-
-    var count: Int { samples.count }
-    var meanConfidence: Double { Stats.mean(confidences) ?? 0 }
 }

@@ -22,7 +22,7 @@ struct CaptureMetadataBuilder: Sendable {
     func metadata(for input: Input) -> CaptureMetadata {
         let request = input.request
         let size = input.description.size
-        let fps = input.conditions.selectedFrameRate ?? input.description.nominalFPS
+        let fps = input.description.nominalFPS
         let gravity = input.statistics.gravityDown
         let standingShare = input.standingPose.flatMap {
             RunnerFraming.measure(pose: $0, frameSize: size, gravityDown: input.standingMotion?.gravityDown ?? gravity ?? .imageDown,

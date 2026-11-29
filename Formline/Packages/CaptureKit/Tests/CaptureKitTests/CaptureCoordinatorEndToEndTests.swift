@@ -244,6 +244,11 @@ final class CaptureCoordinatorEndToEndTests: XCTestCase {
 
         XCTAssertEqual(clip.metadata.environment, .outdoor)
         XCTAssertNil(clip.metadata.treadmillBeltSpeedMetersPerSecond)
+        // The clip's frame rate is that of the frames that arrived (60), whatever the camera conditions claim (240).
+        XCTAssertEqual(clip.metadata.nominalFPS, 60)
+        XCTAssertEqual(clip.metadata.fingerprint.fpsTier, .fps60)
+        XCTAssertEqual(clip.metadata.quality.frameRate, 0.6)
+        XCTAssertEqual(snapshots.last?.checks[.frameRate]?.state, .warn)
         XCTAssertEqual(clip.metadata.fingerprint.nearSide, .right, "calibrated facing the first direction of travel")
         XCTAssertNotNil(clip.metadata.calibration)
         // 31 % of the picture height: full marks for size.
