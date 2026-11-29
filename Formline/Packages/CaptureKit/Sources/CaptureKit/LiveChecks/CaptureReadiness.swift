@@ -1,6 +1,10 @@
 import Foundation
 
 /// Whether recording may start: every blocking check is `.pass` or `.warn`, and has been for a moment.
+///
+/// Made by `ReadinessDebouncer`, which steadies `isReady` and `isDeviceReady`: readiness is reached only after
+/// the checks have held for the debounce period, and is not lost to a one-frame blip. So for a moment `isReady`
+/// can still be true while `blockingCheckIDs` lists a check; `isPassingNow` is the unsteadied truth.
 public struct CaptureReadiness: Sendable, Equatable {
     /// True once no blocking check has been failing or unknown for the whole debounce period.
     public var isReady: Bool

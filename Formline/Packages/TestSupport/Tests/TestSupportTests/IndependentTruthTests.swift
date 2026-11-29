@@ -171,7 +171,8 @@ final class IndependentTruthTests: XCTestCase {
     /// Spec S1: "count(IC) ÷ (t_lastIC − t_firstIC) × 60". N contacts span N − 1 steps, so the literal formula
     /// overstates cadence by N/(N − 1); truth counts step intervals and equals the configured cadence.
     func testCadenceTruthCountsStepIntervalsNotContacts() throws {
-        for cadence in [152.0, 170, 188] {
+        let cadences: [Double] = [152, 170, 188]
+        for cadence in cadences {
             var config = SyntheticRunnerConfig.typical
             config.cadenceSPM = cadence
             config.contactTimeMs = 230

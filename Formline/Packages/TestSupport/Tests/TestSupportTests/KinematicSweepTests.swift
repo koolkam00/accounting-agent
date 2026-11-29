@@ -139,15 +139,61 @@ final class KinematicSweepTests: XCTestCase {
         }
         XCTAssertGreaterThanOrEqual(checked, 40)
     }
+
+    /// The same promise away from the grid: 150 seeded random gaits in which every gait target moves at once
+    /// (including left/right asymmetry, body size and the side facing the camera).
+    func testRandomGaitsEitherGenerateAValidGaitOrAreRefused() throws {
+        var random = SeededGenerator(seed: 0x5EED_2026)
+        func uniform(_ range: ClosedRange<Double>) -> Double { range.lowerBound + (range.upperBound - range.lowerBound) * random.nextUniform() }
+        var generated = 0
+        var refused = 0
+        for index in 0..<150 {
+            var config = SyntheticRunnerConfig()
+            config.durationSeconds = 1.5
+            config.fps = 240
+            config.speedMetersPerSecond = uniform(2.5...5.0)
+            config.cadenceSPM = uniform(150...200)
+            config.contactTimeMs = uniform(150...300)
+            config.footLandingFractionOfLegLength = uniform(0.05...0.32)
+            config.kneeFlexionAtICDegrees = uniform(3...28)
+            config.peakStanceKneeFlexionDegrees = uniform(35...55)
+            config.footStrikeAngleDegrees = uniform(-12...24)
+            config.verticalOscillationCm = uniform(5...12)
+            config.trunkLeanDegrees = uniform(-5...15)
+            config.runnerHeightMeters = uniform(1.5...2.0)
+            config.contactTimeAsymmetryMs = index % 3 == 0 ? uniform(-20...20) : 0
+            config.footLandingAsymmetryFraction = index % 3 == 1 ? uniform(-0.03...0.03) : 0
+            config.treadmillNearSide = index % 2 == 0 ? .right : .left
+            let label = "random gait \(index) (\(config.speedMetersPerSecond) m/s, \(config.cadenceSPM) spm, contact \(config.contactTimeMs) ms)"
+            switch attempt(config, label) {
+            case .generated(let run):
+                try assertKinematicInvariants(run, label)
+                generated += 1
+            case .infeasible:
+                refused += 1
+            case nil:
+                break
+            }
+        }
+        XCTAssertGreaterThan(generated, 30, "\(generated) generated, \(refused) refused")
+        XCTAssertGreaterThan(refused, 30, "\(generated) generated, \(refused) refused")
+    }
 }
 
 // MARK: - Invariants every generated treadmill clip must satisfy
 
 extension KinematicSweepTests {
-    private static let bones: [(JointName, JointName)] = BodySide.allCases.flatMap { side in
-        [(JointName.hip(side), JointName.knee(side)), (.knee(side), .ankle(side)), (.ankle(side), .heel(side)), (.heel(side), .bigToe(side)),
-         (.heel(side), .smallToe(side)), (.ankle(side), .bigToe(side)), (.shoulder(side), .elbow(side)), (.elbow(side), .wrist(side))]
-    } + [(.root, .neck), (.neck, .nose)]
+    private static let bones: [(JointName, JointName)] = {
+        var pairs: [(JointName, JointName)] = [(.root, .neck), (.neck, .nose)]
+        for side in BodySide.allCases {
+            let limbs: [(JointName, JointName)] = [
+                (.hip(side), .knee(side)), (.knee(side), .ankle(side)), (.ankle(side), .heel(side)), (.heel(side), .bigToe(side)),
+                (.heel(side), .smallToe(side)), (.ankle(side), .bigToe(side)), (.shoulder(side), .elbow(side)), (.elbow(side), .wrist(side)),
+            ]
+            pairs += limbs
+        }
+        return pairs
+    }()
 
     fileprivate func assertKinematicInvariants(_ run: SyntheticRun, _ label: String, file: StaticString = #filePath, line: UInt = #line) throws {
         let config = run.config
@@ -162,8 +208,12 @@ extension KinematicSweepTests {
 
         // Truth: the timing targets are met exactly and running has a flight phase.
         let truth = run.truth
-        XCTAssertEqual(try XCTUnwrap(truth.values[.cadence]), config.cadenceSPM, accuracy: 1e-9, label, file: file, line: line)
-        XCTAssertEqual(try XCTUnwrap(truth.values[.groundContactTime]), config.contactTimeMs, accuracy: 1e-6, label, file: file, line: line)
+        // (An odd number of step intervals with unequal left and right step times shifts the cadence slightly.)
+        XCTAssertEqual(try XCTUnwrap(truth.values[.cadence]), config.cadenceSPM, accuracy: config.contactTimeAsymmetryMs == 0 ? 1e-9 : 1.5,
+                       label, file: file, line: line)
+        // With a contact-time asymmetry the median over both feet is one foot's time or the mean of the two.
+        XCTAssertEqual(try XCTUnwrap(truth.values[.groundContactTime]), config.contactTimeMs, accuracy: abs(config.contactTimeAsymmetryMs) / 2 + 1e-6,
+                       label, file: file, line: line)
         XCTAssertEqual(try XCTUnwrap(truth.values[.speed]), config.speedMetersPerSecond, accuracy: 1e-12, label, file: file, line: line)
         XCTAssertLessThan(try XCTUnwrap(truth.values[.dutyFactor]), 50, "\(label): duty factor below 50 % means a flight phase", file: file, line: line)
         XCTAssertEqual(truth.values.count, MetricID.mvpSideMetrics.count, label, file: file, line: line)
@@ -171,7 +221,7 @@ extension KinematicSweepTests {
         let contacts = truth.initialContacts
         for (a, b) in zip(contacts, contacts.dropFirst()) {
             XCTAssertEqual(b.side, a.side.opposite, "\(label): feet alternate", file: file, line: line)
-            XCTAssertEqual(b.time - a.time, 60 / config.cadenceSPM, accuracy: 1e-9, label, file: file, line: line)
+            XCTAssertEqual(b.time - a.time, 60 / config.cadenceSPM, accuracy: abs(config.contactTimeAsymmetryMs) / 2000 + 1e-9, label, file: file, line: line)
         }
         for event in truth.events {
             XCTAssertTrue(frames.indices.contains(event.frameIndex), label, file: file, line: line)
@@ -226,7 +276,8 @@ extension KinematicSweepTests {
                     failures += 1
                 }
                 guard frame.timestamp > (firstEvent[side] ?? .infinity) else { continue }
-                if inStance(side, frame.timestamp), abs(lowest - ground) > 1e-6 {
+                // (to a micrometre: as the heel lifts, the solver lets it dip a few tens of nanometres first)
+                if inStance(side, frame.timestamp), abs(lowest - ground) > 0.001 * millimetre {
                     XCTFail("\(label): \(side) foot is in stance but \((ground - lowest) / millimetre) mm off the ground in frame \(frame.index)", file: file, line: line)
                     failures += 1
                 }

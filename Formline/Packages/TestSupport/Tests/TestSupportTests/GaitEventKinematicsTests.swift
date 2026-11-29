@@ -26,7 +26,10 @@ final class GaitEventKinematicsTests: XCTestCase {
         midfoot.footStrikeAngleDegrees = 4
         var result: [Clip] = []
         for environment in CaptureEnvironment.allCases {
-            for (pattern, base) in [(FootStrikePattern.rearfoot, SyntheticRunnerConfig.typical), (.midfoot, midfoot), (.forefoot, .forefoot)] {
+            let landings: [(pattern: FootStrikePattern, base: SyntheticRunnerConfig)] = [
+                (.rearfoot, SyntheticRunnerConfig.typical), (.midfoot, midfoot), (.forefoot, SyntheticRunnerConfig.forefoot),
+            ]
+            for (pattern, base) in landings {
                 var config = base
                 config.environment = environment
                 config.fps = 1000

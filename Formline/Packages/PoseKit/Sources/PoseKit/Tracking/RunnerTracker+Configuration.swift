@@ -31,6 +31,7 @@ extension RunnerTracker {
         /// Memory of the live tracker's movement estimate (a runner who stops is "still" about this much later).
         public var recentMovementSeconds: TimeInterval
         /// Whole clips: a further pass is kept only if its person's height is within this ratio of the main pass.
+        /// Live: a moving person takes over from a followed person who is smaller than this share of their height.
         public var minimumPassHeightRatio: Double
         /// Whole clips: a further pass is kept only if it lasts at least this long (shorter ones hold no step).
         public var minimumAdditionalPassSeconds: TimeInterval

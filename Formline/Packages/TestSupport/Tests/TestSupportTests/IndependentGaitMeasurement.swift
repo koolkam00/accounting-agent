@@ -4,8 +4,8 @@ import TestSupport      // deliberately NOT @testable: everything here uses only
 
 /// A second, independent reading of a synthetic clip, written from the wording of spec §4.2 and §4.6 and from
 /// nothing else: it looks only at the PIXELS of `SyntheticRun.cleanTrack` plus the capture metadata a pipeline
-/// would have (gravity, belt speed, scale, leg length, standing calibration). It never calls the generator's own
-/// model, definitions or measurement helpers, and it does not read `truth.events`.
+/// would have (gravity, belt speed, runner height and leg length, standing calibration). It never calls the
+/// generator's own model, definitions or measurement helpers, and it reads nothing from `SyntheticRun.truth`.
 ///
 /// **How contacts are found.** A foot is on the ground while one of its sole points (heel or big toe) does not
 /// move relative to the ground: on a treadmill "the ground" is the belt, which slides backward at the entered belt
@@ -48,8 +48,14 @@ struct IndependentGaitMeasurement {
         let gravity = run.capture.gravityDown
         down = gravity / gravity.length
         right = Vector2(x: down.y, y: -down.x)
-        metersPerPixel = run.truth.metersPerPixel
-        beltPixelsPerSecond = (run.capture.treadmillBeltSpeedMetersPerSecond ?? 0) / run.truth.metersPerPixel
+        // Scale as a pipeline gets it, spec §4.1: "User height vs standing pixel height from the calibration step.
+        // Pixel height = ankle→nose distance + a head offset of 0.06 × height" — so height spans ankle→nose ÷ 0.94.
+        if let calibration = run.capture.calibration, calibration.ankleToNosePixels > 0, let height = run.profile.heightMeters {
+            metersPerPixel = 0.94 * height / calibration.ankleToNosePixels
+        } else {
+            metersPerPixel = .nan       // no calibration, no scale: lengths cannot be measured
+        }
+        beltPixelsPerSecond = (run.capture.treadmillBeltSpeedMetersPerSecond ?? 0) / metersPerPixel
         passes = Self.findPasses(frames: frames, fps: run.cleanTrack.nominalFPS, right: right, treadmill: run.capture.environment == .treadmill)
         for (index, pass) in passes.enumerated() {
             for side in BodySide.allCases {

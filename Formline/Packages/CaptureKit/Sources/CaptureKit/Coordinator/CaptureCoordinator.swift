@@ -24,9 +24,13 @@ public actor CaptureCoordinator {
         public var speech: any SpeechGuiding
         public var conditions: any CameraConditionsProviding
         public var clock: any DateProviding
+        /// Heel and toe keypoints for the standing calibration (the S9 baseline). `nil`, or a provider that is
+        /// not available, leaves the standing foot angles out; nothing else in the capture needs them.
+        public var footProvider: (any FootKeypointProvider)?
 
         public init(frameSource: any FrameSource, poseProvider: any PoseProvider, motion: any MotionSource, recorder: any ClipRecorder,
-                    speech: any SpeechGuiding, conditions: any CameraConditionsProviding, clock: any DateProviding) {
+                    speech: any SpeechGuiding, conditions: any CameraConditionsProviding, clock: any DateProviding,
+                    footProvider: (any FootKeypointProvider)? = nil) {
             self.frameSource = frameSource
             self.poseProvider = poseProvider
             self.motion = motion
@@ -34,6 +38,7 @@ public actor CaptureCoordinator {
             self.speech = speech
             self.conditions = conditions
             self.clock = clock
+            self.footProvider = footProvider
         }
     }
 
@@ -43,6 +48,8 @@ public actor CaptureCoordinator {
         public var livePoseIntervalSeconds: TimeInterval = 1.0 / 15
         /// How long every blocking check must pass before calibration starts.
         public var readinessHoldSeconds: TimeInterval = ReadinessDebouncer.defaultHoldSeconds
+        /// How long a check must fail before readiness is lost again.
+        public var readinessGraceSeconds: TimeInterval = ReadinessDebouncer.defaultGraceSeconds
         public var calibration = StandingCalibrator.Configuration()
         public var guidance = GuidanceScript.Configuration()
         /// Snapshots kept for a consumer that has fallen behind; older ones are dropped.
@@ -96,7 +103,7 @@ public actor CaptureCoordinator {
         self.configuration = configuration
         self.evaluator = evaluator
         flow = CaptureFlow(configuration: request.flow)
-        debouncer = ReadinessDebouncer(holdSeconds: configuration.readinessHoldSeconds)
+        debouncer = ReadinessDebouncer(holdSeconds: configuration.readinessHoldSeconds, graceSeconds: configuration.readinessGraceSeconds)
         calibrator = StandingCalibrator(configuration: configuration.calibration)
         guidance = GuidanceScript(environment: request.environment, configuration: configuration.guidance)
         let stream = AsyncStream<CaptureSnapshot>.makeStream(bufferingPolicy: .bufferingNewest(max(1, configuration.snapshotBufferLimit)))

@@ -94,7 +94,8 @@ final class ImageSpaceSignConventionTests: XCTestCase {
     /// "S6 … + = forward": the shoulders are on the forward side of the hips for a forward lean and behind them
     /// for the backward-lean preset, whichever way the runner faces.
     func testS6IsPositiveWhenTheShouldersAreAheadOfTheHipsInThePicture() throws {
-        for (preset, leansForward) in [(SyntheticRunnerConfig.typical, true), (.backwardLean, false)] {
+        let presets: [(config: SyntheticRunnerConfig, leansForward: Bool)] = [(.typical, true), (.backwardLean, false)]
+        for (preset, leansForward) in presets {
             for scene in try scenes(preset) {
                 let truth = try XCTUnwrap(scene.run.truth.values[.trunkLean])
                 XCTAssertEqual(truth > 0, leansForward, scene.name)
@@ -119,7 +120,8 @@ final class ImageSpaceSignConventionTests: XCTestCase {
     /// S9: "RFS > 8°" is a heel-first landing, so a positive strike angle means the toe is HIGHER than the heel at
     /// contact (smaller image y); a forefoot landing has the heel higher.
     func testS9IsPositiveWhenTheToeIsAboveTheHeelAtContact() throws {
-        for (preset, heelFirst) in [(SyntheticRunnerConfig.typical, true), (.forefoot, false)] {
+        let presets: [(config: SyntheticRunnerConfig, heelFirst: Bool)] = [(.typical, true), (.forefoot, false)]
+        for (preset, heelFirst) in presets {
             for scene in try scenes(preset) {
                 let truth = try XCTUnwrap(scene.run.truth.values[.footStrikeAngle])
                 XCTAssertEqual(truth > 0, heelFirst)
@@ -136,7 +138,8 @@ final class ImageSpaceSignConventionTests: XCTestCase {
     /// either way, so the raw image axes are NOT the vertical. This is the computation MetricsKit is told to do
     /// ("the vertical reference comes from the CoreMotion gravity vector … not the image axes").
     func testCoreAngleHelpersWithCaptureGravityReproduceTruthSignsAndValuesOnARolledCamera() throws {
-        for roll in [-10.0, 0, 10] {
+        let rolls: [Double] = [-10, 0, 10]
+        for roll in rolls {
             for scene in try scenes(.overstrider, rollDegrees: roll) {
                 let gravity = scene.run.capture.gravityDown
                 XCTAssertEqual(gravity.length, 1, accuracy: 1e-12)

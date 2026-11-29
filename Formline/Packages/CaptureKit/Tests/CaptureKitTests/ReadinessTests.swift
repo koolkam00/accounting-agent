@@ -13,11 +13,15 @@ final class ReadinessTests: XCTestCase {
         return evaluator.evaluate(input)
     }
 
-    func testDefaultHoldIsThreeQuartersOfASecond() {
+    func testDefaults() {
         XCTAssertEqual(ReadinessDebouncer.defaultHoldSeconds, 0.75)
+        XCTAssertEqual(ReadinessDebouncer.defaultGraceSeconds, 0.25)
         XCTAssertEqual(ReadinessDebouncer().holdSeconds, 0.75)
-        XCTAssertEqual(ReadinessDebouncer(holdSeconds: -3).holdSeconds, 0)
-        XCTAssertEqual(ReadinessDebouncer(holdSeconds: .nan).holdSeconds, 0.75)
+        XCTAssertEqual(ReadinessDebouncer().graceSeconds, 0.25)
+        XCTAssertEqual(ReadinessDebouncer(holdSeconds: -3, graceSeconds: -1).holdSeconds, 0)
+        XCTAssertEqual(ReadinessDebouncer(holdSeconds: -3, graceSeconds: -1).graceSeconds, 0)
+        XCTAssertEqual(ReadinessDebouncer(holdSeconds: .nan, graceSeconds: .nan).holdSeconds, 0.75)
+        XCTAssertEqual(ReadinessDebouncer(holdSeconds: .nan, graceSeconds: .nan).graceSeconds, 0.25)
     }
 
     func testReadyOnlyAfterTheChecksHaveHeldForTheWholePeriod() {
@@ -33,8 +37,9 @@ final class ReadinessTests: XCTestCase {
         XCTAssertTrue(debouncer.update(results: passing, at: 30).isReady)
     }
 
-    func testAFailingBlockingCheckLosesReadinessAtOnceAndTheHoldStartsAgain() {
-        var debouncer = ReadinessDebouncer(holdSeconds: 0.5)
+    /// With no grace, readiness is lost on the first failing evaluation and the hold starts from scratch.
+    func testAFailingBlockingCheckLosesReadinessAndTheHoldStartsAgain() {
+        var debouncer = ReadinessDebouncer(holdSeconds: 0.5, graceSeconds: 0)
         _ = debouncer.update(results: passing, at: 0)
         XCTAssertTrue(debouncer.update(results: passing, at: 0.5).isReady)
         let lost = debouncer.update(results: results { $0.pose = nil; $0.peopleCount = 0 }, at: 0.6)
@@ -45,6 +50,54 @@ final class ReadinessTests: XCTestCase {
         XCTAssertFalse(debouncer.update(results: passing, at: 0.7).isReady, "the hold starts from scratch")
         XCTAssertFalse(debouncer.update(results: passing, at: 1.1).isReady)
         XCTAssertTrue(debouncer.update(results: passing, at: 1.2).isReady)
+    }
+
+    /// A detector blip (a joint missing for a frame or three) must not send the runner back to the start:
+    /// a failure only counts once it has lasted 0.25 s.
+    func testABlipShorterThanTheGraceIsForgivenButReportedHonestly() {
+        var debouncer = ReadinessDebouncer(holdSeconds: 0.5, graceSeconds: 0.25)
+        let failing = results { $0.pose = nil; $0.peopleCount = 0 }
+        let step = 1.0 / 15
+        _ = debouncer.update(results: passing, at: 0)
+        XCTAssertTrue(debouncer.update(results: passing, at: 8 * step).isReady)
+        for look in 9...11 {
+            let blip = debouncer.update(results: failing, at: Double(look) * step)
+            XCTAssertTrue(blip.isReady, "look \(look): still within the grace")
+            XCTAssertFalse(blip.isPassingNow, "the latest evaluation is reported as it is")
+            XCTAssertEqual(blip.blockingCheckIDs.first, .runnerVisible)
+        }
+        let back = debouncer.update(results: passing, at: 12 * step)
+        XCTAssertTrue(back.isReady)
+        XCTAssertEqual(back.heldSeconds, 12 * step, accuracy: 1e-12, "the hold was never broken")
+        // A failure that lasts: four looks in a row is 0.267 s after the last good one.
+        for look in 13...15 { XCTAssertTrue(debouncer.update(results: failing, at: Double(look) * step).isReady) }
+        let lost = debouncer.update(results: failing, at: 16 * step)
+        XCTAssertFalse(lost.isReady)
+        XCTAssertEqual(lost.heldSeconds, 0)
+        XCTAssertFalse(debouncer.update(results: passing, at: 17 * step).isReady, "and now the hold starts again")
+    }
+
+    func testABlipWhileStillHoldingDoesNotRestartTheHoldButAFailureFromTheStartIsNotForgiven() {
+        var debouncer = ReadinessDebouncer(holdSeconds: 0.75, graceSeconds: 0.25)
+        let failing = results { $0.pose = nil; $0.peopleCount = 0 }
+        XCTAssertFalse(debouncer.update(results: failing, at: 0).isReady, "never passed: nothing to forgive")
+        XCTAssertTrue(debouncer.update(results: failing, at: 0.1).isDeviceReady, "the phone itself is fine")
+        _ = debouncer.update(results: passing, at: 1.0)
+        _ = debouncer.update(results: failing, at: 1.1)
+        let held = debouncer.update(results: passing, at: 1.75)
+        XCTAssertTrue(held.isReady, "0.75 s after the first pass, despite the blip")
+    }
+
+    /// The same grace steadies device readiness, which is what keeps a capture armed.
+    func testDeviceReadinessIsSteadiedToo() {
+        var debouncer = ReadinessDebouncer(holdSeconds: 0, graceSeconds: 0.25)
+        let knocked = results { $0.motion = .held(rollDegrees: 30) }
+        XCTAssertFalse(debouncer.update(results: knocked, at: 0).isDeviceReady, "never level: not forgiven")
+        XCTAssertTrue(debouncer.update(results: passing, at: 1).isDeviceReady)
+        XCTAssertTrue(debouncer.update(results: knocked, at: 1.1).isDeviceReady, "a bump")
+        XCTAssertTrue(debouncer.update(results: knocked, at: 1.2).isDeviceReady)
+        XCTAssertFalse(debouncer.update(results: knocked, at: 1.25).isDeviceReady, "knocked over")
+        XCTAssertFalse(CaptureReadiness(results: knocked).isDeviceReady, "without the debouncer there is no grace")
     }
 
     /// A warning is usable: 60 fps, a slightly leaning phone and a serious (not critical) temperature do not block.
@@ -110,6 +163,8 @@ final class ReadinessTests: XCTestCase {
         debouncer.reset()
         XCTAssertFalse(debouncer.update(results: passing, at: 1).isReady)
         XCTAssertTrue(debouncer.update(results: passing, at: 2).isReady)
+        debouncer.reset()
+        XCTAssertFalse(debouncer.update(results: results { $0.pose = nil; $0.peopleCount = 0 }, at: 2.1).isReady, "reset forgets the grace too")
     }
 
     func testTimeRunningBackwardsRestartsTheHold() {

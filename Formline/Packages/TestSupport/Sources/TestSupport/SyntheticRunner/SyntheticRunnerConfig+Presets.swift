@@ -13,8 +13,11 @@ extension SyntheticRunnerConfig {
     /// of its band, contact time in the lower-middle at higher speeds (285 / 250 / 215 / 182 ms at
     /// 2.5 / 3.3 / 4.0 / 5.0 m/s). The landing point and the knee flexion at contact move with speed so the
     /// contact length stays within a rigid leg's reach. Above 5.0 m/s, where the spec has no band, the contact
-    /// LENGTH is held (contact time ∝ 1/speed) and cadence keeps rising by 8 spm per m/s. About 1.4–7 m/s can
-    /// be performed; beyond that `generate()` throws `infeasibleKinematics`.
+    /// LENGTH is held (contact time ∝ 1/speed) and cadence keeps rising by 8 spm per m/s (capped at 230).
+    /// For the default 1.75 m runner, 1.0–11.3 m/s can be generated. Just below 1 m/s the hip barely passes over
+    /// the foot during the 285 ms contact, the late stance cannot be performed and `generate()` throws
+    /// `infeasibleKinematics`; from 11.4 m/s the contact time falls below the 80 ms a configuration may ask for
+    /// and it throws `invalidConfiguration`.
     public static func typical(speed: Double) -> SyntheticRunnerConfig {
         var config = SyntheticRunnerConfig()
         config.speedMetersPerSecond = speed

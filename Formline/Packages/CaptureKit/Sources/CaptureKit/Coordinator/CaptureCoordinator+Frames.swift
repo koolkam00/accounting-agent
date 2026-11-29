@@ -65,7 +65,7 @@ extension CaptureCoordinator {
         await send(.checksUpdated(isReady: latestReadiness.isReady, isDeviceReady: latestReadiness.isDeviceReady))
 
         if flow.state == .calibrating {
-            await calibrate(with: runner, motion: motion, gravity: gravity)
+            await calibrate(with: runner, in: frame, motion: motion, gravity: gravity)
         }
         if flow.state == .recording {
             await observeRecording(runner: runner, motion: motion, gravity: gravity, frame: frame)
@@ -75,11 +75,15 @@ extension CaptureCoordinator {
         }
     }
 
-    private func calibrate(with runner: PoseFrame?, motion: MotionSample?, gravity: Vector2) async {
-        guard let runner else {
+    private func calibrate(with runner: PoseFrame?, in frame: VideoFrame, motion: MotionSample?, gravity: Vector2) async {
+        guard var runner else {
             calibrator.reset()
             calibrationProgress = 0
             return
+        }
+        if let footProvider = dependencies.footProvider, footProvider.isAvailable,
+           let feet = try? await footProvider.footKeypoints(in: frame, body: runner) {
+            runner.joints.merge(feet) { body, _ in body }
         }
         switch calibrator.add(runner, gravityDown: gravity) {
         case .collecting(let fraction):

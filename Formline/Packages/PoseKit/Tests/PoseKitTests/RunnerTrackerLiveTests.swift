@@ -49,6 +49,22 @@ final class RunnerTrackerLiveTests: XCTestCase {
         }
     }
 
+    /// Continuity: another MOVING person who is somewhat larger (15 % here) arrives while the runner is being
+    /// followed. Size alone, short of a clear difference, does not take the runner away.
+    func testDoesNotJumpToAnotherMovingPersonOfSimilarSize() throws {
+        let run = try Runs.treadmill(fps: 60, seconds: 4)
+        let other = try Runs.treadmill(fps: 60, seconds: 4, seed: 99)
+        var scene = Scene(run: run)
+        let larger = People.moving(other, scale: 1.15, about: Vector2(x: 960, y: 540), offset: Vector2(x: -640, y: 0))
+        scene.others = [{ index in index >= 60 ? larger(index) : nil }]
+        for listedFirst in [false, true] {
+            scene.othersListedFirst = listedFirst
+            XCTAssertEqual(follow(scene).compactMap { $0 }, scene.expectedRunnerFrames(), "listedFirst \(listedFirst)")
+        }
+        // The whole-clip rule agrees: the runner was in view for longer.
+        XCTAssertEqual(RunnerTracker.runnerFrames(in: scene.observations), scene.expectedRunnerFrames())
+    }
+
     /// The runner drops out for a few frames right next to a bystander: the bystander is not taken as a stand-in.
     func testDoesNotJumpToABystanderWhileTheRunnerIsBrieflyLost() throws {
         let run = try Runs.treadmill(fps: 60, seconds: 4)
@@ -101,6 +117,32 @@ final class RunnerTrackerLiveTests: XCTestCase {
         XCTAssertGreaterThan(followedInSecondPass, 100)
         // And after the runner has gone for good: nobody again.
         XCTAssertNil(answers[scene.frameCount - 1])
+    }
+
+    /// "prefer the largest person": someone small who is moving in the background the whole time (and so is
+    /// followed while nobody else is there) gives way to the runner on every pass, within about a third of a second.
+    func testRunnerTakesOverFromAMuchSmallerMovingPersonOnEveryPass() throws {
+        let run = try Runs.outdoor()
+        let background = try Runs.treadmill(fps: 60, seconds: 9, seed: 31)
+        var scene = Scene(run: run)
+        // About 165 px of joints against the runner's 305 px, legs moving, in view from the first frame to the last.
+        let small = People.moving(background, scale: 0.3, about: Vector2(x: 960, y: 540), offset: Vector2(x: 700, y: -330))
+        scene.others = [small]
+        let answers = follow(scene)
+        let passes = run.truth.passes.map { (start: run.track.frames[$0.firstFrameIndex].index, end: run.track.frames[$0.lastFrameIndex].index) }
+        guard passes.count == 2 else { return XCTFail("expected two passes, found \(passes.count)") }
+        XCTAssertEqual(answers[0]?.joints, small(0), "alone in the picture, the small person is all there is")
+        let settle = Int(0.35 * scene.fps)
+        for pass in passes {
+            var followed = 0
+            for index in (pass.start + settle)...pass.end where scene.runner[index].map({ RunnerTracker.isPerson($0) }) == true {
+                XCTAssertEqual(answers[index], scene.runner[index], "frame \(index)")
+                followed += 1
+            }
+            XCTAssertGreaterThan(followed, 100)
+        }
+        // The reverse never happens: with the runner followed, the small person does not take over.
+        XCTAssertFalse((passes[0].start + settle...passes[0].end).contains { answers[$0]?.joints == small($0) })
     }
 
     /// Standing calibration: the runner stands still on purpose while someone walks past in the background.

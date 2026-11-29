@@ -62,7 +62,9 @@ struct FootEventDetector: Sendable {
             }
             let time = contactTime(in: signals, settledAt: index, swingAt: armed, plantedSpeed: plantedSpeed, legLength: legLength)
             let found = toeOffSearch.toeOff(contactTime: time, from: index + 1)
-            result.append(DetectedContact(initialContact: DetectedEvent(time: time, joint: signals.landingJoint[index]), toeOff: found.event))
+            // The keypoint that landed: the lower one AT the contact (by the time it has settled both are down).
+            let landingSample = min(index, max(0, Int(((time - signals.times[0]) / signals.dt).rounded())))
+            result.append(DetectedContact(initialContact: DetectedEvent(time: time, joint: signals.landingJoint[landingSample]), toeOff: found.event))
             armedAt = nil
             index = max(index + 1, found.resumeAt)
         }

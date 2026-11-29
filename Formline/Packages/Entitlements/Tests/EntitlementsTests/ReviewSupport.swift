@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import XCTest
 @testable import Entitlements
@@ -5,20 +6,17 @@ import XCTest
 /// Helpers for the review tests. These tests check the package by routes that do not go through the code under
 /// test: brute-force searches, reference models, calendar arithmetic done by hand, and scans of the sources.
 
-/// SplitMix64 with a fixed seed: the same sequence on every machine and every run.
+/// Core's `SeededGenerator` (contract A.8: "seeded RNG (`SeededGenerator` in Core/Math)") with the two helpers
+/// these tests use: the same sequence on every machine and every run.
 struct ReviewRandom: RandomNumberGenerator {
-    private var state: UInt64
+    private var generator: SeededGenerator
 
     init(seed: UInt64) {
-        state = seed
+        generator = SeededGenerator(seed: seed)
     }
 
     mutating func next() -> UInt64 {
-        state &+= 0x9E37_79B9_7F4A_7C15
-        var z = state
-        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-        return z ^ (z >> 31)
+        generator.next()
     }
 
     mutating func chance(_ numerator: Int, in denominator: Int) -> Bool {

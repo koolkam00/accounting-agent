@@ -73,7 +73,7 @@ extension SyntheticRunnerConfig {
         try require(resolvedPixelsPerMeter > 0, "pixelsPerMeter must be positive")
         let runnerPixels = runnerHeightMeters * resolvedPixelsPerMeter
         try require(runnerPixels >= 2 && runnerPixels <= 100_000, "pixelsPerMeter must make the runner between 2 and 100000 pixels tall")
-        try require(speedMetersPerSecond > 0.5 && speedMetersPerSecond <= 12, "speedMetersPerSecond must be in 0.5…12")
+        try require(speedMetersPerSecond >= 0.5 && speedMetersPerSecond <= 12, "speedMetersPerSecond must be in 0.5…12")
         try require(cadenceSPM >= 100 && cadenceSPM <= 260, "cadenceSPM must be in 100…260")
         try require(contactTimeMs >= 80 && contactTimeMs <= 500, "contactTimeMs must be in 80…500")
         try require(contactTimeMs - abs(contactTimeAsymmetryMs) / 2 >= 40,

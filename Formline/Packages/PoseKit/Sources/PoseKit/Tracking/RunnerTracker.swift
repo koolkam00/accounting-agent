@@ -22,9 +22,11 @@ import Foundation
 ///   result never contains a bystander's frames from before the runner showed up. Analysis uses this.
 /// - `update(people:timestamp:)` — live, one frame at a time, for capture gates. It answers with what it knows so
 ///   far: the largest person until someone's legs are seen moving, then that person for as long as they stay.
+///   Use `Configuration.standingCalibration` while the runner is meant to stand still.
 ///
 /// Known limits: two people of similar size who both move (another runner, a close passer-by) cannot be told
-/// apart; the larger one, in view for longer, is taken. People are told apart by position only, not appearance.
+/// apart; whole clips take the one who was largest for longest, live tracking stays with whoever it followed
+/// first. People are told apart by position and size only, not by appearance.
 public struct RunnerTracker: Sendable {
     /// Everyone the pose detector found in one video frame.
     public struct Observation: Sendable, Equatable {
@@ -64,27 +66,33 @@ public struct RunnerTracker: Sendable {
     /// timestamp is not later than the previous one).
     ///
     /// The followed person is kept for as long as they are in view. Two things can change who is followed:
-    /// they stay away for more than `maximumGapSeconds`, or (with `prefersMovingPerson`) their legs are not moving
-    /// while someone else's are. Once a moving person has been followed, people known to be standing still are
-    /// never picked up afterwards — a bystander does not become "the runner" when the runner leaves.
+    /// they stay away for more than `maximumGapSeconds`, or (with `prefersMovingPerson`) someone else's legs are
+    /// moving while the followed person is known to be standing still or is clearly smaller (under
+    /// `minimumPassHeightRatio` of the other's height). When nobody is followed, the largest person in the frame
+    /// is taken — except that, once a moving person has been followed, people known to be standing still are
+    /// never picked up: a bystander does not become "the runner" when the runner leaves.
     public mutating func update(people: [PoseFrame], timestamp: TimeInterval) -> PoseFrame? {
         guard let assignments = associator.ingest(people, at: timestamp) else { return nil }
         let alive = associator.active
         let prefersMoving = configuration.prefersMovingPerson
 
         if let id = followedID, let followed = alive.first(where: { $0.id == id }) {
-            if prefersMoving, followed.recentMovement(configuration) != .moving,
-               let mover = Self.largest(alive.filter { $0.recentMovement(configuration) == .moving }) {
-                followedID = mover.id
+            // Continuity first: the followed person is given up only for someone whose legs are moving, and only
+            // when the followed person is known to be standing still or is clearly the smaller of the two.
+            if prefersMoving, let mover = Self.largest(alive.filter { $0.recentMovement(configuration) == .moving }), mover.id != id {
+                let isStill = followed.recentMovement(configuration) == .still
+                let isClearlySmaller = followed.height < configuration.minimumPassHeightRatio * mover.height
+                if isStill || isClearlySmaller { followedID = mover.id }
             }
         } else {
+            // Nobody is followed: take the largest person in this frame. People known to be standing still are
+            // passed over when someone is moving now, or once a moving person has been followed.
             let seenNow = Set(assignments.map(\.trackletID))
-            var eligible = alive.filter { seenNow.contains($0.id) }
-            if prefersMoving, hasFollowedMovingPerson {
-                eligible.removeAll { $0.recentMovement(configuration) == .still }
+            var candidates = alive.filter { seenNow.contains($0.id) }
+            if prefersMoving, hasFollowedMovingPerson || candidates.contains(where: { $0.recentMovement(configuration) == .moving }) {
+                candidates.removeAll { $0.recentMovement(configuration) == .still }
             }
-            let movers = prefersMoving ? eligible.filter { $0.recentMovement(configuration) == .moving } : []
-            followedID = (Self.largest(movers) ?? Self.largest(eligible))?.id
+            followedID = Self.largest(candidates)?.id
         }
 
         if let id = followedID, let followed = associator.active.first(where: { $0.id == id }),

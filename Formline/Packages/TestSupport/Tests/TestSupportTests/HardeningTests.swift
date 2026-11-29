@@ -29,7 +29,8 @@ final class HardeningTests: XCTestCase {
     /// With heavy frame dropout every truth index is still a valid position, in the right pass, and the nearest
     /// DELIVERED frame of that pass (brute force over the pass).
     func testTruthIndicesStayValidAndNearestUnderHeavyFrameDropout() throws {
-        for (environment, seconds) in [(CaptureEnvironment.treadmill, 4.0), (.outdoor, 8.0)] {
+        let clips: [(environment: CaptureEnvironment, seconds: Double)] = [(.treadmill, 4), (.outdoor, 8)]
+        for (environment, seconds) in clips {
             var config = SyntheticRunnerConfig.typical
             config.environment = environment
             config.durationSeconds = seconds
@@ -80,14 +81,37 @@ final class HardeningTests: XCTestCase {
             }
         }
         // The limits themselves are still accepted.
-        for mutate: (inout SyntheticRunnerConfig) -> Void in [{ $0.trunkLeanOscillationDegrees = 30 }, { $0.armSwingDegrees = 180 }, { $0.elbowAngleRangeDegrees = 180 },
-                                                               { $0.contactTimeMs = 240; $0.contactTimeAsymmetryMs = 20 },
-                                                               { $0.environment = .outdoor; $0.passCount = 1; $0.gapSeconds = 0 },
-                                                               { $0.environment = .treadmill; $0.passCount = 5; $0.gapSeconds = 0 }] {
+        let accepted: [(inout SyntheticRunnerConfig) -> Void] = [
+            { $0.trunkLeanOscillationDegrees = 30 }, { $0.armSwingDegrees = 180 }, { $0.elbowAngleRangeDegrees = 180 },
+            { $0.contactTimeMs = 240; $0.contactTimeAsymmetryMs = 20 },
+            { $0.environment = .outdoor; $0.passCount = 1; $0.gapSeconds = 0 },
+            { $0.environment = .treadmill; $0.passCount = 5; $0.gapSeconds = 0 },
+        ]
+        for mutate in accepted {
             var config = SyntheticRunnerConfig()
             config.durationSeconds = 0.5
             mutate(&config)
             XCTAssertNoThrow(try SyntheticRunner(config: config).generate())
+        }
+    }
+
+    /// `typical(speed:)` documents the speeds it can generate and how it fails outside them.
+    func testTypicalForASpeedGeneratesFromOneToElevenMetresPerSecondAndFailsAsDocumentedOutside() {
+        for tenth in stride(from: 10, through: 113, by: 1) {
+            var config = SyntheticRunnerConfig.typical(speed: Double(tenth) / 10)
+            config.durationSeconds = 0.25
+            XCTAssertNoThrow(try SyntheticRunner(config: config).generate(), "\(Double(tenth) / 10) m/s")
+        }
+        XCTAssertThrowsError(try SyntheticRunner(config: .typical(speed: 0.7)).generate()) { error in
+            guard case SyntheticRunnerError.infeasibleKinematics = error else { return XCTFail("0.7 m/s: \(error)") }
+        }
+        for speed in [11.4, 12] {
+            XCTAssertThrowsError(try SyntheticRunner(config: .typical(speed: speed)).generate()) { error in
+                guard case SyntheticRunnerError.invalidConfiguration = error else { return XCTFail("\(speed) m/s: \(error)") }
+            }
+        }
+        XCTAssertThrowsError(try SyntheticRunner(config: .typical(speed: 0.49)).generate()) { error in
+            guard case SyntheticRunnerError.invalidConfiguration = error else { return XCTFail("0.49 m/s: \(error)") }
         }
     }
 
@@ -119,8 +143,11 @@ final class HardeningTests: XCTestCase {
     func testFrameCountIsSafeForAnyDurationAndFrameRate() {
         var config = SyntheticRunnerConfig()
         XCTAssertEqual(config.frameCount, 2400)
-        for (duration, fps, expected) in [(Double.nan, 240.0, 0), (.infinity, 240, 0), (-3, 240, 0), (10, .nan, 0), (10, -60, 0), (0, 240, 0),
-                                          (1e200, 1e10, SyntheticRunnerConfig.maximumFrameCount), (1e300, 1e300, 0), (600, 1000, 600_000), (0.5, 60, 30)] {
+        let cases: [(duration: Double, fps: Double, expected: Int)] = [
+            (.nan, 240, 0), (.infinity, 240, 0), (-3, 240, 0), (10, .nan, 0), (10, -60, 0), (0, 240, 0),
+            (1e200, 1e10, SyntheticRunnerConfig.maximumFrameCount), (1e300, 1e300, 0), (600, 1000, 600_000), (0.5, 60, 30),
+        ]
+        for (duration, fps, expected) in cases {
             config.durationSeconds = duration
             config.fps = fps
             XCTAssertEqual(config.frameCount, expected, "duration \(duration), fps \(fps)")
@@ -135,7 +162,8 @@ final class HardeningTests: XCTestCase {
     func testReplayingAClipWithAbsurdMetadataIsBounded() async throws {
         let pose = PoseFrame(index: 2, timestamp: 2.0 / 60, joints: [.nose: Keypoint(x: 1, y: 2, confidence: 0.5)])
         let track = PoseTrack(frames: [pose], nominalFPS: 60, imageSize: PixelSize(width: 64, height: 64), hasFootKeypoints: false, source: .fixture)
-        for duration in [Double.infinity, .nan, -5, 1e300] {
+        let absurdDurations: [Double] = [.infinity, .nan, -5, 1e300]
+        for duration in absurdDurations {
             let capture = Samples.captureMetadata(fps: 60, durationSeconds: duration)
             let source = SyntheticClipFrameSource(clip: SyntheticClipFile(track: track, capture: capture))
             XCTAssertLessThanOrEqual(source.totalFrameCount, FrameStream.maximumFrameCount, "duration \(duration)")
@@ -180,7 +208,8 @@ final class HardeningTests: XCTestCase {
         XCTAssertEqual(Samples.gaitEvent(time: 1e300, fps: 1e300).frameIndex, 0)
         XCTAssertEqual(Samples.gaitEvent(time: 0.5, fps: 240).frameIndex, 120)
         let band = ValueInterval(lower: 10, upper: 20)
-        for value in [Double.nan, .infinity, -.infinity] {
+        let notNumbers: [Double] = [.nan, .infinity, -.infinity]
+        for value in notNumbers {
             let judged = Samples.bandStatus(value: value, in: band)
             XCTAssertEqual(judged.status, .notMeasured, "a value that is not a number cannot be judged")
             XCTAssertEqual(judged.distanceOutside, 0)
@@ -220,8 +249,10 @@ final class HardeningTests: XCTestCase {
     /// over the speed, nothing before the first frame, and every frame arrives in order.
     func testRealTimePacingWaitsTheTimestampGapDividedBySpeed() async throws {
         let frames = videoFrames(timestamps: [0.5, 0.75, 0.75, 1.75, 1.5])
-        for (speed, expected) in [(1.0, [250_000_000, 1_000_000_000] as [UInt64]), (4.0, [62_500_000, 250_000_000]),
-                                  (0.0, [250_000_000, 1_000_000_000]), (.nan, [250_000_000, 1_000_000_000])] {
+        let cases: [(speed: Double, pauses: [UInt64])] = [
+            (1, [250_000_000, 1_000_000_000]), (4, [62_500_000, 250_000_000]), (0, [250_000_000, 1_000_000_000]), (.nan, [250_000_000, 1_000_000_000]),
+        ]
+        for (speed, expected) in cases {
             let recorder = SleepRecorder()
             var delivered: [Int] = []
             for try await frame in FrameStream.make(frames, pacing: .realTime(speed: speed), sleep: { recorder.record($0) }) {
