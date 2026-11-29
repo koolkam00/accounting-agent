@@ -7,6 +7,7 @@ public struct MetricBandEntry: Codable, Sendable, Equatable {
     public var band: BandDefinition?
     /// One or two evidence grades, e.g. `[.b, .c]` for a "B/C" row. Empty for purely descriptive rows.
     public var grades: [EvidenceGrade]
+    /// How the status is decided: against the band, always typical (S9), or never judged.
     public var statusPolicy: StatusPolicy
     /// Flags beyond a threshold (S2 > 30 %LL, S3 > 12°, S4 < 8°, …).
     public var annotations: [AnnotationRule]?
@@ -16,6 +17,7 @@ public struct MetricBandEntry: Codable, Sendable, Equatable {
     public var minimumDetectableChange: MinimumDetectableChangePrior?
     /// Valid steps needed for full weight in confidence term (b): S1 6, angle metrics 4.
     public var requiredSteps: Int
+    /// The row's "Confidence rules" column; `nil` = no ceiling and no downgrade.
     public var confidence: ConfidenceRules?
     /// S9 only.
     public var footStrike: FootStrikeThresholds?

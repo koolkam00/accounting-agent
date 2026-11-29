@@ -10,7 +10,7 @@ struct KneeFlexionAtContactCalculator: MetricCalculator {
     func measure(in context: MeasurementContext) -> [RawMeasurement] {
         let angles = ContactSampler.sample(context, curves: KneeFlexionCurves.build(context, smoothing: context.contactAngleSmoothing),
                                           joints: KneeFlexionCurves.joints)
-        guard angles.count > 0 else { return [.unavailable(.kneeFlexionAtIC, reasons: [.fewSteps])] }
+        guard angles.count > 0 else { return [.unavailable(.kneeFlexionAtIC, reasons: context.reasonsForNoSamples(nearSideOnly: true))] }
         var measurement = RawMeasurement(metric: .kneeFlexionAtIC)
         measurement.samples = angles.samples
         measurement.validStepCount = angles.count

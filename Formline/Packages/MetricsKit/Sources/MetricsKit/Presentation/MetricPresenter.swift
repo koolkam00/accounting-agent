@@ -14,6 +14,7 @@ public struct MetricPresenter: Sendable {
     public let preferences: DisplayPreferences
     private let bands: BandsCatalog?
 
+    /// Without the catalog the band text does not claim that any band is pace-specific.
     public init(preferences: DisplayPreferences) {
         self.preferences = preferences
         bands = nil
@@ -27,6 +28,8 @@ public struct MetricPresenter: Sendable {
 
     // MARK: - One value
 
+    /// Every string for one metric value. A value that is not reported has no value, interval, band or status
+    /// text — only its confidence label and reasons.
     public func present(_ value: MetricValue) -> MetricPresentation {
         let metric = value.metric
         let reported = value.isReported ? value.value : nil
@@ -97,12 +100,14 @@ public struct MetricPresenter: Sendable {
                                   conventionNote: conventionNote, spokenSummary: Self.sentences(spoken))
     }
 
+    /// `present(_:)` for a whole session, in the order given.
     public func present(_ values: [MetricValue]) -> [MetricPresentation] {
         values.map(present)
     }
 
     // MARK: - Comparison
 
+    /// Before, after, signed change, smallest real change and verdict for one compared metric.
     public func present(_ comparison: MetricComparison) -> ComparisonPresentation {
         let metric = comparison.metric
         let explanation = comparison.verdict.map { MetricCopy.explanation(for: $0) } ?? MetricCopy.noVerdict

@@ -71,6 +71,7 @@ public struct MinimumDetectableChangePrior: Codable, Sendable, Equatable {
         self.byFrameRate = byFrameRate
     }
 
+    /// The prior for a frame-rate tier: the tier's own number, else the general one, else `nil`.
     public func value(for tier: FPSTier) -> Double? {
         byFrameRate?[tier.rawValue] ?? allFrameRates
     }
@@ -87,6 +88,7 @@ public struct FootStrikeThresholds: Codable, Sendable, Equatable {
         self.forefootBelow = forefootBelow
     }
 
+    /// The pattern for a strike angle (standing angle already subtracted). Descriptive only.
     public func pattern(forStrikeAngle degrees: Double) -> FootStrikePattern {
         if degrees > rearfootAbove { return .rearfoot }
         if degrees < forefootBelow { return .forefoot }

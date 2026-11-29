@@ -13,6 +13,7 @@ public struct ComparisonEngine: Sendable {
     public let bands: BandsCatalog
     public let comparability: ComparabilityEvaluator
 
+    /// - Parameter bands: source of the MDC priors.
     public init(bands: BandsCatalog) {
         self.init(bands: bands, comparability: ComparabilityEvaluator())
     }
@@ -22,6 +23,7 @@ public struct ComparisonEngine: Sendable {
         self.comparability = comparability
     }
 
+    /// One row per metric present in either session, in catalog order, with `delta = after − before`.
     public func compare(before: SessionAnalysis, after: SessionAnalysis) -> SessionComparison {
         let assessment = comparability.assess(before, after)
         let tier = min(before.capture.fpsTier, after.capture.fpsTier)

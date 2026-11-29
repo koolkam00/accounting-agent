@@ -35,6 +35,7 @@ public struct FocusRanker: Sendable {
 
     public init() {}
 
+    /// A 1.0 / B 0.8 / C 0.6.
     public static func gradeWeight(_ grade: EvidenceGrade) -> Double {
         switch grade {
         case .a: 1.0
@@ -52,6 +53,8 @@ public struct FocusRanker: Sendable {
         }
     }
 
+    /// The Focus for one session's metrics. Deterministic: the order of `metrics` does not matter (if a metric
+    /// appears twice, the first occurrence counts).
     public func rank(_ metrics: [MetricValue]) -> FocusSelection {
         var seen: Set<MetricID> = []
         let unique = metrics.filter { seen.insert($0.metric).inserted }

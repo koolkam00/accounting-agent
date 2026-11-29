@@ -68,6 +68,7 @@ public struct EvidenceLibrary: Codable, Sendable, Equatable {
         case metrics
     }
 
+    /// Decodes the JSON shape. An unknown key under `metrics` throws `EvidenceLibraryError.unknownMetricKey`.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         version = try container.decode(Int.self, forKey: .version)
@@ -93,6 +94,7 @@ public struct EvidenceLibrary: Codable, Sendable, Equatable {
     /// Every MVP side-view quantity must have an entry.
     public static var requiredMetrics: [MetricID] { MetricID.mvpSideMetrics }
 
+    /// Checks versions, citations, required entries and that every cited id exists. Throws the first problem.
     public func validate() throws {
         guard version >= 1 else { throw EvidenceLibraryError.invalidVersion(version) }
         var known: Set<String> = []
@@ -120,8 +122,10 @@ public struct EvidenceLibrary: Codable, Sendable, Equatable {
         }
     }
 
+    /// The evidence entry for a metric; `nil` when the library has none.
     public func entry(for metric: MetricID) -> EvidenceEntry? { metrics[metric] }
 
+    /// A study by its key.
     public func citation(id: String) -> EvidenceCitation? {
         citations.first { $0.id == id }
     }

@@ -69,6 +69,12 @@ struct MeasurementContext: Sendable {
         validSteps.filter { $0.step.isNearSide && $0.pass.nearSide == $0.step.side }
     }
 
+    /// Why a per-step quantity has no value at all: there were no usable steps, or there were steps but the
+    /// keypoints it needs could not be read at any of them.
+    func reasonsForNoSamples(nearSideOnly: Bool) -> [ConfidenceReason] {
+        (nearSideOnly ? nearSideSteps : validSteps).isEmpty ? [.fewSteps] : [.lowKeypointConfidence]
+    }
+
     /// Step length in cm: speed ÷ (cadence / 60).
     var stepLengthCm: Double? {
         guard let speed = speed.metersPerSecond, let cadence = cadence.stepsPerMinute, cadence > 0 else { return nil }

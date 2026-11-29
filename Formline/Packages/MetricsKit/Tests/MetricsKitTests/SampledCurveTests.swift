@@ -95,6 +95,34 @@ final class SampledCurveTests: XCTestCase {
         XCTAssertEqual(amplitude, 0.707, accuracy: 0.02, "an 8 Hz tone comes out 3 dB down")
     }
 
+    /// The event window: a quadratic Savitzky–Golay fit leaves a parabola untouched (no bias at a curved corner)
+    /// and averages noise.
+    func testEventWindowKeepsCurvatureAndRemovesNoise() {
+        let fps = 240.0
+        let grid = (0..<120).map { Double($0) / fps }
+        let parabola = grid.map { 5 + 300 * ($0 - 0.25) * ($0 - 0.25) }
+        let smooth = SampledCurve(times: grid, samples: parabola, nominalFPS: fps).savitzkyGolaySmoothed(window: 9, polynomialOrder: 2)
+        for index in grid.indices { XCTAssertEqual(smooth.values[index] ?? .nan, parabola[index], accuracy: 1e-9) }
+        // A sharp corner (the knee turning from extending to flexing at 300°/s): the 8 Hz low-pass lifts it by
+        // several degrees, the event window by a fraction of that.
+        let corner = grid.map { 6 + 300 * abs($0 - 0.25) }
+        let cornerCurve = SampledCurve(times: grid, samples: corner, nominalFPS: fps)
+        let lowPassLift = (cornerCurve.lowPassed(designCutoffHz: AngleFilter.designCutoffHz(for: .fps240), order: AngleFilter.order).values[60] ?? 0) - 6
+        let windowLift = (cornerCurve.savitzkyGolaySmoothed(window: 9, polynomialOrder: 2).values[60] ?? 0) - 6
+        XCTAssertGreaterThan(lowPassLift, 3)
+        XCTAssertLessThan(windowLift, 1.2)
+        XCTAssertGreaterThan(windowLift, 0)
+        // Alternating ±1 noise on a constant is cut to a fraction.
+        let noisy = grid.indices.map { 10 + ($0 % 2 == 0 ? 1.0 : -1.0) }
+        let calmed = SampledCurve(times: grid, samples: noisy, nominalFPS: fps).savitzkyGolaySmoothed(window: 9, polynomialOrder: 2)
+        XCTAssertLessThan(abs((calmed.values[60] ?? 0) - 10), 0.35)
+        XCTAssertEqual(EventWindow.samples(for: .fps240), 9)
+        XCTAssertEqual(EventWindow.samples(for: .fps120), 5)
+        XCTAssertNil(EventWindow.samples(for: .fps60))
+        // An unusable window changes nothing.
+        XCTAssertEqual(SampledCurve(times: grid, samples: noisy, nominalFPS: fps).savitzkyGolaySmoothed(window: 4, polynomialOrder: 2).values, noisy)
+    }
+
     func testDetrend() {
         let grid = times(50)
         let curve = SampledCurve(times: grid, samples: grid.map { 7 + 30 * $0 }, nominalFPS: 100).detrended(slopePerSecond: 30)

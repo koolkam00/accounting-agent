@@ -9,6 +9,7 @@ import Foundation
 /// either clip imported, noticeably different perpendicularity, different analysis version, speed unknown in
 /// either session.
 public struct ComparabilityEvaluator: Sendable {
+    /// The two thresholds of the rule (both are recorded assumptions).
     public struct Configuration: Sendable, Equatable {
         /// Speeds further apart than this share of their mean block the comparison (0.10 = 10 %).
         public var speedTolerance: Double
@@ -73,10 +74,12 @@ public struct ComparabilityEvaluator: Sendable {
         self.configuration = configuration
     }
 
+    /// Blockers and cautions for a pair of finished sessions. The order of the two does not matter.
     public func assess(_ a: SessionAnalysis, _ b: SessionAnalysis) -> ComparabilityAssessment {
         assess(Snapshot(session: a), Snapshot(session: b))
     }
 
+    /// The rule itself, on the facts of two clips. Issues are listed in `ComparabilityIssue.allCases` order.
     public func assess(_ a: Snapshot, _ b: Snapshot) -> ComparabilityAssessment {
         var blockers: Set<ComparabilityIssue> = []
         var cautions: Set<ComparabilityIssue> = []

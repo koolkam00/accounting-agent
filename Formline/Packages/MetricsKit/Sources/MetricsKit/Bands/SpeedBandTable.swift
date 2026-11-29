@@ -21,6 +21,7 @@ public struct SpeedBandTable: Codable, Sendable, Equatable {
         }
     }
 
+    /// One speed and the two bands that apply at it.
     public struct Row: Codable, Sendable, Equatable {
         /// Running speed in m/s.
         public var speed: Double
@@ -35,6 +36,7 @@ public struct SpeedBandTable: Codable, Sendable, Equatable {
             self.groundContactTime = groundContactTime
         }
 
+        /// The band of one column in this row.
         public func limits(_ column: Column) -> Limits {
             switch column {
             case .cadence: cadence

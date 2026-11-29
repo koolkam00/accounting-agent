@@ -29,7 +29,7 @@ struct TrunkLeanCalculator: MetricCalculator {
             leans.add(lean, confidence: series.meanConfidence(of: Self.hips + Self.shoulders, frames: frames) ?? 0)
             if let shoulders = series.meanConfidence(of: Self.shoulders, frames: frames) { shoulderConfidences.append(shoulders) }
         }
-        guard leans.count > 0 else { return [.unavailable(.trunkLean, reasons: [.fewSteps])] }
+        guard leans.count > 0 else { return [.unavailable(.trunkLean, reasons: context.reasonsForNoSamples(nearSideOnly: true))] }
         var measurement = RawMeasurement(metric: .trunkLean)
         measurement.samples = leans.samples
         measurement.validStepCount = leans.count

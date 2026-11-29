@@ -85,6 +85,35 @@ final class MetricsEngineBandTests: XCTestCase {
         XCTAssertTrue(try value(.footStrikeAngle, -1.61).annotations.contains(.footStrike(.forefoot)))
     }
 
+    /// The synthetic "stiff landing" runner (true knee flexion at contact 6°) is recognised at every frame rate.
+    func testStiffLandingPresetIsRecognised() throws {
+        let sharp = try Scenario(SyntheticRunnerConfig.stiffLanding.clip(fps: 240), catalog: catalog)
+        let knee = try XCTUnwrap(sharp.value(.kneeFlexionAtIC))
+        XCTAssertLessThan(try XCTUnwrap(knee.value), 8)
+        XCTAssertTrue(knee.annotations.contains(.stiffLanding))
+        XCTAssertEqual(knee.status, .watch)
+        for fps in [120.0, 60] {
+            let scenario = try Scenario(SyntheticRunnerConfig.stiffLanding.clip(fps: fps), catalog: catalog)
+            XCTAssertNotEqual(scenario.value(.kneeFlexionAtIC)?.status, .typical, "\(fps) fps")
+        }
+    }
+
+    /// Why angles AT contact use the event window and not the 8 Hz low-pass: the low-pass rounds off the sharp
+    /// turn of the knee at landing and reads it several degrees too bent.
+    func testEventWindowBeatsTheLowPassAtContact() throws {
+        let config = SyntheticRunnerConfig.stiffLanding.clip(fps: 240)
+        let window = try Scenario(config, catalog: catalog, settings: .init(contactAngleSmoothing: .eventWindow))
+        let lowPass = try Scenario(config, catalog: catalog, settings: .init(contactAngleSmoothing: .lowPass))
+        XCTAssertLessThan(abs(try XCTUnwrap(window.error(.kneeFlexionAtIC))), 1.6)
+        XCTAssertGreaterThan(abs(try XCTUnwrap(lowPass.error(.kneeFlexionAtIC))), 3.0)
+        XCTAssertLessThan(abs(try XCTUnwrap(window.error(.shankAngleAtIC))), abs(try XCTUnwrap(lowPass.error(.shankAngleAtIC))))
+        XCTAssertLessThan(abs(try XCTUnwrap(window.error(.footStrikeAngle))), abs(try XCTUnwrap(lowPass.error(.footStrikeAngle))))
+        // The stance-phase curves keep the low-pass either way.
+        XCTAssertEqual(window.number(.peakStanceKneeFlexion), lowPass.number(.peakStanceKneeFlexion))
+        XCTAssertEqual(window.number(.trunkLean), lowPass.number(.trunkLean))
+        XCTAssertEqual(MetricsEngine.Settings().contactAngleSmoothing, .eventWindow)
+    }
+
     // MARK: - Speed-aware bands, speed unknown
 
     func testBandsFollowSpeed() throws {

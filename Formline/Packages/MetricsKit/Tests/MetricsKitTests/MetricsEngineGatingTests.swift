@@ -208,6 +208,8 @@ final class MetricsEngineGatingTests: XCTestCase {
         let values = MetricsEngine(bands: catalog).compute(input)
         XCTAssertNil(values.first { $0.metric == .kneeFlexionAtIC }?.value)
         XCTAssertNil(values.first { $0.metric == .trunkLean }?.value)
+        XCTAssertEqual(values.first { $0.metric == .kneeFlexionAtIC }?.confidence.reasons, [.lowKeypointConfidence],
+                       "there were steps; it is the keypoints that could not be read")
         XCTAssertNotNil(values.first { $0.metric == .cadence }?.value, "events are GaitKit's; cadence does not read frames")
         // A single rejected frame at a contact is bridged from its neighbours and changes almost nothing.
         var single = reference.input

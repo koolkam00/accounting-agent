@@ -14,6 +14,7 @@ public enum MetricCopy {
 
     // MARK: - Labels
 
+    /// "High confidence", "Medium confidence", "Low confidence", "Not reported".
     public static func label(for tier: ConfidenceTier) -> String {
         switch tier {
         case .high: "High confidence"
@@ -44,6 +45,7 @@ public enum MetricCopy {
         }
     }
 
+    /// One-word status for tight spaces.
     public static func shortLabel(for status: BandStatus) -> String {
         switch status {
         case .typical: "Typical"
@@ -53,6 +55,7 @@ public enum MetricCopy {
         }
     }
 
+    /// "Real change", "Within noise", "Not comparable".
     public static func label(for verdict: ComparisonVerdict) -> String {
         switch verdict {
         case .realChange: "Real change"
@@ -61,6 +64,7 @@ public enum MetricCopy {
         }
     }
 
+    /// The sentence behind a verdict.
     public static func explanation(for verdict: ComparisonVerdict) -> String {
         switch verdict {
         case .realChange: "The change is larger than the smallest real change for this measurement."
@@ -72,6 +76,7 @@ public enum MetricCopy {
     /// Shown in place of a verdict when one of the two values is missing or low-confidence.
     public static let noVerdict = "No verdict: this was not measured clearly enough in both sessions."
 
+    /// A description of the landing. Never a judgement: no pattern is correct.
     public static func label(for pattern: FootStrikePattern) -> String {
         switch pattern {
         case .rearfoot: "Heel-first landing"
@@ -80,6 +85,7 @@ public enum MetricCopy {
         }
     }
 
+    /// Heading of the Focus card for each state, including both empty states.
     public static func label(for state: FocusState) -> String {
         switch state {
         case .priorities: "Your Focus"
@@ -88,6 +94,7 @@ public enum MetricCopy {
         }
     }
 
+    /// One sentence under the Focus heading.
     public static func explanation(for state: FocusState) -> String {
         switch state {
         case .priorities: "The one or two things most worth your attention, picked from what we could measure with confidence."
@@ -105,6 +112,7 @@ public enum MetricCopy {
         }
     }
 
+    /// How to read a joint angle in the chosen convention.
     public static func note(for convention: AngleConvention) -> String {
         switch convention {
         case .flexion: "0° is a straight leg."
@@ -125,6 +133,7 @@ public enum MetricCopy {
 
     /// The row shown where a pronation number would otherwise be expected (contract C2).
     public static let pronationRowTitle = "Why no pronation score?"
+    /// Body of that row.
     public static let pronationRowBody = "A phone camera can't measure how your foot rolls reliably enough to put a number on it, and studies don't agree that it should guide shoe choice. We would rather show nothing than guess."
 
     /// Shown wherever pain data is shown (contract C2).

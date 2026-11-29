@@ -11,6 +11,7 @@ public struct BandsCatalog: Codable, Sendable, Equatable {
     public var notes: String?
     /// The speed row used when the runner's speed is unknown (spec: 3.3 m/s).
     public var defaultSpeedMetersPerSecond: Double
+    /// The seed speed-aware bands (cadence, ground contact time).
     public var speedTable: SpeedBandTable
     /// One row per reported quantity, keyed by `MetricID`.
     public var metrics: [MetricID: MetricBandEntry]
@@ -50,6 +51,8 @@ public struct BandsCatalog: Codable, Sendable, Equatable {
         case metrics
     }
 
+    /// Decodes the JSON shape. An unknown key under `metrics` throws `BandsCatalogError.unknownMetricKey`.
+    /// Use `decode(_:)`, which also validates.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         version = try container.decode(Int.self, forKey: .version)
@@ -79,6 +82,7 @@ public struct BandsCatalog: Codable, Sendable, Equatable {
 
     // MARK: - Lookups
 
+    /// The whole row for a metric; `nil` for Watch metrics, which have none.
     public func entry(for metric: MetricID) -> MetricBandEntry? { metrics[metric] }
 
     /// The population band for a metric, with its evidence grades. Speed-aware for S1 and S8 (interpolated between
@@ -117,18 +121,22 @@ public struct BandsCatalog: Codable, Sendable, Equatable {
         max(1, metrics[metric]?.requiredSteps ?? 1)
     }
 
+    /// The row's confidence ceilings and downgrades; no rules for a metric without a row.
     public func confidenceRules(for metric: MetricID) -> ConfidenceRules {
         metrics[metric]?.confidence ?? .none
     }
 
+    /// How the metric's status is decided; `.descriptive` for a metric without a row.
     public func statusPolicy(for metric: MetricID) -> StatusPolicy {
         metrics[metric]?.statusPolicy ?? .descriptive
     }
 
+    /// Threshold flags of the row (S2 > 30 %LL, S3 > 12°, S4 < 8°, …).
     public func annotationRules(for metric: MetricID) -> [AnnotationRule] {
         metrics[metric]?.annotations ?? []
     }
 
+    /// Statuses the row forces beyond a threshold (S6 backward → watch).
     public func statusOverrides(for metric: MetricID) -> [StatusOverride] {
         metrics[metric]?.statusOverrides ?? []
     }

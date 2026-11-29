@@ -24,6 +24,7 @@ public struct MetricsEngine: Sendable {
         public var minimumCriticalConfidence: Double
         /// Contract B6: a bootstrap interval is only reported with at least this many valid steps.
         public var minimumStepsForInterval: Int
+        /// Resamples per bootstrap interval.
         public var bootstrapResamples: Int
         /// Seed of the bootstrap generator (mixed with the metric's key), so intervals are reproducible.
         public var bootstrapSeed: UInt64
@@ -59,10 +60,12 @@ public struct MetricsEngine: Sendable {
     let confidenceModel: ConfidenceModel
     let classifier = BandClassifier()
 
+    /// The engine with every MVP calculator and default settings.
     public init(bands: BandsCatalog) {
         self.init(bands: bands, settings: Settings(), calculators: MetricCalculatorRegistry.all)
     }
 
+    /// The engine with every MVP calculator and the given settings.
     public init(bands: BandsCatalog, settings: Settings) {
         self.init(bands: bands, settings: settings, calculators: MetricCalculatorRegistry.all)
     }

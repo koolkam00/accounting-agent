@@ -41,7 +41,7 @@ struct FootStrikeCalculator: MetricCalculator {
             }
             return angle - standing
         }
-        guard angles.count > 0 else { return [.unavailable(.footStrikeAngle, reasons: [.fewSteps])] }
+        guard angles.count > 0 else { return [.unavailable(.footStrikeAngle, reasons: context.reasonsForNoSamples(nearSideOnly: true))] }
         var measurement = RawMeasurement(metric: .footStrikeAngle)
         measurement.samples = angles.samples
         measurement.validStepCount = angles.count

@@ -15,7 +15,7 @@ struct ShankAngleCalculator: MetricCalculator {
             return Angles.angleFromVertical(segment: ankle - knee, gravityDown: pass.down, forward: pass.forward)
         }
         let angles = ContactSampler.sample(context, curves: curves, joints: { [.knee($0), .ankle($0)] })
-        guard angles.count > 0 else { return [.unavailable(.shankAngleAtIC, reasons: [.fewSteps])] }
+        guard angles.count > 0 else { return [.unavailable(.shankAngleAtIC, reasons: context.reasonsForNoSamples(nearSideOnly: true))] }
         var measurement = RawMeasurement(metric: .shankAngleAtIC)
         measurement.samples = angles.samples
         measurement.validStepCount = angles.count

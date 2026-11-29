@@ -30,7 +30,7 @@ struct FootLandingDistanceCalculator: MetricCalculator {
         let centimeters = ContactSampler.sample(context, curves: curves, joints: { [footJoint($0), .leftHip, .rightHip] },
                                                 transform: { pixels, _ in pixels * centimetersPerPixel })
         guard centimeters.count > 0 else {
-            return [.unavailable(.footLandingDistance, reasons: [.fewSteps])]
+            return [.unavailable(.footLandingDistance, reasons: context.reasonsForNoSamples(nearSideOnly: true))]
         }
         var hipConfidences: [Double] = []
         for placed in context.nearSideSteps {

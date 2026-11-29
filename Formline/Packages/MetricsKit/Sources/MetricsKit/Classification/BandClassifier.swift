@@ -12,6 +12,7 @@ public struct BandJudgement: Sendable, Equatable {
         self.distanceOutside = distanceOutside
     }
 
+    /// No status and no distance: no value, low confidence, or nothing to judge against.
     public static let notMeasured = BandJudgement(status: .notMeasured, distanceOutside: 0)
 }
 

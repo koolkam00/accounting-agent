@@ -44,7 +44,8 @@ struct VerticalOscillationCalculator: MetricCalculator {
             oscillations.add((highest - lowest) * centimetersPerPixel, confidence: confidence)
         }
         guard oscillations.count > 0 else {
-            return [.unavailable(.verticalOscillation, reasons: [.fewSteps]), .unavailable(.verticalRatio, reasons: [.fewSteps])]
+            let reasons = context.reasonsForNoSamples(nearSideOnly: false)
+            return [.unavailable(.verticalOscillation, reasons: reasons), .unavailable(.verticalRatio, reasons: reasons)]
         }
 
         var oscillation = RawMeasurement(metric: .verticalOscillation)

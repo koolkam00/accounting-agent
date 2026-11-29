@@ -18,7 +18,7 @@ struct PeakStanceKneeFlexionCalculator: MetricCalculator {
             let frames = min(step.initialContact.frameIndex, toeOff.frameIndex)...max(step.initialContact.frameIndex, toeOff.frameIndex)
             peaks.add(peak, confidence: context.series.meanConfidence(of: joints, frames: frames) ?? 0)
         }
-        guard peaks.count > 0 else { return [.unavailable(.peakStanceKneeFlexion, reasons: [.fewSteps])] }
+        guard peaks.count > 0 else { return [.unavailable(.peakStanceKneeFlexion, reasons: context.reasonsForNoSamples(nearSideOnly: true))] }
         var measurement = RawMeasurement(metric: .peakStanceKneeFlexion)
         measurement.samples = peaks.samples
         measurement.validStepCount = peaks.count

@@ -33,6 +33,7 @@ public struct PersonalBaselineBuilder: Sendable {
         comparability = ComparabilityEvaluator()
     }
 
+    /// With the catalog, a personal band is never narrower than ± the metric's MDC.
     public init(bands: BandsCatalog, comparability: ComparabilityEvaluator = ComparabilityEvaluator()) {
         self.bands = bands
         self.comparability = comparability

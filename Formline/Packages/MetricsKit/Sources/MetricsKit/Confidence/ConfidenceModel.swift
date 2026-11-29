@@ -15,6 +15,7 @@ import Foundation
 /// 4. `reasons` lists everything that lowered the tier: weak terms of the score and every conditional rule that
 ///    applied and is stricter than the best tier the row allows.
 public struct ConfidenceModel: Sendable {
+    /// The rules that are not rows of a spec table (recorded assumptions).
     public struct Configuration: Sendable, Equatable {
         /// `CaptureQuality.perpendicularity` below this is "poor" for the S2 downgrade.
         public var poorPerpendicularityThreshold: Double
@@ -91,6 +92,8 @@ public struct ConfidenceModel: Sendable {
 
     // MARK: - Assessment
 
+    /// Score, tier, caps, downgrades and reasons for one metric of one clip (steps 1–4 above).
+    /// A metric the clip's view cannot see is `notReported` with `.viewCannotSeeMetric`, whatever the evidence.
     public func assess(_ metric: MetricID, evidence: MetricEvidence, conditions: MeasurementConditions) -> ConfidenceAssessment {
         if let view = metric.view, view != conditions.view {
             return .notReported([.viewCannotSeeMetric])
