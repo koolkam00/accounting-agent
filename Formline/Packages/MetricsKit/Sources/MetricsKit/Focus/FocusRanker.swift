@@ -96,7 +96,10 @@ public struct FocusRanker: Sendable {
             // A band with no grade attached is ranked as the weakest grade.
             grade = value.band?.weakestGrade ?? .c
             distanceOutside = max(0, value.distanceOutside)
-            score = distanceOutside * FocusRanker.gradeWeight(grade) * FocusRanker.confidenceWeight(value.confidence.tier)
+            // Rounded to nine decimals, so two scores that are equal on paper are equal here too and reach the
+            // tie-break rules instead of being ordered by floating-point dust.
+            let raw = distanceOutside * FocusRanker.gradeWeight(grade) * FocusRanker.confidenceWeight(value.confidence.tier)
+            score = (raw * 1e9).rounded() / 1e9
             if let band = value.band?.primary {
                 let middle = (band.lower + band.upper) / 2
                 direction = number > band.upper || (number >= band.lower && number > middle) ? .aboveBand : .belowBand

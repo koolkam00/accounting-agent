@@ -101,7 +101,8 @@ final class WatchWireFormatTests: XCTestCase {
     func testTheTokensOfEveryEnumAreStable() {
         XCTAssertEqual(WatchMessage.Kind.allCases.map(\.rawValue), ["remoteCommand", "captureState", "checkpoint", "liveForm"])
         XCTAssertEqual(WatchRemoteCommand.allCases.map(\.rawValue), ["arm", "start", "stop", "cancel"])
-        XCTAssertEqual(WatchCapturePhase.allCases.map(\.rawValue), ["inactive", "setup", "calibrating", "armed", "recording", "reviewing"])
+        XCTAssertEqual(WatchCapturePhase.allCases.map(\.rawValue),
+                       ["inactive", "setup", "checking", "calibrating", "armed", "recording", "reviewing", "cancelled", "failed"])
         XCTAssertEqual(WatchCheckpointKind.allCases.map(\.rawValue),
                        ["calibrationComplete", "armed", "recordingStarted", "recordingStopped", "captureCancelled", "analysisFinished", "formCheck"])
     }

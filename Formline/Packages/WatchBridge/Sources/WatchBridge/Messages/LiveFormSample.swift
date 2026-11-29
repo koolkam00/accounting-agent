@@ -17,7 +17,7 @@ public struct LiveFormSample: Sendable, Equatable, Hashable {
     public let verticalOscillationCentimeters: Double?
 
     /// Makes a sample. A value that is not a finite number, or is below zero, is dropped (becomes `nil`):
-    /// nothing is shown rather than something that cannot be a measurement.
+    /// nothing is shown rather than something that cannot be a measurement. Zero is kept, without a sign.
     public init(cadenceStepsPerMinute: Double? = nil, groundContactTimeMilliseconds: Double? = nil,
                 verticalOscillationCentimeters: Double? = nil) {
         self.cadenceStepsPerMinute = Self.measurement(cadenceStepsPerMinute)
@@ -49,7 +49,8 @@ public struct LiveFormSample: Sendable, Equatable, Hashable {
 
     private static func measurement(_ value: Double?) -> Double? {
         guard let value, value.isFinite, value >= 0 else { return nil }
-        return value
+        // A zero is kept as plain zero: "negative zero" equals zero but would be written, and shown, as "-0".
+        return value == 0 ? 0 : value
     }
 }
 

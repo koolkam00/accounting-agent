@@ -21,11 +21,14 @@ struct SpeedEstimate: Sendable, Equatable {
 /// 1. treadmill: the belt speed the runner entered (`CaptureMetadata.treadmillBeltSpeedMetersPerSecond`);
 /// 2. a speed GaitKit already attached to the analysis, so the S11 value and `SessionAnalysis.speedMetersPerSecond`
 ///    cannot disagree;
-/// 3. overground with a scale: hipMid travel along the direction of travel ÷ time, from the first to the last
-///    frame of each pass in which both hips are visible, pooled over passes as total travel ÷ total time.
+/// 3. overground with a scale: hipMid travel along the direction of travel ÷ time over each pass, pooled over
+///    passes as total travel ÷ total time. The first and last tenth of a second of a pass are left out: a
+///    zero-phase smoother cannot cancel its lag at the two ends of a stretch, which would shorten the travel.
 enum SpeedEstimator {
-    /// A pass shorter than this is not used for speed.
+    /// A pass shorter than this (after trimming) is not used for speed.
     static let minimumPassSeconds = 0.25
+    /// Time left out at each end of a pass.
+    static let edgeTrimSeconds = 0.1
 
     static func estimate(capture: CaptureMetadata, gait: GaitAnalysis, series: PoseSeries, passes: [PassGeometry]) -> SpeedEstimate {
         if capture.environment == .treadmill {
@@ -49,8 +52,12 @@ enum SpeedEstimator {
         var confidences: [Double] = []
         for pass in passes {
             guard let frames = pass.frames(in: series.count),
-                  let first = frames.first(where: { series.hipMid(at: $0) != nil }),
-                  let last = frames.reversed().first(where: { series.hipMid(at: $0) != nil }),
+                  let passStart = series.timestamp(frames.lowerBound), let passEnd = series.timestamp(frames.upperBound) else { continue }
+            func isInside(_ index: Int) -> Bool {
+                guard let time = series.timestamp(index), series.hipMid(at: index) != nil else { return false }
+                return time >= passStart + edgeTrimSeconds && time <= passEnd - edgeTrimSeconds
+            }
+            guard let first = frames.first(where: isInside), let last = frames.reversed().first(where: isInside),
                   let start = series.hipMid(at: first), let end = series.hipMid(at: last),
                   let startTime = series.timestamp(first), let endTime = series.timestamp(last) else { continue }
             let duration = endTime - startTime

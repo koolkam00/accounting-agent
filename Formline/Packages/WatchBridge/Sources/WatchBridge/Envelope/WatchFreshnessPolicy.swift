@@ -39,7 +39,9 @@ public struct WatchFreshnessPolicy: Sendable, Equatable, Hashable {
     /// True when the envelope should still be acted on at `now` (the receiver's clock).
     public func isFresh(_ envelope: WatchEnvelope, at now: Date) -> Bool {
         guard let lifetime = lifetime(for: envelope.message.kind) else { return true }
-        // A time or lifetime that is not a number compares false, so the envelope is not fresh.
-        return abs(envelope.age(at: now)) <= lifetime
+        // An age that is not a finite number cannot be judged, so the envelope is not fresh, whatever the
+        // lifetime. A lifetime that is not a number compares false, with the same result.
+        let age = envelope.age(at: now)
+        return age.isFinite && abs(age) <= lifetime
     }
 }

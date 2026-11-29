@@ -157,3 +157,23 @@ extension SyntheticRunnerConfig {
         return copy
     }
 }
+
+/// A calculator that reports fixed per-step values, to drive the engine's rules to exact thresholds.
+struct StubCalculator: MetricCalculator {
+    var samples: [MetricID: [Double]]
+    var keypointConfidence = 0.95
+
+    var metrics: [MetricID] { MetricID.allCases.filter { samples[$0] != nil } }
+
+    func measure(in context: MeasurementContext) -> [RawMeasurement] {
+        metrics.map { metric in
+            var measurement = RawMeasurement(metric: metric)
+            measurement.samples = samples[metric] ?? []
+            measurement.validStepCount = measurement.samples.count
+            measurement.keypointConfidence = keypointConfidence
+            measurement.hipConfidence = keypointConfidence
+            measurement.shoulderConfidence = keypointConfidence
+            return measurement
+        }
+    }
+}

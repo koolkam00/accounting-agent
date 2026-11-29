@@ -7,7 +7,9 @@
 public struct WatchReadinessSummary: Sendable, Equatable, Hashable {
     /// Most blocking checks carried in one summary. A Watch face has room for one or two.
     public static let maximumBlockingChecks = 8
-    /// Longest check identifier carried; longer ones are cut. Keeps every message small.
+    /// Longest check identifier carried, in characters; longer ones are cut. CaptureKit's identifiers are short
+    /// plain tokens, so this keeps a message small. (The hard limit on a message is
+    /// `WatchEnvelope.maximumEncodedBytes`, which the encoders enforce.)
     public static let maximumIdentifierLength = 64
 
     /// True when every check that must pass has passed, so recording may start.
@@ -34,7 +36,8 @@ public struct WatchReadinessSummary: Sendable, Equatable, Hashable {
         self.isReady = isReady && blocking.isEmpty
     }
 
-    /// For phases in which no live check runs (`inactive`, `reviewing`): not ready, nothing checked.
+    /// For phases in which no live check runs (the camera is not live: `inactive`, `setup`, `reviewing`,
+    /// `cancelled`, `failed`): not ready, nothing checked.
     public static let noChecks = WatchReadinessSummary(isReady: false, passedCheckCount: 0, totalCheckCount: 0)
 
     /// How many live checks do not pass right now.

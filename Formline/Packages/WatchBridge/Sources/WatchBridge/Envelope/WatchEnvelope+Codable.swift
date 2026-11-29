@@ -44,7 +44,9 @@ extension WatchEnvelope: Codable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(schemaVersion, forKey: .schemaVersion)
         try container.encode(id.uuidString, forKey: .id)
-        try container.encode(sentAt.timeIntervalSinceReferenceDate, forKey: .sentAt)
+        // Equal envelopes must give equal bytes, and the two zeros are equal times: both are written as 0.
+        let seconds = sentAt.timeIntervalSinceReferenceDate
+        try container.encode(seconds == 0 ? 0 : seconds, forKey: .sentAt)
         try container.encode(message, forKey: .message)
     }
 }

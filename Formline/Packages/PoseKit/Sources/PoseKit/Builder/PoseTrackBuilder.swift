@@ -60,8 +60,8 @@ public struct PoseTrackBuilder: Sendable {
     /// - A frame whose timestamp is not later than the previous frame's is skipped, so timestamps always ascend.
     /// - `progress` is called on the calling task with values that never decrease: 0 first, 1 last. In between it
     ///   follows frames read ÷ frames expected when the source knows its duration; a live source reports only 0 and 1.
-    /// - Throws `CancellationError` as soon as the task is cancelled (checked on entry and before every frame), and rethrows
-    ///   any error from the source or from either provider unchanged. No partial track is ever returned.
+    /// - Throws `CancellationError` as soon as the task is cancelled (checked on entry and before every frame), and
+    ///   rethrows any error from the source or from either provider unchanged. No partial track is ever returned.
     public func buildTrack(from source: any FrameSource, progress: (@Sendable (Double) -> Void)? = nil) async throws -> PoseTrack {
         try Task.checkCancellation()
         let description = try await source.describe()

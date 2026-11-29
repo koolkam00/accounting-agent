@@ -168,10 +168,13 @@ final class WatchPayloadTests: XCTestCase {
         XCTAssertEqual(WatchCaptureState.inactive.readiness, .noChecks)
     }
 
-    /// Contract B5: the capture flow is "setup → calibrating → armed → recording → reviewing". The Watch sees
-    /// those five, in that order, after `inactive` for when the phone is not on the capture screen.
+    /// Contract B5: the capture flow is "setup → calibrating → armed → recording → reviewing". CaptureKit's flow
+    /// has those five plus `checking` (the live checks run before the calibration) and its two endings without a
+    /// clip, `cancelled` and `failed`. The Watch sees all eight, after `inactive` for when the phone is not on
+    /// the capture screen. (`WatchCapturePhaseAlignmentTests` compares the tokens with CaptureKit's own.)
     func testThePhasesAreTheCaptureFlowsStatesPlusInactive() {
-        XCTAssertEqual(WatchCapturePhase.allCases, [.inactive, .setup, .calibrating, .armed, .recording, .reviewing])
+        XCTAssertEqual(WatchCapturePhase.allCases,
+                       [.inactive, .setup, .checking, .calibrating, .armed, .recording, .reviewing, .cancelled, .failed])
     }
 
     // MARK: WatchCheckpointKind and WatchHapticStyle

@@ -84,8 +84,10 @@ public struct ComparabilityEvaluator: Sendable {
         if a.view != b.view { blockers.insert(.differentView) }
         if a.environment != b.environment { blockers.insert(.differentEnvironment) }
         if let speedA = usable(a.speedMetersPerSecond), let speedB = usable(b.speedMetersPerSecond) {
-            let mean = (speedA + speedB) / 2
-            if abs(speedA - speedB) > configuration.speedTolerance * mean { blockers.insert(.speedDiffers) }
+            // "More than 10 % apart", relative to the mean of the two. The factor absorbs rounding, so a pair that
+            // is exactly 10 % apart is still comparable.
+            let limit = configuration.speedTolerance * (speedA + speedB) / 2
+            if abs(speedA - speedB) > limit * (1 + 1e-9) { blockers.insert(.speedDiffers) }
         } else {
             cautions.insert(.speedUnknown)
         }

@@ -22,8 +22,10 @@ enum PackageFiles {
     }
 
     /// The package root, found relative to this file: Tests/WatchBridgeTests/Support/PackageFiles.swift.
-    static func root(filePath: String = #filePath) -> URL {
-        URL(fileURLWithPath: filePath)
+    /// (`#filePath` is written in the body on purpose: as a default argument it would be the caller's file,
+    /// and a caller one folder up would get the wrong root.)
+    static func root() -> URL {
+        URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()   // Support
             .deletingLastPathComponent()   // WatchBridgeTests
             .deletingLastPathComponent()   // Tests
