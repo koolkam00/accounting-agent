@@ -1,1 +1,24 @@
-{ "fixtures": [] }
+{
+  "fixtures" : [
+    {
+      "description" : "Synthetic side-view outdoor clip: out-and-back, two passes at 60 fps, 3.3 m\/s, mild keypoint noise, with capture metadata and ground truth.",
+      "file" : "demo-outdoor-clip.json",
+      "formatVersion" : 1,
+      "fps" : 60,
+      "frames" : 291,
+      "generator" : "TestSupport.SyntheticFixtures",
+      "kind" : "syntheticClip",
+      "name" : "demo-outdoor-clip"
+    },
+    {
+      "description" : "Synthetic side-view treadmill clip: 3 s at 120 fps, 3.3 m\/s, mild keypoint noise, with capture metadata and ground truth.",
+      "file" : "demo-treadmill-clip.json",
+      "formatVersion" : 1,
+      "fps" : 120,
+      "frames" : 360,
+      "generator" : "TestSupport.SyntheticFixtures",
+      "kind" : "syntheticClip",
+      "name" : "demo-treadmill-clip"
+    }
+  ]
+}

@@ -24,8 +24,7 @@
         { "metric": "S3", "direction": "aboveBand" },
         { "metric": "S7", "direction": "aboveBand" },
         { "metric": "S7.ratio", "direction": "aboveBand" },
-        { "metric": "S8", "direction": "aboveBand" },
-        { "metric": "S8.duty", "direction": "aboveBand" }
+        { "metric": "S8", "direction": "aboveBand" }
       ],
       "media": "metronome-run.mp4",
       "release": "mvp"
@@ -50,8 +49,7 @@
       "targets": [
         { "metric": "S1", "direction": "belowBand" },
         { "metric": "S7", "direction": "aboveBand" },
-        { "metric": "S8", "direction": "aboveBand" },
-        { "metric": "S8.duty", "direction": "aboveBand" }
+        { "metric": "S8", "direction": "aboveBand" }
       ],
       "media": "quick-feet.mp4",
       "release": "mvp"
@@ -403,7 +401,6 @@
       "equipment": ["gentle hill"],
       "treadmillFriendly": false,
       "targets": [
-        { "metric": "S1", "direction": "aboveBand" },
         { "metric": "S2", "direction": "aboveBand" },
         { "metric": "S3", "direction": "aboveBand" },
         { "metric": "S6", "direction": "belowBand" }
@@ -628,7 +625,6 @@
       "equipment": [],
       "treadmillFriendly": true,
       "targets": [
-        { "metric": "S4", "direction": "aboveBand" },
         { "metric": "S5", "direction": "aboveBand" },
         { "metric": "S7", "direction": "belowBand" },
         { "metric": "S8", "direction": "aboveBand" },
@@ -733,7 +729,7 @@
       "dosage": "3 × 30 s, 30 s rest",
       "steps": [
         "Lean your back against a wall.",
-        "Slide down until your knees are bent to roughly a right angle.",
+        "Slide down until your knees are bent, as far as a right angle if that feels comfortable.",
         "Keep your feet flat and your knees over your ankles.",
         "Hold, breathing steadily.",
         "Stand up, rest, and repeat."
@@ -1166,7 +1162,7 @@
       "dosage": "4 × 30 s cue, 30 s normal",
       "steps": [
         "Run at your usual easy speed.",
-        "Shake your hands out, then hold them as if carrying a crisp in each one.",
+        "Shake your hands out, then hold them loosely, as if each one carried something fragile.",
         "Let your shoulders drop away from your ears.",
         "Swing your arms forward and back, with the elbows travelling behind you.",
         "Relax for 30 seconds, then repeat."
@@ -1256,19 +1252,19 @@
     {
       "id": "hip-thrust",
       "title": "Hip Thrust",
-      "summary": "A bridge with your shoulders on a bench, for a stronger push from the hips.",
+      "summary": "A bridge with your shoulders on a bench or couch, for a stronger push from the hips.",
       "category": "strength",
       "level": "intermediate",
       "minutes": 4,
       "dosage": "2 × 12, pause 2 s at the top",
       "steps": [
-        "Sit on the floor with your upper back against a bench and your feet flat.",
+        "Sit on the floor with your upper back against a bench or couch that cannot slide, feet flat.",
         "Press through your heels and lift your hips until your trunk is level.",
         "Keep your chin tucked and your ribs down.",
         "Pause at the top, then lower with control."
       ],
       "cue": "Hips up, ribs down.",
-      "equipment": ["bench or sturdy chair"],
+      "equipment": ["bench or couch"],
       "treadmillFriendly": true,
       "targets": [
         { "metric": "S10", "direction": "belowBand" },
