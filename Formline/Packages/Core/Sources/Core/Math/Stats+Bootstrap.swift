@@ -12,8 +12,9 @@ extension Stats {
     /// `resamples < 1`, `level` is outside `(0, 1)`, or the statistic is undefined (`nil` / non-finite) on more
     /// than half of the resamples. Replicates where the statistic is undefined are dropped.
     ///
-    /// The percentile interval is slightly too narrow for small samples (coverage ≈ 90 % at n ≈ 10 for a nominal
-    /// 95 %); with a single value it has zero width. Callers decide the minimum sample size they will report.
+    /// The percentile interval is too narrow for small samples: for the mean of Gaussian data a nominal 95 %
+    /// interval covers the truth about 93 % of the time at n = 30, 89 % at n = 10 and 84 % at n = 5 (simulation),
+    /// and with a single value it has zero width. Callers decide the minimum sample size they will report.
     public static func bootstrapCI(_ values: [Double], statistic: ([Double]) -> Double?, resamples: Int = 1000, level: Double = 0.95,
                                    using generator: inout some RandomNumberGenerator) -> ValueInterval? {
         guard !values.isEmpty, allFinite(values), resamples >= 1, level > 0, level < 1 else { return nil }

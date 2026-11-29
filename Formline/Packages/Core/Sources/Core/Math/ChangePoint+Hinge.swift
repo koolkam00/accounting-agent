@@ -21,8 +21,10 @@ public struct HingeFit: Sendable, Equatable {
     public var lineSSE: Double
     /// Sum of squared errors around the mean (no drift at all).
     public var constantSSE: Double
+    /// Number of samples the fit used.
     public var sampleCount: Int
 
+    /// Memberwise initialiser (the fit itself comes from `ChangePoint.hingeOnset`).
     public init(breakIndex: Int, breakpoint: Double, baseline: Double, slope: Double,
                 hingeSSE: Double, lineSSE: Double, constantSSE: Double, sampleCount: Int) {
         self.breakIndex = breakIndex
@@ -64,7 +66,7 @@ extension ChangePoint {
     ///   - x: positions (time or distance), finite and sorted ascending.
     ///   - y: observations, same count as `x`.
     ///   - minSegment: minimum samples on the flat part (`breakIndex + 1`) AND on the ramp
-    ///     (`count − 1 − breakIndex`). Values below 2 are treated as 2, because a one-point ramp fits anything.
+    ///     (`count − 1 − breakIndex`). Values below 2 count as 2, because a one-point ramp fits anything.
     /// - Returns: `nil` when the counts differ, a value is non-finite, `x` is not ascending, there are fewer than
     ///   `2·minSegment` samples, or no candidate has a ramp with distinct `x` values.
     public static func hingeOnset(x: [Double], y: [Double], minSegment: Int) -> HingeFit? {

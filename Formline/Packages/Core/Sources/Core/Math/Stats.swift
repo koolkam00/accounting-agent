@@ -3,12 +3,17 @@ import Foundation
 /// Descriptive and robust statistics.
 ///
 /// Every function returns `nil` instead of guessing when the answer is undefined: empty input, too few values
-/// for the statistic, or any non-finite value (NaN / ±∞) in the input. Callers therefore never receive NaN.
+/// for the statistic, any non-finite value (NaN / ±∞) in the input, or a result that does not fit in a `Double`
+/// (the spread of values near ±1.8e308). Callers therefore never receive NaN or ±∞.
 public enum Stats {
     /// Arithmetic mean. `nil` for empty or non-finite input.
     public static func mean(_ values: [Double]) -> Double? {
         guard !values.isEmpty, allFinite(values) else { return nil }
-        return values.reduce(0, +) / Double(values.count)
+        let count = Double(values.count)
+        let sum = values.reduce(0, +)
+        if sum.isFinite { return sum / count }
+        // The running sum overflowed although every value is finite; the mean itself always fits.
+        return values.reduce(0) { $0 + $1 / count }
     }
 
     /// Median (the 0.5 quantile; mean of the two middle values for an even count).
@@ -29,7 +34,8 @@ public enum Stats {
         guard !values.isEmpty, allFinite(values) else { return nil }
         let sorted = values.sorted()
         guard let lower = quantile(sorted: sorted, 0.25), let upper = quantile(sorted: sorted, 0.75) else { return nil }
-        return upper - lower
+        let range = upper - lower
+        return range.isFinite ? range : nil
     }
 
     /// Unbiased sample variance (divisor `n − 1`). `nil` for fewer than 2 values.
@@ -44,7 +50,8 @@ public enum Stats {
         }
         // Second term corrects the rounding error left in `mean` (Numerical Recipes "corrected two-pass").
         let n = Double(values.count)
-        return max(0, (sumOfSquares - sumOfDeviations * sumOfDeviations / n) / (n - 1))
+        let corrected = (sumOfSquares - sumOfDeviations * sumOfDeviations / n) / (n - 1)
+        return corrected.isFinite ? max(0, corrected) : nil
     }
 
     /// Sample standard deviation (divisor `n − 1`). `nil` for fewer than 2 values.
@@ -53,10 +60,11 @@ public enum Stats {
     }
 
     /// Sample standard deviation ÷ |mean|, as a fraction (0.05 = 5 %).
-    /// `nil` for fewer than 2 values or a mean of exactly 0.
+    /// `nil` for fewer than 2 values, a mean of exactly 0, or a mean so close to 0 that the ratio overflows.
     public static func coefficientOfVariation(_ values: [Double]) -> Double? {
         guard let mean = mean(values), mean != 0, let deviation = standardDeviation(values) else { return nil }
-        return deviation / abs(mean)
+        let ratio = deviation / abs(mean)
+        return ratio.isFinite ? ratio : nil
     }
 
     /// Median absolute deviation about the median, **unscaled**: `median(|xᵢ − median(x)|)`.
@@ -93,6 +101,11 @@ public enum Stats {
         let lowerIndex = Int(h.rounded(.down))
         guard lowerIndex + 1 < sorted.count else { return last }
         let fraction = h - Double(lowerIndex)
-        return sorted[lowerIndex] + fraction * (sorted[lowerIndex + 1] - sorted[lowerIndex])
+        let lower = sorted[lowerIndex]
+        let upper = sorted[lowerIndex + 1]
+        let step = upper - lower
+        if step.isFinite { return lower + fraction * step }
+        // `upper − lower` overflowed (huge values of opposite sign); the convex combination cannot.
+        return lower * (1 - fraction) + upper * fraction
     }
 }

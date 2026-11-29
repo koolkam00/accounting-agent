@@ -1,5 +1,6 @@
 import Foundation
 
+/// Interpolation over tabulated values, e.g. the speed-aware reference bands of spec §4.
 public enum Interpolation {
     /// Piecewise-linear interpolation through the knots `(xs[i], ys[i])`, **clamped at both ends**: below the
     /// first knot it returns `ys.first`, above the last knot `ys.last` — it never extrapolates. This is the rule

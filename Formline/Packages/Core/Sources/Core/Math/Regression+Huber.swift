@@ -8,13 +8,14 @@ public struct HuberFit: Sendable, Equatable {
     /// well-behaved residuals). 0 when at least half the observations are fitted exactly.
     public var scale: Double
     /// Final Huber weight of each observation, in `0…1`: 1 inside `±delta·scale`, `delta·scale / |rᵢ|` outside
-    /// (so exactly 0 only when `scale` is 0). Small weights mark the observations the fit treated as outliers.
+    /// (so exactly 0 only when `scale` is 0). Small weights mark the observations the fit regarded as outliers.
     public var weights: [Double]
     /// Reweighted solves performed after the ordinary-least-squares start (0 = the start was already exact).
     public var iterations: Int
     /// `false` when `maxIterations` ran out first; the coefficients are then the last iterate.
     public var converged: Bool
 
+    /// Memberwise initialiser (the fit itself comes from `Regression.huber`).
     public init(coefficients: [Double], scale: Double, weights: [Double], iterations: Int, converged: Bool) {
         self.coefficients = coefficients
         self.scale = scale
@@ -59,6 +60,7 @@ extension Regression {
         var converged = false
         while iterations < maxIterations {
             let state = huberState(design: design, y: y, coefficients: coefficients, delta: delta)
+            guard state.scale.isFinite else { return nil }      // overflow in the residuals: no honest answer
             guard state.scale > 0 else {
                 converged = true
                 break
@@ -79,6 +81,7 @@ extension Regression {
             }
         }
         let final = huberState(design: design, y: y, coefficients: coefficients, delta: delta)
+        guard final.scale.isFinite else { return nil }
         return HuberFit(coefficients: coefficients, scale: final.scale, weights: final.weights, iterations: iterations, converged: converged)
     }
 
@@ -87,7 +90,8 @@ extension Regression {
         let fitted = design.multiply(coefficients)
         var absoluteResiduals = [Double](repeating: 0, count: y.count)
         for index in y.indices { absoluteResiduals[index] = abs(y[index] - fitted[index]) }
-        let scale = (Stats.median(absoluteResiduals) ?? 0) / madConsistency
+        // The solver has already validated the design and y as finite; `huber` rejects a non-finite scale.
+        let scale = (Selection.median(ofFinite: absoluteResiduals) ?? 0) / madConsistency
         let threshold = delta * scale
         let weights = absoluteResiduals.map { residual in
             residual <= threshold || residual == 0 ? 1 : threshold / residual

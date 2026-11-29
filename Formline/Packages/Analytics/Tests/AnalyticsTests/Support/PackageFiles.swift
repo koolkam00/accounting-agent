@@ -1,0 +1,56 @@
+import Foundation
+import XCTest
+
+/// Reads this package's own files so tests can scan them.
+/// Skips, rather than fails, only where the checkout is not on the test machine's disk at all.
+enum PackageFiles {
+    struct File {
+        /// Relative to the package root, e.g. "Sources/Analytics/Sinks/AnalyticsSink.swift".
+        let path: String
+        let contents: String
+
+        /// Lines that are not `//` comments.
+        var codeLines: [String] {
+            contents.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+        }
+    }
+
+    /// The package root, found relative to this file: Tests/AnalyticsTests/Support/PackageFiles.swift.
+    static func root(filePath: String = #filePath) -> URL {
+        URL(fileURLWithPath: filePath)
+            .deletingLastPathComponent()   // Support
+            .deletingLastPathComponent()   // AnalyticsTests
+            .deletingLastPathComponent()   // Tests
+            .deletingLastPathComponent()   // package root
+    }
+
+    static func manifest() throws -> File {
+        let url = root().appendingPathComponent("Package.swift", isDirectory: false)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            throw XCTSkip("The package checkout is not readable at \(root().path)")
+        }
+        return File(path: "Package.swift", contents: try String(contentsOf: url, encoding: .utf8))
+    }
+
+    /// Every `.swift` file under a top-level folder of the package ("Sources" or "Tests"), sorted by path.
+    static func swiftFiles(under folder: String) throws -> [File] {
+        _ = try manifest()
+        let base = root().appendingPathComponent(folder, isDirectory: true)
+        guard let enumerator = FileManager.default.enumerator(atPath: base.path) else {
+            XCTFail("\(folder) is missing from the package at \(root().path)")
+            return []
+        }
+        var files: [File] = []
+        for case let relative as String in enumerator where relative.hasSuffix(".swift") {
+            let url = base.appendingPathComponent(relative, isDirectory: false)
+            files.append(File(path: "\(folder)/\(relative)", contents: try String(contentsOf: url, encoding: .utf8)))
+        }
+        return files.sorted { $0.path < $1.path }
+    }
+
+    static func file(_ path: String) throws -> File {
+        _ = try manifest()
+        let url = root().appendingPathComponent(path, isDirectory: false)
+        return File(path: path, contents: try String(contentsOf: url, encoding: .utf8))
+    }
+}

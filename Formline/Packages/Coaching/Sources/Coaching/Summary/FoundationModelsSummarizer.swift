@@ -1,0 +1,53 @@
+// Compiled only where the FoundationModels framework exists (iOS 26 SDK or later). Not built on Linux.
+// API checked against Apple's documentation for FoundationModels:
+//   SystemLanguageModel.default / .availability            (the on-device model)
+//   LanguageModelSession(model:tools:instructions:)        (instructions: String?)
+//   LanguageModelSession.respond(to:options:) -> Response<String>, `.content`
+//   GenerationOptions().temperature / .maximumResponseTokens
+#if canImport(FoundationModels) && os(iOS)
+import Core
+import FoundationModels
+
+/// Rewrites the templated result summary with the on-device system language model.
+///
+/// On-device only: it always uses `SystemLanguageModel.default` and never a server-backed model. The prompt
+/// holds only the templated text already on screen. The answer must pass `GeneratedSummaryValidator`
+/// (`CopySafety`, the coaching copy rules, no new numbers); otherwise the templated summary is returned.
+/// Comparison summaries are always templated, because verdict wording must not drift.
+@available(iOS 26.0, *)
+public struct FoundationModelsSummarizer: SummaryProviding {
+    private let templated: TemplatedSummaryProvider
+    private let flags: FeatureFlags
+    private let validator: GeneratedSummaryValidator
+
+    public init(composer: SummaryComposer = SummaryComposer(), flags: FeatureFlags,
+                validator: GeneratedSummaryValidator = GeneratedSummaryValidator()) {
+        self.templated = TemplatedSummaryProvider(composer: composer)
+        self.flags = flags
+        self.validator = validator
+    }
+
+    public func resultSummary(for analysis: SessionAnalysis) async -> ResultSummary {
+        let fallback = await templated.resultSummary(for: analysis)
+        guard flags.isEnabled(.foundationModelsSummaries) else { return fallback }
+        let model = SystemLanguageModel.default
+        guard case .available = model.availability else { return fallback }
+
+        let request = SummaryPrompt(templated: fallback)
+        do {
+            let session = LanguageModelSession(model: model, instructions: SummaryPrompt.instructions)
+            var options = GenerationOptions()
+            options.temperature = 0.2
+            options.maximumResponseTokens = 220
+            let response = try await session.respond(to: request.prompt, options: options)
+            return request.merging(response.content, validator: validator) ?? fallback
+        } catch {
+            return fallback
+        }
+    }
+
+    public func comparisonSummary(for comparison: SessionComparison, focusMetrics: [MetricID]) async -> ComparisonSummary {
+        await templated.comparisonSummary(for: comparison, focusMetrics: focusMetrics)
+    }
+}
+#endif
