@@ -9,6 +9,7 @@ public enum SyntheticRunnerError: Error, Equatable, Sendable, CustomStringConver
     /// A configuration value is outside its meaningful range (non-positive fps, probability outside 0…1, …).
     case invalidConfiguration(String)
 
+    /// One plain sentence naming the problem.
     public var description: String {
         switch self {
         case .viewNotImplemented: "the synthetic runner only models the side view"

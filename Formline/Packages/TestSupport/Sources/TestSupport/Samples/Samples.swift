@@ -23,10 +23,13 @@ public enum Samples {
     /// A stable identifier for a small integer, e.g. `Samples.uuid(1)`.
     public static func uuid(_ number: Int) -> UUID { uuid(seed: UInt64(truncatingIfNeeded: number)) }
 
+    /// A 175 cm runner with the default leg length (0.53 × height) unless told otherwise.
     public static func runnerProfile(heightCm: Double? = 175, legLengthCmOverride: Double? = nil, displayName: String? = "Sample runner") -> RunnerProfile {
         RunnerProfile(heightCm: heightCm, legLengthCmOverride: legLengthCmOverride, displayName: displayName)
     }
 
+    /// The calibration of a 175 cm runner at about 339 px/m (the default treadmill scale): ankle→nose 558 px,
+    /// thigh + shank 291 px, feet flat.
     public static func standingCalibration(ankleToNosePixels: Double = 558, legLengthPixels: Double? = 291,
                                            standingFootAngleLeftDegrees: Double? = 0, standingFootAngleRightDegrees: Double? = 0,
                                            standingPelvisAngleDegrees: Double? = nil) -> StandingCalibration {
@@ -79,14 +82,19 @@ public enum Samples {
             fatigueState: fatigueState, shoeID: shoeID)
     }
 
+    /// Version 1 of everything, analysed with the synthetic pose model.
     public static func analysisVersion(pipeline: Int = 1, gait: Int = 1, metrics: Int = 1, bands: Int = 1,
                                        poseModel: String = "synthetic-body-2d") -> AnalysisVersion {
         AnalysisVersion(pipeline: pipeline, gait: gait, metrics: metrics, bands: bands, poseModel: poseModel)
     }
 
+    /// A gait event at `time`; its frame index is the nearest frame at `fps` (0 when `time × fps` is not a
+    /// finite number an `Int` can hold).
     public static func gaitEvent(_ kind: GaitEventKind = .initialContact, side: BodySide = .right, time: TimeInterval = 0,
                                  fps: Double = 240, keypointConfidence: Double = 0.9) -> GaitEvent {
-        GaitEvent(kind: kind, side: side, frameIndex: Int((time * fps).rounded()), time: time, keypointConfidence: keypointConfidence)
+        let frame = (time * fps).rounded()
+        let frameIndex = frame.isFinite && abs(frame) < 1e15 ? Int(frame) : 0
+        return GaitEvent(kind: kind, side: side, frameIndex: frameIndex, time: time, keypointConfidence: keypointConfidence)
     }
 
     /// A regular treadmill gait: `stepCount` alternating contacts starting with the near side, each with its

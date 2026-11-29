@@ -134,12 +134,26 @@ struct IndependentGaitMeasurement {
             // The landing point is whichever sole point is planted first; the take-off point the one planted last.
             let landing = heelPlanted[start] ? heel : toe
             let takeOff = toePlanted[end] ? toe : heel
-            let contactTime = start >= 2 ? Self.eventTime(resting: landing[start], near: landing[start - 1], far: landing[start - 2],
-                                                           nearTime: frames[indices[start - 1]].timestamp,
-                                                           farTime: frames[indices[start - 2]].timestamp) : nil
-            let toeOffTime = end + 2 < indices.count ? Self.eventTime(resting: takeOff[end], near: takeOff[end + 1], far: takeOff[end + 2],
-                                                                       nearTime: frames[indices[end + 1]].timestamp,
-                                                                       farTime: frames[indices[end + 2]].timestamp) : nil
+            // An event is only known when the WHOLE sole was in the picture around it: a foot that is already
+            // planted beyond the edge of the frame must not be mistaken for a landing when its other end shows up.
+            func soleVisible(_ range: ClosedRange<Int>) -> Bool {
+                range.lowerBound >= 0 && range.upperBound < indices.count && range.allSatisfy { heel[$0] != nil && toe[$0] != nil }
+            }
+            var contactTime: Double?
+            if soleVisible((start - 2)...start) {
+                let before = frames[indices[start - 1]].timestamp
+                let estimate = Self.eventTime(resting: landing[start], near: landing[start - 1], far: landing[start - 2],
+                                              nearTime: before, farTime: frames[indices[start - 2]].timestamp)
+                // The event is certainly after the last moving frame and not after the first planted one.
+                contactTime = min(frames[indices[start]].timestamp, max(before, estimate ?? before))
+            }
+            var toeOffTime: Double?
+            if soleVisible(end...(end + 2)) {
+                let after = frames[indices[end + 1]].timestamp
+                let estimate = Self.eventTime(resting: takeOff[end], near: takeOff[end + 1], far: takeOff[end + 2],
+                                              nearTime: after, farTime: frames[indices[end + 2]].timestamp)
+                toeOffTime = max(frames[indices[end]].timestamp, min(after, estimate ?? after))
+            }
             found.append(Contact(side: side, passIndex: passIndex, initialContact: contactTime, toeOff: toeOffTime,
                                  firstPlantedFrame: indices[start], lastPlantedFrame: indices[end]))
         }

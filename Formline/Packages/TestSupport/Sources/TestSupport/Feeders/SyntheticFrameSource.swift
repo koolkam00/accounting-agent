@@ -7,10 +7,13 @@ import Foundation
 /// runner is not in view (or the detector found nobody) carry an EMPTY pose, for which `SyntheticPoseProvider`
 /// returns no person. Pacing is immediate unless real time is requested.
 public struct SyntheticFrameSource: FrameSource {
+    /// The poses carried by the frames.
     public let track: PoseTrack
     /// Number of video frames in the clip; `nil` emits only the frames present in `track`.
     public let totalFrameCount: Int?
+    /// Clip duration reported by `describe()`; `nil` derives it from the frame count.
     public let durationSeconds: TimeInterval?
+    /// How fast frames are handed out.
     public let pacing: SyntheticFramePacing
 
     /// Replays the track the "camera" saw (`run.track`).
@@ -34,11 +37,13 @@ public struct SyntheticFrameSource: FrameSource {
         self.pacing = pacing
     }
 
+    /// `FrameSource`: the track's frame rate and size and the clip duration; never live.
     public func describe() async throws -> FrameSourceDescription {
         FrameSourceDescription(nominalFPS: track.nominalFPS, size: track.imageSize,
                                durationSeconds: durationSeconds ?? defaultDuration, isLive: false)
     }
 
+    /// `FrameSource`: the clip's frames in index order, with empty poses where nobody is in view.
     public func frames() -> AsyncThrowingStream<VideoFrame, any Error> {
         FrameStream.make(FrameStream.videoFrames(for: track, totalFrameCount: totalFrameCount), pacing: pacing)
     }

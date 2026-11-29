@@ -27,9 +27,16 @@ extension SyntheticRunnerConfig {
                       displayName: "Synthetic runner")
     }
 
-    /// Number of video frames in the clip (frames with nobody in view included).
+    /// Largest clip the generator accepts: 600 s at 1000 fps.
+    public static let maximumFrameCount = 600_000
+
+    /// Number of video frames in the clip (frames with nobody in view included). 0 for a meaningless duration or
+    /// frame rate (negative, NaN, infinite) and never more than `maximumFrameCount`, so it is safe to read on a
+    /// configuration that has not been validated.
     public var frameCount: Int {
-        max(0, Int((durationSeconds * fps).rounded()))
+        let frames = (durationSeconds * fps).rounded()
+        guard frames.isFinite, frames > 0 else { return 0 }
+        return Int(min(frames, Double(Self.maximumFrameCount)))
     }
 
     /// Rejects values that have no meaning before any kinematics are attempted.
@@ -64,15 +71,21 @@ extension SyntheticRunnerConfig {
         try require(legLengthMeters > 0.4 * runnerHeightMeters && legLengthMeters < 0.65 * runnerHeightMeters,
                     "leg length must be between 40 % and 65 % of height")
         try require(resolvedPixelsPerMeter > 0, "pixelsPerMeter must be positive")
+        let runnerPixels = runnerHeightMeters * resolvedPixelsPerMeter
+        try require(runnerPixels >= 2 && runnerPixels <= 100_000, "pixelsPerMeter must make the runner between 2 and 100000 pixels tall")
         try require(speedMetersPerSecond > 0.5 && speedMetersPerSecond <= 12, "speedMetersPerSecond must be in 0.5…12")
         try require(cadenceSPM >= 100 && cadenceSPM <= 260, "cadenceSPM must be in 100…260")
         try require(contactTimeMs >= 80 && contactTimeMs <= 500, "contactTimeMs must be in 80…500")
+        try require(contactTimeMs - abs(contactTimeAsymmetryMs) / 2 >= 40,
+                    "contactTimeAsymmetryMs must leave each foot a contact time of at least 40 ms")
         try require(verticalOscillationCm > 0 && verticalOscillationCm <= 25, "verticalOscillationCm must be in 0…25")
         try require(kneeFlexionAtICDegrees >= 1 && kneeFlexionAtICDegrees <= 60, "kneeFlexionAtICDegrees must be in 1…60")
         try require(abs(footStrikeAngleDegrees) <= 35, "footStrikeAngleDegrees must be within ±35")
         try require(abs(trunkLeanDegrees) <= 40, "trunkLeanDegrees must be within ±40")
         try require(elbowAngleDegrees >= 30 && elbowAngleDegrees <= 175, "elbowAngleDegrees must be in 30…175")
         try require(elbowAngleRangeDegrees >= 0 && armSwingDegrees >= 0 && trunkLeanOscillationDegrees >= 0, "ranges must not be negative")
+        try require(trunkLeanOscillationDegrees <= 30, "trunkLeanOscillationDegrees must be in 0…30")
+        try require(armSwingDegrees <= 180 && elbowAngleRangeDegrees <= 180, "armSwingDegrees and elbowAngleRangeDegrees must be in 0…180")
         try require(passCount >= 1 && passCount <= 20, "passCount must be in 1…20")
         try require(gapSeconds >= 0 && leadInSeconds >= 0, "gapSeconds and leadInSeconds must not be negative")
         try require(abs(cameraYawDegrees) < 80, "cameraYawDegrees must be within ±80")

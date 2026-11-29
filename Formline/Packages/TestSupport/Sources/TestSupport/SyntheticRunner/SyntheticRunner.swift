@@ -15,8 +15,10 @@ import Foundation
 /// let cadence = run.truth.values[.cadence]             // compare its answer
 /// ```
 public struct SyntheticRunner: Sendable {
+    /// What to generate.
     public let config: SyntheticRunnerConfig
 
+    /// A runner for a configuration (the default one is `.typical`). Nothing is computed until `generate()`.
     public init(config: SyntheticRunnerConfig = SyntheticRunnerConfig()) {
         self.config = config
     }

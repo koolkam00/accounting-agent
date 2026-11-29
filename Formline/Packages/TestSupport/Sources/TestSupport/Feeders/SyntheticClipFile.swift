@@ -16,10 +16,12 @@ import Foundation
 /// 2001-01-01). A file that is a bare `PoseTrack` object (no wrapper) is also accepted and read as version 0,
 /// so a recorder that only knows Core can write clips without this package.
 public struct SyntheticClipFile: Codable, Sendable, Equatable {
+    /// The version `encoded()` writes. Files with a higher version are rejected.
     public static let currentFormatVersion = 1
     /// `<name>.formlineclip.json`
     public static let fileExtension = "formlineclip.json"
 
+    /// Why data could not be read as a clip.
     public enum ClipError: Error, Equatable, Sendable {
         /// The file was written by a newer version of the app.
         case unsupportedFormatVersion(Int)
@@ -27,12 +29,18 @@ public struct SyntheticClipFile: Codable, Sendable, Equatable {
         case notAClip
     }
 
+    /// 1 for the wrapper format, 0 for a file that was a bare `PoseTrack`.
     public var formatVersion: Int
+    /// The recorded pose track (what the detector delivered).
     public var track: PoseTrack
+    /// How the clip was captured, when the writer knew.
     public var capture: CaptureMetadata?
+    /// The runner the clip shows, when the writer knew.
     public var profile: RunnerProfile?
+    /// Exact answers; only synthetic clips carry them.
     public var truth: SyntheticGroundTruth?
 
+    /// A version-1 clip around any pose track.
     public init(track: PoseTrack, capture: CaptureMetadata? = nil, profile: RunnerProfile? = nil, truth: SyntheticGroundTruth? = nil) {
         formatVersion = Self.currentFormatVersion
         self.track = track
@@ -52,6 +60,9 @@ public struct SyntheticClipFile: Codable, Sendable, Equatable {
 
     // MARK: Reading and writing
 
+    /// Reads a clip from JSON: the wrapper object (version 1) or a bare `PoseTrack` (read as version 0).
+    /// - Throws: `ClipError.unsupportedFormatVersion` for a newer or non-positive wrapper version,
+    ///   `ClipError.notAClip` for anything else.
     public static func decode(_ data: Data) throws -> SyntheticClipFile {
         let decoder = JSONDecoder()
         if let file = try? decoder.decode(SyntheticClipFile.self, from: data) {
@@ -69,6 +80,7 @@ public struct SyntheticClipFile: Codable, Sendable, Equatable {
         return file
     }
 
+    /// Reads a clip file from disk (see `decode(_:)`).
     public static func read(from url: URL) throws -> SyntheticClipFile {
         try decode(Data(contentsOf: url))
     }
@@ -80,6 +92,7 @@ public struct SyntheticClipFile: Codable, Sendable, Equatable {
         return try encoder.encode(self)
     }
 
+    /// Writes `encoded()` to `url` atomically.
     public func write(to url: URL) throws {
         try encoded().write(to: url, options: .atomic)
     }
@@ -93,10 +106,12 @@ public struct SyntheticClipFile: Codable, Sendable, Equatable {
 
     /// A copy with keypoint coordinates rounded to `coordinateDecimals` decimal places and confidences to
     /// `confidenceDecimals`. One decimal (0.1 px) is far below detector noise and removes about 40 % of the bytes.
+    /// Decimal counts are clamped to 0…12 (beyond that a `Double` pixel coordinate has nothing left to round).
     public func rounded(coordinateDecimals: Int, confidenceDecimals: Int) -> SyntheticClipFile {
         func round(_ value: Double, _ decimals: Int) -> Double {
-            let factor = pow(10, Double(max(0, decimals)))
-            return (value * factor).rounded() / factor
+            let factor = pow(10, Double(min(12, max(0, decimals))))
+            let scaled = (value * factor).rounded()
+            return scaled.isFinite ? scaled / factor : value
         }
         var copy = self
         copy.track.frames = track.frames.map { frame in

@@ -8,12 +8,16 @@ import Foundation
 /// Regenerate after an intended change to the generator:
 /// `FORMLINE_WRITE_FIXTURES=1 swift test --filter FixtureTests` in `Packages/TestSupport`.
 public enum SyntheticFixtures {
+    /// One committed clip: its file and the configuration that regenerates it.
     public struct Fixture: Sendable, Equatable {
         /// Base name: the file is `Resources/Fixtures/<name>.json`.
         public let name: String
+        /// One-line description, repeated in `manifest.json`.
         public let summary: String
+        /// The configuration whose run is stored in the file.
         public let config: SyntheticRunnerConfig
 
+        /// File name inside `Resources/Fixtures`.
         public var fileName: String { name + ".json" }
     }
 
@@ -56,6 +60,7 @@ public enum SyntheticFixtures {
                        config: config)
     }()
 
+    /// Every fixture this package owns.
     public static let all: [Fixture] = [demoTreadmillClip, demoOutdoorClip]
 
     /// Builds the clip exactly as it is stored in the fixture file.

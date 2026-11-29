@@ -12,9 +12,13 @@ public struct SyntheticRunnerConfig: Codable, Sendable, Equatable {
 
     /// Only `.side` is modelled; `.rear` makes `generate()` throw `SyntheticRunnerError.viewNotImplemented`.
     public var view: CameraView = .side
+    /// Treadmill (one pass, the runner stays in frame) or outdoor (the runner crosses the frame `passCount` times).
     public var environment: CaptureEnvironment = .treadmill
+    /// Frame rate of the clip, frames per second (at most 1000).
     public var fps: Double = 240
+    /// Length of the clip, seconds (at most 600).
     public var durationSeconds: TimeInterval = 10
+    /// Upright image size in pixels.
     public var imageSize = PixelSize(width: 1920, height: 1080)
     /// Image scale in the runner's plane. `nil` = treadmill: the runner fills 55 % of the frame height;
     /// outdoor: the frame is 10 m wide.
@@ -22,13 +26,18 @@ public struct SyntheticRunnerConfig: Codable, Sendable, Equatable {
 
     // MARK: Runner and gait targets
 
+    /// Standing height, metres (1.0…2.3).
     public var runnerHeightMeters: Double = 1.75
     /// Floor→hip length. `nil` = 0.53 × height (the same rule as `RunnerProfile`).
     public var legLengthMetersOverride: Double?
     /// Running speed; on a treadmill this is the belt speed.
     public var speedMetersPerSecond: Double = 3.3
+    /// Steps per minute, both feet (100…260).
     public var cadenceSPM: Double = 170
+    /// Mean ground contact time of the two feet, milliseconds (80…500). Must leave a flight phase at the cadence.
     public var contactTimeMs: Double = 250
+    /// Knee flexion at initial contact, degrees (0 = straight), for the mean landing distance. The leg cannot
+    /// land straighter than about 2.3°; a landing below about 4° stops the heel within a fraction of a millisecond.
     public var kneeFlexionAtICDegrees: Double = 15
     /// Steered through the shape of the pelvis path. A rigid leg leaves little freedom here: the reachable range
     /// is only about 2° below to 3° above what the other targets imply, and the nearest reachable value is used.
@@ -37,6 +46,7 @@ public struct SyntheticRunnerConfig: Codable, Sendable, Equatable {
     public var trunkLeanDegrees: Double = 7
     /// Peak-to-peak oscillation of the lean at step frequency.
     public var trunkLeanOscillationDegrees: Double = 2
+    /// Peak-to-trough travel of hipMid within a step, centimetres.
     public var verticalOscillationCm: Double = 8
     /// Sole (heel→toe) angle against the ground at initial contact; positive = heel first, 0 = flat, negative = toe first.
     public var footStrikeAngleDegrees: Double = 16
@@ -44,6 +54,7 @@ public struct SyntheticRunnerConfig: Codable, Sendable, Equatable {
     public var footLandingFractionOfLegLength: Double = 0.15
     /// Mean included elbow angle ∠(shoulder, elbow, wrist) and its peak-to-peak range over a stride.
     public var elbowAngleDegrees: Double = 90
+    /// Peak-to-peak change of the included elbow angle over a stride (0…180).
     public var elbowAngleRangeDegrees: Double = 25
     /// Peak-to-peak swing of the upper arm about the shoulder.
     public var armSwingDegrees: Double = 50
@@ -88,7 +99,9 @@ public struct SyntheticRunnerConfig: Codable, Sendable, Equatable {
     public var keypointNoisePixels: Double = 0
     /// Far-side keypoints get `keypointNoisePixels × this`.
     public var farSideNoiseMultiplier: Double = 1
+    /// Confidence of near-side and mid-line joints before jitter (0…1).
     public var nearConfidence: Double = 0.92
+    /// Confidence of far-side joints before occlusion dips and jitter (0…1).
     public var farConfidence: Double = 0.65
     /// Share of a far limb joint's confidence lost while it is directly behind a near limb (0 = no dip).
     public var occlusionDipDepth: Double = 0.45
@@ -109,10 +122,12 @@ public struct SyntheticRunnerConfig: Codable, Sendable, Equatable {
     /// Seeds keypoint noise, confidence jitter and dropouts. The motion itself has no randomness.
     public var seed: UInt64 = 20_240_601
 
+    /// The default clip: `.typical`, a 10 s treadmill run at 3.3 m/s filmed at 240 fps.
     public init() {}
 
     // MARK: Codable (lenient: missing keys keep their defaults)
 
+    /// Lenient decoding: any subset of the keys; missing keys keep their defaults.
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func value<T: Decodable>(_ key: CodingKeys, _ fallback: T) throws -> T {

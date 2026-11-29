@@ -3,7 +3,9 @@ import Foundation
 
 /// A frame source over any hand-made list of poses (or ready-made video frames).
 public struct ArrayFrameSource: FrameSource {
+    /// The frames this source delivers, in order.
     public let videoFrames: [VideoFrame]
+    /// What `describe()` reports.
     public let description: FrameSourceDescription
 
     /// Each pose becomes one frame with a `.syntheticPose` payload, in the order given.
@@ -15,13 +17,16 @@ public struct ArrayFrameSource: FrameSource {
                                              isLive: isLive)
     }
 
+    /// Ready-made video frames (any payload) with an explicit description.
     public init(frames: [VideoFrame], description: FrameSourceDescription) {
         videoFrames = frames
         self.description = description
     }
 
+    /// `FrameSource`: the stored description.
     public func describe() async throws -> FrameSourceDescription { description }
 
+    /// `FrameSource`: every frame at once, then the stream finishes.
     public func frames() -> AsyncThrowingStream<VideoFrame, any Error> {
         FrameStream.make(videoFrames, pacing: .immediate)
     }

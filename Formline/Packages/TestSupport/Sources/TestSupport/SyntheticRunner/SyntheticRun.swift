@@ -4,6 +4,7 @@ import Foundation
 /// A generated clip: the pose track a camera and detector would have produced, the noise-free track behind it,
 /// and exact ground truth measured on the continuous model.
 public struct SyntheticRun: Sendable, Equatable {
+    /// The configuration that produced this run.
     public var config: SyntheticRunnerConfig
     /// What the "camera" saw: keypoint noise, confidence, joint and frame dropouts applied.
     /// Frames with nobody in view (outdoor, between passes) and dropped frames are absent.
@@ -12,10 +13,12 @@ public struct SyntheticRun: Sendable, Equatable {
     /// dropout, with the same `index` and `timestamp` values. Confidences are the deterministic near/far/occlusion
     /// values without jitter. Joints that project outside the image are absent from both tracks.
     public var cleanTrack: PoseTrack
+    /// Exact events and metric values for this clip.
     public var truth: SyntheticGroundTruth
     /// Consistent with the configuration: fps, view, environment, belt speed, gravity (from the roll), capture
     /// quality, fingerprint and, when enabled, the standing calibration.
     public var capture: CaptureMetadata
+    /// The profile this runner would have entered (height, leg-length override).
     public var profile: RunnerProfile
     /// About one second of the runner standing still at the image centre, same camera, same detector model.
     /// Input for `StandingCalibrator` tests; the exact calibration it should recover is `standingCalibration`.
@@ -23,6 +26,7 @@ public struct SyntheticRun: Sendable, Equatable {
     /// The calibration measured on the noise-free standing pose (also attached to `capture` when enabled).
     public var standingCalibration: StandingCalibration
 
+    /// Memberwise initialiser; runs normally come from `SyntheticRunner.generate()`.
     public init(config: SyntheticRunnerConfig, track: PoseTrack, cleanTrack: PoseTrack, truth: SyntheticGroundTruth,
                 capture: CaptureMetadata, profile: RunnerProfile, standingFrames: [PoseFrame], standingCalibration: StandingCalibration) {
         self.config = config
@@ -57,6 +61,7 @@ public struct SyntheticGroundTruth: Codable, Sendable, Equatable {
     /// S9 pattern for `values[.footStrikeAngle]`.
     public var footStrikePattern: FootStrikePattern
 
+    /// Memberwise initialiser; ground truth normally comes from `SyntheticRunner.generate()`.
     public init(events: [GaitEvent], passes: [RunPass], metersPerPixel: Double, values: [MetricID: Double],
                 footStrikePattern: FootStrikePattern) {
         self.events = events
@@ -74,6 +79,8 @@ public struct SyntheticGroundTruth: Codable, Sendable, Equatable {
         values[.footLandingDistance].map { $0 * legLengthCm / 100 }
     }
 
+    /// The initial contacts among `events`, in time order.
     public var initialContacts: [GaitEvent] { events.filter { $0.kind == .initialContact } }
+    /// The toe-offs among `events`, in time order.
     public var toeOffs: [GaitEvent] { events.filter { $0.kind == .toeOff } }
 }

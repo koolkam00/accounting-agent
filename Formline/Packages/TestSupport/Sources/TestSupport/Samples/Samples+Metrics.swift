@@ -53,13 +53,16 @@ extension Samples {
 
     /// §4.1 status rule: inside the band → typical; outside by ≤ 25 % of the band width → watch; beyond → outside.
     /// Returns the status with `distanceOutside = max(0, |value − nearest edge|) / bandWidth`.
+    /// A value that is not a finite number cannot be judged: `.notMeasured`, distance 0.
     public static func bandStatus(value: Double, in band: ValueInterval) -> (status: BandStatus, distanceOutside: Double) {
+        guard value.isFinite else { return (.notMeasured, 0) }
         if band.contains(value) { return (.typical, 0) }
         guard band.width > 0 else { return (.outside, 0) }
         let distance = (value < band.lower ? band.lower - value : value - band.upper) / band.width
         return (distance <= 0.25 ? .watch : .outside, distance)
     }
 
+    /// An assessment whose score sits inside the tier (0.85 / 0.6 / 0.4; `notReported` has score 0 and no components).
     public static func confidence(_ tier: ConfidenceTier = .high, reasons: [ConfidenceReason] = []) -> ConfidenceAssessment {
         let score: Double
         switch tier {

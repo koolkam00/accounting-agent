@@ -6,16 +6,22 @@ import Foundation
 public struct FailingFrameSource: FrameSource {
     /// Thrown by default when no other error is supplied.
     public struct Failure: Error, Equatable, Sendable {
+        /// Frames the consumer received before the failure.
         public var framesDelivered: Int
 
+        /// A failure after `framesDelivered` frames.
         public init(framesDelivered: Int) {
             self.framesDelivered = framesDelivered
         }
     }
 
+    /// The frames the source would deliver if it did not break.
     public let videoFrames: [VideoFrame]
+    /// What `describe()` reports (unless `failsOnDescribe`).
     public let description: FrameSourceDescription
+    /// Number of frames delivered before the stream throws.
     public let failAfter: Int
+    /// When `true`, `describe()` throws as well.
     public let failsOnDescribe: Bool
     private let customError: (any Error & Sendable)?
 
@@ -40,11 +46,13 @@ public struct FailingFrameSource: FrameSource {
     private var delivered: [VideoFrame] { Array(videoFrames.prefix(failAfter)) }
     private var error: any Error & Sendable { customError ?? Failure(framesDelivered: delivered.count) }
 
+    /// `FrameSource`: the description, or the error when `failsOnDescribe` is set.
     public func describe() async throws -> FrameSourceDescription {
         if failsOnDescribe { throw error }
         return description
     }
 
+    /// `FrameSource`: the first `failAfter` frames, then the stream throws.
     public func frames() -> AsyncThrowingStream<VideoFrame, any Error> {
         FrameStream.make(delivered, pacing: .immediate, failure: error)
     }

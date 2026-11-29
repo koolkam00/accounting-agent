@@ -149,16 +149,17 @@ struct SideViewGenerator: SyntheticViewGenerating {
         var events: [GaitEvent] = []
         for pass in passes {
             guard let firstClean = cleanFrames[pass.cleanRange].first, let lastClean = cleanFrames[pass.cleanRange].last else { continue }
-            let window = GroundTruthMeasurement.PassWindow(start: firstClean.timestamp, end: lastClean.timestamp, nearSide: pass.placement.nearSide)
-            windows.append(window)
             // Positions in the delivered track of this pass's surviving frames (ascending).
             let delivered = pass.cleanRange.compactMap { noisyPositionOfClean[$0] }
-            if let first = delivered.first, let last = delivered.last {
-                runPasses.append(RunPass(index: runPasses.count, firstFrameIndex: first, lastFrameIndex: last,
-                                         direction: pass.placement.direction, nearSide: pass.placement.nearSide))
-            }
+            // A pass of which the detector delivered nothing (every frame dropped) is not in the track at all:
+            // it gets no `RunPass`, no events (their frame indices would point at nothing) and no share in the values.
+            guard let firstDelivered = delivered.first, let lastDelivered = delivered.last else { continue }
+            let window = GroundTruthMeasurement.PassWindow(start: firstClean.timestamp, end: lastClean.timestamp, nearSide: pass.placement.nearSide)
+            windows.append(window)
+            runPasses.append(RunPass(index: runPasses.count, firstFrameIndex: firstDelivered, lastFrameIndex: lastDelivered,
+                                     direction: pass.placement.direction, nearSide: pass.placement.nearSide))
             func nearestFrame(to time: Double) -> Int {
-                guard var best = delivered.first else { return 0 }
+                var best = firstDelivered
                 for position in delivered where abs(noisyFrames[position].timestamp - time) < abs(noisyFrames[best].timestamp - time) {
                     best = position
                 }

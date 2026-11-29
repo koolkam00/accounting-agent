@@ -34,17 +34,24 @@ enum SyncSourceScan {
         symbols.filter { text.range(of: $0, options: .caseInsensitive) != nil }
     }
 
-    /// Module names of every `import` line, including `@testable import X` and `import struct X.Y`.
+    /// Module names of every `import` statement: `@testable import X`, `import struct X.Y`, an import with an
+    /// access level in front (`internal import X`, `public import X`, which Swift 6 allows), and a second
+    /// import after a `;` on the same line.
     static func importedModules(in text: String) -> [String] {
-        let pattern = #/^\s*(?:@[A-Za-z_]+(?:\([^)]*\))?\s+)*import\s+(?:(?:class|struct|enum|protocol|func|var|let|typealias)\s+)?([A-Za-z_][A-Za-z0-9_]*)/#
-        return text.components(separatedBy: "\n").compactMap { line in
-            line.firstMatch(of: pattern).map { String($0.1) }
+        let pattern = #/(?:^|;)\s*(?:(?:@[A-Za-z_]+(?:\([^)]*\))?|public|package|internal|fileprivate|private)\s+)*import\s+(?:(?:class|struct|enum|protocol|func|var|let|typealias)\s+)?([A-Za-z_][A-Za-z0-9_]*)/#
+        return text.components(separatedBy: "\n").flatMap { line in
+            // A trailing `//` comment is not code: cut it off before looking for a second statement.
+            let code = line.range(of: "//").map { line[..<$0.lowerBound] } ?? line[...]
+            return code.matches(of: pattern).map { String($0.1) }
         }
     }
 
-    /// Catch-all clauses of a `switch`: the plain one and the one for enums from other modules.
+    /// Catch-all clauses of a `switch`: `default:`, the `@unknown` one for enums from other modules, and a
+    /// `case` whose pattern matches anything (`case _`, `case let name`, `case var name`), however it is spaced.
     static func catchAllClauses(in code: String) -> [String] {
-        code.matches(of: #/(?:@unknown\s+)?\bdefault\s*:/#).map { String($0.0) }
+        let defaults = code.matches(of: #/(?:@unknown\s+)?\bdefault\s*:/#).map { String($0.0) }
+        let matchAnything = code.matches(of: #/\bcase\s+(?:_\b|\(\s*_\s*\)|(?:let|var)\s+[A-Za-z_][A-Za-z0-9_]*\s*(?::|,|where\b))/#).map { String($0.0) }
+        return defaults + matchAnything
     }
 
     /// Enum cases named in `code` as `.name`.

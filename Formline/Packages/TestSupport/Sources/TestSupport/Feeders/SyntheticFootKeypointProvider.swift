@@ -4,11 +4,14 @@ import Foundation
 /// Stands in for the FootPose model: serves the heel and toe keypoints carried by a synthetic frame, so the
 /// FootPose path can be exercised without a model file. Switch `isAvailable` off to exercise the fallback.
 public struct SyntheticFootKeypointProvider: FootKeypointProvider {
+    /// Identifier reported while available, unless another one is passed to `init`.
     public static let defaultModelIdentifier = "synthetic-footpose"
 
+    /// `false` behaves like a missing model file: no identifier, no keypoints.
     public var isAvailable: Bool
     private let identifier: String
 
+    /// An available provider by default.
     public init(isAvailable: Bool = true, modelIdentifier: String = SyntheticFootKeypointProvider.defaultModelIdentifier) {
         self.isAvailable = isAvailable
         identifier = modelIdentifier

@@ -8,6 +8,7 @@ public struct SyntheticBystander: Sendable, Equatable {
     /// Report the bystander BEFORE the runner (providers make no promise about order).
     public var listedFirst: Bool
 
+    /// A bystander with hand-made keypoints.
     public init(joints: [JointName: Keypoint], listedFirst: Bool = false) {
         self.joints = joints
         self.listedFirst = listedFirst
@@ -36,15 +37,19 @@ public struct SyntheticBystander: Sendable, Equatable {
 /// Like Vision, it reports only the 19 body joints unless `includesFootJoints` is set; the six FootPose joints
 /// are served separately by `SyntheticFootKeypointProvider`.
 public struct SyntheticPoseProvider: PoseProvider {
+    /// Identifier recorded in `AnalysisVersion.poseModel` unless another one is passed to `init`.
     public static let defaultModelIdentifier = "synthetic-body-2d"
 
+    /// `PoseProvider`: identifier recorded in `AnalysisVersion.poseModel`.
     public var modelIdentifier: String
     /// Pass the heel/toe joints through with the body joints (default `false`).
     public var includesFootJoints: Bool
     /// Frame indices at which the detector finds nobody, whatever the frame carries.
     public var noPersonFrameIndices: Set<Int>
+    /// A second person reported in every synthetic frame; `nil` for none.
     public var bystander: SyntheticBystander?
 
+    /// A detector that reports the carried runner, 19 body joints, nobody else.
     public init(modelIdentifier: String = SyntheticPoseProvider.defaultModelIdentifier, includesFootJoints: Bool = false,
                 noPersonFrameIndices: Set<Int> = [], bystander: SyntheticBystander? = nil) {
         self.modelIdentifier = modelIdentifier
@@ -53,6 +58,8 @@ public struct SyntheticPoseProvider: PoseProvider {
         self.bystander = bystander
     }
 
+    /// `PoseProvider`: the carried runner (unless the frame is empty or listed in `noPersonFrameIndices`) and
+    /// the bystander, each stamped with the frame's index and timestamp. Empty for an image frame.
     public func poses(in frame: VideoFrame) async throws -> [PoseFrame] {
         guard case .syntheticPose(let carried) = frame.payload else { return [] }
         var people: [PoseFrame] = []
