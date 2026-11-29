@@ -121,8 +121,7 @@ extension TrendDesign {
         guard !metricSamples.isEmpty else { return .failure(TrendFailure(reason: .metricNotRecorded, sampleCount: 0)) }
         guard !series.speed.isEmpty else { return .failure(TrendFailure(reason: .noSpeedData, sampleCount: 0)) }
 
-        let aligner = SeriesAligner(gridSeconds: configuration.gridSeconds, maximumGapSeconds: configuration.maximumGapSeconds)
-        let aligned = aligner.align(metric: metricSamples, speed: series.speed, grade: series.grade)
+        let aligned = configuration.aligner.align(metric: metricSamples, speed: series.speed, grade: series.grade)
         guard !aligned.isEmpty else { return .failure(TrendFailure(reason: .noSpeedData, sampleCount: 0)) }
         var rows = aligned.filter { configuration.runningSpeedRange.contains($0.speed) }
 

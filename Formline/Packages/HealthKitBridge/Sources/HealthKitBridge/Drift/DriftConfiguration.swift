@@ -19,6 +19,8 @@ public struct DriftConfiguration: Sendable, Equatable {
     public var gridSeconds: TimeInterval
     /// Longest gap in speed or grade bridged by interpolation.
     public var maximumGapSeconds: TimeInterval
+    /// Centred window speed is averaged over before it enters the model (see `SeriesAligner`).
+    public var speedWindowSeconds: TimeInterval
     /// Observations with speed outside this range are left out: below it the runner is walking or standing, and
     /// the straight-line pace adjustment only describes running; above it the speed sample is a glitch.
     public var runningSpeedRange: ClosedRange<Double>
@@ -36,9 +38,9 @@ public struct DriftConfiguration: Sendable, Equatable {
     /// Creates a configuration; every default is the spec's or documented on the property.
     public init(minimumDurationSeconds: TimeInterval = 1800, minimumSamples: Int = 60, bootstrapResamples: Int = 500,
                 blockSeconds: TimeInterval = 60, confidenceLevel: Double = 0.95, gridSeconds: TimeInterval = 10,
-                maximumGapSeconds: TimeInterval = 60, runningSpeedRange: ClosedRange<Double> = 1.4...8.0,
-                minimumGradeCoverage: Double = 0.9, minimumTimeCoverage: Double = 0.5, huberDelta: Double = 1.345,
-                seed: UInt64 = 0x466F_726D_6C69_6E65) {
+                maximumGapSeconds: TimeInterval = 60, speedWindowSeconds: TimeInterval = 30,
+                runningSpeedRange: ClosedRange<Double> = 1.4...8.0, minimumGradeCoverage: Double = 0.9,
+                minimumTimeCoverage: Double = 0.5, huberDelta: Double = 1.345, seed: UInt64 = 0x466F_726D_6C69_6E65) {
         self.minimumDurationSeconds = minimumDurationSeconds
         self.minimumSamples = minimumSamples
         self.bootstrapResamples = bootstrapResamples
@@ -46,11 +48,17 @@ public struct DriftConfiguration: Sendable, Equatable {
         self.confidenceLevel = confidenceLevel
         self.gridSeconds = gridSeconds
         self.maximumGapSeconds = maximumGapSeconds
+        self.speedWindowSeconds = speedWindowSeconds
         self.runningSpeedRange = runningSpeedRange
         self.minimumGradeCoverage = minimumGradeCoverage
         self.minimumTimeCoverage = minimumTimeCoverage
         self.huberDelta = huberDelta
         self.seed = seed
+    }
+
+    /// The aligner these settings describe.
+    public var aligner: SeriesAligner {
+        SeriesAligner(gridSeconds: gridSeconds, maximumGapSeconds: maximumGapSeconds, speedWindowSeconds: speedWindowSeconds)
     }
 
     /// The same configuration without the bootstrap: point estimates only.

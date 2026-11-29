@@ -138,21 +138,25 @@ extension SyntheticWorkoutConfig {
         return config
     }
 
+    /// What a Watch typically records for a half marathon: 21.2 km. GPS tracks run a little long (nobody runs
+    /// the measured line), and Core's race-report rule is "≥ 21.1 km", which an exact 21.0975 km would miss.
+    public static let recordedHalfMarathonMeters = 21_200.0
+
     /// A race over a fixed distance at an even pace. With `driftOnsetKilometer` every planted drift is zero until
     /// that kilometre and then grows in a straight line to its full value at the finish.
-    public static func race(distanceMeters: Double = WorkoutSummary.halfMarathonMeters, speed: Double = 3.9,
+    public static func race(distanceMeters: Double = recordedHalfMarathonMeters, speed: Double = 3.9,
                             driftOnsetKilometer: Double? = nil, seed: UInt64 = 1) -> SyntheticWorkoutConfig {
         SyntheticWorkoutConfig(seed: seed, kind: .race, length: .distance(distanceMeters), speedProfile: .steady(metersPerSecond: speed),
                                driftOnsetKilometer: driftOnsetKilometer)
     }
 
-    /// A half marathon (21.0975 km).
+    /// A half marathon as recorded (21.2 km).
     public static func halfMarathon(speed: Double = 3.9, driftOnsetKilometer: Double? = nil, seed: UInt64 = 1) -> SyntheticWorkoutConfig {
-        race(distanceMeters: WorkoutSummary.halfMarathonMeters, speed: speed, driftOnsetKilometer: driftOnsetKilometer, seed: seed)
+        race(distanceMeters: recordedHalfMarathonMeters, speed: speed, driftOnsetKilometer: driftOnsetKilometer, seed: seed)
     }
 
-    /// A marathon (42.195 km).
+    /// A marathon as recorded (42.4 km).
     public static func marathon(speed: Double = 3.6, driftOnsetKilometer: Double? = nil, seed: UInt64 = 1) -> SyntheticWorkoutConfig {
-        race(distanceMeters: 2 * WorkoutSummary.halfMarathonMeters, speed: speed, driftOnsetKilometer: driftOnsetKilometer, seed: seed)
+        race(distanceMeters: 2 * recordedHalfMarathonMeters, speed: speed, driftOnsetKilometer: driftOnsetKilometer, seed: seed)
     }
 }
